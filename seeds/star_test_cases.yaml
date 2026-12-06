@@ -258,6 +258,7 @@
   launch_date: 2026-09-02
   launchpad_verified: false
   deployer_wallet: Fx8Db3PUp2R1Y6rQ2GusLwbPyPa46ihVTpFyb9NxieGT
+  github_owner: Ultraner  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: Grack Harxat, role: founder, x_handle: itsjustGrack, linkedin_url: "https://www.linkedin.com/in/grackharxat/", source_url: https://star.fun/projects/ultraner-c9wu1psm}
@@ -376,6 +377,7 @@
   launch_date: 2026-08-11
   launchpad_verified: false
   deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
+  github_owner: pullfun  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-6sbz2bs8, is_anonymous: true}
@@ -392,6 +394,7 @@
   launch_date: 2026-08-09
   launchpad_verified: false
   deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
+  github_owner: pullfun  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-adnohmyi, is_anonymous: true}

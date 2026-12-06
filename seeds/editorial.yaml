@@ -39,9 +39,18 @@ defillama:
   - project: p2p-protocol
     slug: p2p.me
     source_url: https://defillama.com/protocol/p2p.me
+  # Added 2026-12-06 with the project; DefiLlama's listing is StonkFun's launchpad.
+  - project: stonkfun
+    slug: stonkfun
+    source_url: https://defillama.com/protocol/stonkfun
 
 # Company-reported treasury/budget figures (stored as CLAIMS).
-treasury_claims: []
+treasury_claims:
+  # Raised in full on MetaDAO (9-13 Nov 2026); monthly budget not published, so runway stays unknown.
+  - project: mori-finance
+    as_of: 2026-11-13
+    treasury_usd: 250000
+    source_url: https://cryptorank.io/price/mori-finance
 
 # Governance decisions (budget changes, buybacks, liquidations).
 proposals:

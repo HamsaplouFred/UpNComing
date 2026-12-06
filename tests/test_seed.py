@@ -17,16 +17,16 @@ def count(session, model):
 
 
 def test_seed_files_validate():
-    assert len(read_seed_file(PROJECTS)) == 18
+    assert len(read_seed_file(PROJECTS)) == 21
     assert len(read_seed_file(STAR)) == 26
 
 
 def test_seed_loads_cleanly(session):
     n = load_seeds(session, PROJECTS, STAR)
     session.commit()
-    # 18 + 26 with 4 slugs in both files
-    assert n == 40
-    assert count(session, Project) == 40
+    # 21 + 26 with 4 slugs in both files
+    assert n == 43
+    assert count(session, Project) == 43
     assert count(session, Launchpad) == 3  # metadao, star, independent
     star = session.scalar(select(Launchpad).where(Launchpad.slug == "star"))
     star_projects = session.scalars(select(Project).where(Project.launchpad_id == star.id)).all()

@@ -296,6 +296,7 @@ def test_editorial_file_validates_and_requires_sources():
         "credible",
         "umbra",
         "p2p-protocol",
+        "stonkfun",
     }
     with pytest.raises(ValidationError):
         Editorial.model_validate(

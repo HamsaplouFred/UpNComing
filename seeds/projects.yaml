@@ -106,6 +106,7 @@
   x_handle: crediblefin
   category: utility
   launch_date: 2026-07-17
+  github_owner: crediblefinance  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: "Shrikant Bhalerao", role: "founder, CEO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures, prior_experience: "Built healthcare fintech Kiwimoney, which exited to Anq. 14+ years in payments: Gemalto (acquired by Thales), CellPoint Digital, Anatwine (acquired by Zalando), Oracle, and crypto-backed credit at Nexo."}
@@ -144,6 +145,7 @@
   x_handle: solomon_labs
   category: utility
   launch_date: 2025-11-18
+  github_owner: SolomonLabs  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: "Hamza Choudhry", role: "founder", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures, prior_experience: "Engineer with 10+ years building critical systems for major airports and BlackBerry OS and developing EtherNet/IP standards; founded XiWATT in 2017 (renewable energy yield onchain), then a stealth NFT lending protocol."}
@@ -219,6 +221,7 @@
   x_handle: LasoFinance
   category: utility
   launch_date: 2026-07-04
+  github_owner: LasoFinance  # matched 2026-12-06: the GitHub org profile links this website
   repos: []
   team:
     - {display_name: "Hunter Monk", role: "founder", source_url: https://app.blockworks.com/projects/laso-finance/disclosures, prior_experience: "Software engineering and product development; prior work at Meta in Virtual Reality Labs; Swift/iOS and AR contract work; earlier products Tavern.fm, Compose.art, Timelock and Two Squared; developed and exited LiberEX."}
@@ -355,3 +358,41 @@
   team:
     - {display_name: "Pavan Katepalli", role: "founder", source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044, prior_experience: "Described on Solana's Ownership podcast (Nov 2026) as an options market maker who supplied most of LedgerX's liquidity before founding Mori."}
   notes: "Launched 3 weeks ago; runway not yet reported."
+
+# --- Added 2026-12-06 at the owner's request, after their own due diligence ---
+
+- slug: stonkfun
+  name: "StonkFun"
+  ticker: STONK
+  launchpad: independent
+  mint_address: 6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx
+  website_url: https://www.stonkfun.xyz/
+  x_handle: LaunchOnSF
+  category: utility
+  launch_date: 2026-08-12
+  repos: []
+  team: []
+  notes: "Its own launchpad's token (not launched on MetaDAO or Star). Website and X from its DexScreener listing. Company says ~60% of platform revenue buys back and burns STONK; a research note says 68% of revenue comes from tokens under a day old, so revenue may be cyclical."
+
+- slug: pepper
+  name: "Pepper"
+  ticker: PEPPER
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  x_handle: trypepper
+  category: utility
+  repos: []
+  team:
+    - {display_name: "Giuseppe", role: founder, x_handle: GiuseppeCresc, source_url: https://x.com/ownershipfm/status/2128967556128239636}
+  notes: "Upcoming raise on Backable (MetaDAO's open platform, teams not vetted): $200K minimum, $300K cap, said to cover five to six months of runway. No token yet; several unrelated PEPPER tokens exist on Solana, so don't trust any mint until the raise closes."
+
+- slug: over
+  name: "Over"
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/
+  website_url: https://over.computer/
+  category: utility
+  repos: []
+  team:
+    - {display_name: "Lili", role: co-founder, source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e03-lili-over-computer-e3r55ao}
+  notes: "Trader-owned prop trading platform. Curated MetaDAO raise ($250K minimum) was set for 29 Oct 2026 and postponed while its legal structure is finalised; no new date. No token yet."

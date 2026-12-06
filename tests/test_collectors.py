@@ -154,7 +154,10 @@ def test_run_all_projects_offline_is_isolated_and_idempotent(seeded):
     assert results["liveness"]["star-stargwr5"].startswith("skipped")
     assert not [c for c in http.calls if "star.fun" in c or "metadao.fi" in c]
     projects = seeded.scalars(select(Project)).all()
-    for p in projects:
+    # a pre-token raise with no site (e.g. pepper) has nothing any collector can check yet
+    checkable = [p for p in projects if p.mint_address or p.website_url or p.app_url or p.docs_url]
+    assert len(checkable) >= len(projects) - 1
+    for p in checkable:
         n = seeded.scalar(
             select(func.count()).select_from(Evidence).where(Evidence.project_id == p.id)
         )
