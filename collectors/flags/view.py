@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from collectors.models import Evidence, Project, Raise
+from collectors.models import Evidence, KnownAccount, Project, Raise
 
 
 @dataclass(frozen=True)
@@ -44,6 +44,8 @@ class View:
     deployer: str | None = None
     deployer_evidence_id: int | None = None
     peers: list[Peer] = field(default_factory=list)
+    # Treasury/multisig addresses on file (known_accounts); empty = nothing to compare with.
+    treasury_accounts: list[str] = field(default_factory=list)
 
     def get(self, key: str) -> Item | None:
         return self.items.get(key)
@@ -92,6 +94,11 @@ def build_views(
             select(Raise.project_id, func.sum(Raise.raised_usd)).group_by(Raise.project_id)
         ).all()
     )
+    treasuries: dict[int, list[str]] = {}
+    for a in session.scalars(
+        select(KnownAccount).where(KnownAccount.label.in_(("treasury", "multisig")))
+    ):
+        treasuries.setdefault(a.project_id, []).append(a.address)
     views = []
     for p in projects:
         views.append(
@@ -105,6 +112,7 @@ def build_views(
                 deployer=peers[p.id].deployer,
                 deployer_evidence_id=peers[p.id].deployer_evidence_id,
                 peers=[peer for pid, peer in peers.items() if pid != p.id],
+                treasury_accounts=sorted(treasuries.get(p.id, [])),
             )
         )
     return views

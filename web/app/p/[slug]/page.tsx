@@ -7,6 +7,7 @@ import { Card, CoverageBars, FlagCounts, FlagList, Source, Unknown } from "@/com
 import { NameStatus } from "@/components/NameStatus";
 import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
+import { governanceOf, governanceText } from "@/lib/governance";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
 import { raised as raisedText, ago, count, date, host, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
@@ -591,6 +592,7 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
       computed: s.runway_is_company_reported === 1 || s.runway_is_company_reported === true ? null : Number(s.runway_months),
     }));
   const proposalEv = [...p.latest.values()].filter((i) => i.key.startsWith("treasury.proposal:"));
+  const governance = governanceOf(p.latest);
   return (
     <Card title="Treasury" id="treasury">
       <dl>
@@ -610,14 +612,16 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
       </dl>
       {points.length > 1 && <RunwayChart data={points} />}
       <h3 className="mt-3 mb-1 text-sm font-semibold">Decisions</h3>
-      {proposalEv.length === 0 ? (
-        <p className="text-sm text-muted">No governance decisions recorded yet.</p>
-      ) : (
-        <ol className="space-y-1 text-sm">
+      <p className="text-sm">
+        {governance.state === "unknown" ? <Unknown>{governanceText(governance)}</Unknown> : governanceText(governance)}
+        {governance.state !== "unknown" && <Source url={governance.sourceUrl} checkedAt={governance.checkedAt} now={now} />}
+      </p>
+      {proposalEv.length > 0 && (
+        <ol className="mt-1 space-y-1 text-sm">
           {proposalEv.map((e) => (
             <li key={e.key}>
               <span className="font-medium">{String(e.value.title)}</span> ({String(e.value.outcome ?? "outcome unknown")}
-              {e.value.decided_at ? `, ${date(String(e.value.decided_at))}` : ""})
+              {e.value.decided_at ? `, ${date(String(e.value.decided_at))}` : e.value.enqueued_at ? `, opened ${date(String(e.value.enqueued_at))}` : ""})
               {e.value.description ? <span className="text-muted">. {String(e.value.description)}</span> : null}
               <Source url={e.sourceUrl} checkedAt={e.lastCheckedAt} now={now} />
             </li>

@@ -22,6 +22,7 @@ def registry() -> dict[str, Collector]:
     from collectors.sources.archive import MentionsArchiveCollector
     from collectors.sources.defillama import TractionCollector
     from collectors.sources.founders import FoundersCollector
+    from collectors.sources.futarchy import FutarchyCollector
     from collectors.sources.github import GitHubCollector
     from collectors.sources.governance import GovernanceCollector
     from collectors.sources.liveness import LivenessCollector
@@ -38,6 +39,7 @@ def registry() -> dict[str, Collector]:
         WebsiteCollector(),
         GitHubCollector(),
         FoundersCollector(),
+        FutarchyCollector(),  # before onchain: it labels DAO treasuries the mint check reads
         OnchainCollector(),
         MarketCollector(),
         TreasuryCollector(),

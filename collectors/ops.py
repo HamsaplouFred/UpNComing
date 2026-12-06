@@ -37,6 +37,7 @@ DAILY_COLLECTORS = [
     "website",
     "github",
     "founders",
+    "futarchy",
     "onchain",
     "treasury",
     "governance",

@@ -76,7 +76,14 @@ def compute_http() -> FakeHttp:
     http.route(
         "https://api.dexscreener.com/tokens/v1/solana/", synthetic.dexscreener({mint: 73820.0})
     )
+    http.route(HELIUS, no_futarchy_accounts)  # this token has no futarchy DAO
     return http
+
+
+def no_futarchy_accounts(url, body):
+    if body.get("method") != "getProgramAccounts":
+        raise LookupError
+    return {"jsonrpc": "2.0", "id": 1, "result": []}
 
 
 def evidence(session, slug):

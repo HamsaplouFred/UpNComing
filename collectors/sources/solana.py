@@ -82,6 +82,15 @@ def b58decode(s: str) -> bytes:
     return b"\x00" * pad + raw
 
 
+def b58encode(raw: bytes) -> str:
+    n = int.from_bytes(raw, "big")
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = _B58[r] + out
+    return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + out
+
+
 def is_on_curve(address: str) -> bool:
     """True for normal wallet keys, False for program-derived addresses (PDAs)."""
     key = b58decode(address)

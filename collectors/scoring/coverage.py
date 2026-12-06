@@ -80,6 +80,8 @@ def score_build(v: View, card: Card) -> None:
             "App store links on the project's site, not yet verified",
             [a.id for a in apps],
         )
+    elif not (pushed.known or code.known or ship.known):
+        card.set("build", None, "No public code or shipping checked yet", ids)
     else:
         card.set("build", 0, "No public code or shipping evidence found", ids)
 
@@ -129,8 +131,8 @@ def score_safety(v: View, card: Card) -> None:
     if not a.value["freeze_off"]:
         card.set("safety", 0, "Freeze authority is active", ids)
         return
-    mint_ok = a.value["mint"] == "revoked" or a.value["mint_label"] in ("treasury", "multisig")
-    if mint_ok and not resolved:
+    matched = m.mint_matched(a, v)
+    if matched and not resolved:
         how = (
             "revoked"
             if a.value["mint"] == "revoked"
@@ -143,6 +145,14 @@ def score_safety(v: View, card: Card) -> None:
         card.set("safety", 1, f"Incident resolved: {resolved[-1].value.get('title')}", ids)
     elif a.value["mint"] is None:
         card.set("safety", 1, "Freeze authority off; mint authority not checked", ids)
+    elif matched is None:
+        card.set(
+            "safety",
+            1,
+            "Freeze authority off; mint authority held by an address with no published treasury "
+            "or multisig on file to compare it with",
+            ids,
+        )
     else:
         card.set(
             "safety", 1, "Freeze authority off; mint authority held by an unlabelled address", ids

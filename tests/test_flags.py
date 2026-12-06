@@ -75,11 +75,6 @@ CASES = {
         {"team.commits_to_project:alice": {"in_any": True}},
         {"team.commits_to_project:alice": {"in_any": None}},
     ),
-    "mint_authority_unlabelled": (
-        {"token.mint": mint(mint_addr=A)},
-        {"token.mint": mint(mint_addr=A, label="multisig")},
-        {},
-    ),
     "freeze_authority_active": (
         {"token.mint": mint(freeze=B)},
         {"token.mint": mint()},
@@ -198,7 +193,7 @@ CASES = {
     ),
     "authorities_safe": (
         {"token.mint": mint()},
-        {"token.mint": mint(mint_addr=A)},
+        {"token.mint": mint(freeze=B)},
         {},
     ),
     "doxxed_with_track_record": (
@@ -241,7 +236,12 @@ RULES = {rule.id: rule for rule in r.RULES}
 
 
 def test_every_rule_is_covered():
-    special = {"lookalike_ticker", "follow_on_funding", "below_raise_price"}  # tested below
+    special = {
+        "lookalike_ticker",
+        "follow_on_funding",
+        "below_raise_price",
+        "mint_authority_unlabelled",
+    }  # tested below
     assert set(CASES) | special == set(RULES)
 
 
@@ -294,10 +294,14 @@ def test_research_pass_authorities_are_used_when_no_onchain_check():
     v = view({"token.authorities_note": note})
     assert r.mint_authority_unlabelled(v).triggered is False
     assert r.authorities_safe(v).triggered is True
-    unlabelled = view({"token.authorities_note": note | {"mint_authority_label": None}})
+    unlabelled = view(
+        {"token.authorities_note": note | {"mint_authority_label": None}}, treasury_accounts=[B]
+    )
     assert r.mint_authority_unlabelled(unlabelled).triggered is True
     # an onchain check beats the research note
-    live = view({"token.authorities_note": note, "token.mint": mint(mint_addr=A)})
+    live = view(
+        {"token.authorities_note": note, "token.mint": mint(mint_addr=A)}, treasury_accounts=[B]
+    )
     assert r.mint_authority_unlabelled(live).triggered is True
 
 
@@ -378,3 +382,66 @@ def test_below_raise_price_is_unknown_until_price_per_token_exists():
     )
     out = r.below_raise_price(v)
     assert out.triggered is None and out.detail
+
+
+def test_unlabelled_mint_authority_is_unknown_without_a_treasury_on_file():
+    """Red only when a published treasury/multisig exists and the authority isn't it."""
+    items = {"token.mint": mint(mint_addr=A)}
+    for rule in (r.mint_authority_unlabelled, r.authorities_safe):
+        u = rule(view(items))
+        assert u.triggered is None and "no published treasury" in u.detail
+    t = r.mint_authority_unlabelled(view(items, treasury_accounts=[B]))
+    assert t.triggered is True and t.evidence_ids
+    assert r.authorities_safe(view(items, treasury_accounts=[B])).triggered is False
+    labelled = view({"token.mint": mint(mint_addr=A, label="multisig")})
+    assert r.mint_authority_unlabelled(labelled).triggered is False
+    assert r.authorities_safe(labelled).triggered is True
+
+
+def test_shared_launcher_deployer_is_unknown_not_dead_tokens():
+    """A launchpad's launcher deploys many teams' tokens; its other mints aren't this team's."""
+    items = CASES["deployer_dead_tokens"][0]
+    own = r.deployer_dead_tokens(view(items, deployer="D1", peers=[Peer("q", "Q", "D2")]))
+    assert own.triggered is True
+    shared = r.deployer_dead_tokens(view(items, deployer="D1", peers=[Peer("q", "Q", "D1")]))
+    assert shared.triggered is None and "shared launcher" in shared.detail
+
+
+def test_track_record_unknown_when_commits_not_checked():
+    old = {"exists": True, "login": "alice", "created_at": "2018-03-01T00:00:00Z"}
+    unchecked = view(
+        {
+            "team.github_account:alice": old,
+            "team.commits_to_project:alice": {"in_any": None},
+        }
+    )
+    assert r.doxxed_with_track_record(unchecked).triggered is None
+    missing = view({"team.github_account:alice": old})
+    assert r.doxxed_with_track_record(missing).triggered is None
+    no = view(
+        {
+            "team.github_account:alice": old,
+            "team.commits_to_project:alice": {"in_any": False},
+        }
+    )
+    assert r.doxxed_with_track_record(no).triggered is False
+
+
+def test_young_repo_is_unknown_when_the_owner_has_unchecked_repos():
+    young = {"code.repo:o/r": repo(created_at="2026-06-20T00:00:00Z")}
+    owner = {"code.github_owner:o": {"exists": True, "non_fork": 4}}
+    u = r.repo_young(view(young | owner))
+    assert u.triggered is None and "3 other public repo(s)" in u.detail
+    assert r.repo_young(
+        view(young | {"code.github_owner:o": {"exists": True, "non_fork": 1}})
+    ).triggered
+    assert (
+        r.repo_young(view(young)).triggered is True
+    )  # no owner listing: the checked repos are all
+
+
+def test_zero_contributors_is_unknown_not_single():
+    """GitHub returns an empty list when it has no stats; a repo with commits has 1+ authors."""
+    v = view({"code.contributors:o/r": {"count": 0, "top": []}})
+    assert r.single_contributor(v).triggered is None
+    assert r.multi_contributor(v).triggered is None

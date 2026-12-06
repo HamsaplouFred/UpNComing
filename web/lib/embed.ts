@@ -1,5 +1,6 @@
 import { CATEGORY_LABEL } from "@/components/ui";
 import { ago } from "@/lib/format";
+import { type Governance, governanceText } from "@/lib/governance";
 import { RULES, RULE_ORDER } from "@/lib/rules";
 import { CATEGORIES, type Coverage, type FlagRow } from "@/lib/types";
 
@@ -14,6 +15,7 @@ export type EmbedInput = {
   coverage: Coverage | null;
   flags: FlagRow[];
   checkedAt: string | null;
+  governance: Governance;
 };
 
 export const MAX_FLAGS = 4;
@@ -85,6 +87,7 @@ export function embedHtml(p: EmbedInput, siteUrl: string, dark: boolean, now = n
 <h1>${esc(title)}</h1><p class="sub">${esc(p.launchpad)} raise · evidence, not advice</p>
 <h2>Evidence coverage</h2>${bars(p.coverage)}
 <h2>Flags</h2>${flagsHtml(p.flags)}
+<h2>Governance</h2><p class="${p.governance.state === "unknown" ? "muted" : ""}">${esc(governanceText(p.governance))}</p>
 <p class="foot"><a href="${esc(href)}" target="_blank" rel="noopener">Full evidence on UpNComing →</a><span>checked ${esc(ago(p.checkedAt, now))}</span></p>
 </article></body></html>`;
 }

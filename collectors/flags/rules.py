@@ -79,7 +79,15 @@ def repo_young(v: View) -> Outcome:
     detail = f"Oldest repo {name} created {created.date()}, {days} days before {when}"
     if days < 0:
         detail = f"Oldest repo {name} created {created.date()}, after the token launch"
-    return Outcome(days < REPO_YOUNG_DAYS, detail, [r.id for r in repos])
+    young = days < REPO_YOUNG_DAYS
+    missing = m.unchecked_repos(v)
+    if young and missing:  # an older repo may be among the ones we didn't check
+        return unknown(
+            f"Oldest checked repo {name} created {created.date()}; {missing} other public "
+            "repo(s) weren't checked, so the oldest is unknown",
+            [r.id for r in repos],
+        )
+    return Outcome(young, detail, [r.id for r in repos])
 
 
 def no_commits_since_launch(v: View) -> Outcome:
@@ -154,6 +162,12 @@ def mint_authority_unlabelled(v: View) -> Outcome:
     if label in ("treasury", "multisig"):
         return Outcome(False, f"Mint authority is the project's labelled {label}", a.ids)
     pda = " (a program-controlled address)" if a.value.get("mint_is_pda") else ""
+    if m.mint_matched(a, v) is None:
+        return unknown(
+            f"Mint authority is held by an address{pda}; no published treasury or multisig is "
+            "on file to compare it with",
+            a.ids,
+        )
     return Outcome(
         True,
         f"Mint authority is held by an address not matched to a published treasury "
@@ -207,6 +221,14 @@ def deployer_dead_tokens(v: View) -> Outcome:
             f"No other tokens created in the deployer's first "
             f"{mints.value.get('scanned_tx')} transactions",
             [mints.id],
+        )
+    shared = [p.slug for p in v.peers if v.deployer and p.deployer == v.deployer]
+    if shared:
+        # A launchpad's launcher wallet deploys many teams' tokens; its history isn't this team's.
+        return unknown(
+            f"The deployer also launched {len(shared)} other tracked project(s), so it is a shared "
+            "launcher; its other tokens can't be tied to this team",
+            [i for i in (mints.id, v.deployer_evidence_id) if i],
         )
     market = v.get("token.deployer_mints_market")
     if market is None:
@@ -379,8 +401,15 @@ def authorities_safe(v: View) -> Outcome:
     a = m.authorities(v)
     if not a.known or a.value["freeze_off"] is None or a.value["mint"] is None:
         return unknown("Token authorities not fully checked", a.ids)
-    mint_ok = a.value["mint"] == "revoked" or a.value["mint_label"] in ("treasury", "multisig")
-    ok = bool(a.value["freeze_off"]) and mint_ok
+    if not a.value["freeze_off"]:
+        return Outcome(False, "Freeze authority is set", a.ids)
+    ok = m.mint_matched(a, v)
+    if ok is None:
+        return unknown(
+            "Freeze authority off; mint authority held by an address with no published treasury "
+            "or multisig on file to compare it with",
+            a.ids,
+        )
     return Outcome(
         ok,
         "Freeze authority off; mint authority revoked or held by the labelled treasury"
@@ -398,7 +427,7 @@ def doxxed_with_track_record(v: View) -> Outcome:
         return unknown("No team member with a published GitHub account")
     commits = {i.key.split(":", 1)[1].lower(): i for i in v.prefix("team.commits_to_project:")}
     ref = v.launch_date or v.now.date()
-    ids, hits = [], []
+    ids, hits, pending = [], [], False
     for a in accounts:
         ids.append(a.id)
         created = _dt(a.value.get("created_at"))
@@ -411,8 +440,15 @@ def doxxed_with_track_record(v: View) -> Outcome:
         )
         if old_enough and c is not None and c.value.get("in_any"):
             hits.append(f"{login} (GitHub since {created.year}, commits to the project)")
+        pending |= old_enough and (c is None or c.value.get("in_any") is None)
     if hits:
         return Outcome(True, "; ".join(hits), ids)
+    if pending:
+        return unknown(
+            f"A linked team account is {TRACK_RECORD_YEARS}+ years old, but its commits to the "
+            "project's repos weren't checked",
+            ids,
+        )
     return Outcome(
         False,
         f"No linked team account is {TRACK_RECORD_YEARS}+ years old and committing to "

@@ -2,8 +2,8 @@
 liquidations recorded as evidence.
 
 Source today: editor-entered decisions in `seeds/editorial.yaml` (each with a source URL).
-Not yet: reading MetaDAO's decision markets onchain (needs their program IDL), and Star proposals
-(no documented source). Both are noted in README "Decisions".
+MetaDAO futarchy proposals are read onchain by `futarchy.py`. Not yet: Star proposals (no
+documented source), noted in README "Decisions".
 """
 
 from __future__ import annotations

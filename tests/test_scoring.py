@@ -65,7 +65,12 @@ def test_build_accepts_verified_shipping_without_code():
     assert c.score(busy).scores["build"] == 2
     quiet = view({"code.repo:o/r": repo(pushed_at="2025-01-01T00:00:00Z")})
     assert c.score(quiet).scores["build"] == 1
-    assert c.score(view()).scores["build"] == 0
+    # nothing checked is unknown, never 0; checked and found nothing is 0
+    assert c.score(view()).scores["build"] is None
+    team_only = view({"team.github_account:a": {"exists": True, "login": "a"}})
+    assert c.score(team_only).scores["build"] is None
+    looked = view({"code.github_owner:o": {"exists": False}})
+    assert c.score(looked).scores["build"] == 0
 
 
 def test_runway_and_claim_label():
@@ -83,6 +88,8 @@ def test_safety_levels():
         c.score(view({"token.mint": mint(mint_addr="A", label="treasury")})).scores["safety"] == 2
     )
     assert c.score(view({"token.mint": mint(mint_addr="A")})).scores["safety"] == 1
+    no_treasury = c.score(view({"token.mint": mint(mint_addr="A")}))
+    assert "no published treasury" in no_treasury.reasons["safety"]
     assert c.score(view({"token.mint": mint(freeze="F")})).scores["safety"] == 0
     reimbursed = {
         "incident:2026-08-28:x": {
@@ -148,9 +155,14 @@ def test_v2_reproduces_research_scores(backfilled):
 
 def test_v2_ranking_matches_research(backfilled):
     """v1 order is projects.yaml `rank`. v3 dropped the old below-raise red flag (it compared FDV
-    with the amount raised), so the documented star/trace tie-break swap is gone."""
+    with the amount raised), so the documented star/trace tie-break swap is gone. An unlabelled mint
+    authority with no treasury on file is now Unknown, not red, so Avici's only red flag is gone and
+    its tie with Umbra falls to liquidity (Avici's is higher)."""
     v2_order = [r.slug for r in compute(backfilled, RESEARCH_SLUGS, now=CHECKED)]
-    assert v2_order == RESEARCH_SLUGS
+    expected = list(RESEARCH_SLUGS)
+    i, j = expected.index("umbra"), expected.index("avici")
+    expected[i], expected[j] = expected[j], expected[i]
+    assert v2_order == expected
 
 
 def test_live_traction_moves_scores_as_documented(backfilled):

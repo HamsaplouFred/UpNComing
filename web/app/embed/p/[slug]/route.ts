@@ -1,5 +1,6 @@
 import { getProject } from "@/lib/data";
 import { embedHtml } from "@/lib/embed";
+import { governanceOf } from "@/lib/governance";
 
 // Same refresh as the project page. Open to every site on purpose: it is the public evidence, unchanged.
 // shortcut: no embed_sites allowlist (SPEC Phase 8); add a frame-ancestors check if a launchpad needs a private one.
@@ -15,7 +16,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
     if (!p) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     const checkedAt = p.evidence.map((e) => e.lastCheckedAt ?? "").sort().at(-1) || null;
     const html = embedHtml(
-      { slug: p.slug, name: p.name, ticker: p.ticker, launchpad: p.launchpad.name, coverage: p.coverage, flags: p.flags, checkedAt },
+      { slug: p.slug, name: p.name, ticker: p.ticker, launchpad: p.launchpad.name, coverage: p.coverage, flags: p.flags, checkedAt, governance: governanceOf(p.latest) },
       SITE_URL,
       dark,
     );

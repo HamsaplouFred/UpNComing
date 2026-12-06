@@ -276,8 +276,10 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
    - **MetaDAO:** the Terms of Service (updated 29 Jun 2026) forbid using "any robot, spider, or
      other automatic device… to access the Services… including monitoring or copying", and the site
      is behind a Vercel bot checkpoint. The adapter confirms MetaDAO tokens through DexScreener
-     (`dexId: metadao`) for the seeded mints. Raises, treasury and decisions need onchain reads of
-     MetaDAO's programs, or permission or an API from MetaDAO. *Owner decision needed.*
+     (`dexId: metadao`) for the seeded mints. Since 6 Dec 2026 `collectors/sources/futarchy.py` reads
+     each DAO (treasury vault, Squads multisig) and its proposals straight from the futarchy program
+     onchain (public chain data; layouts from MetaDAO's published source, BSL-licensed code that we
+     read but don't run). Proposal titles and raise data are offchain and still need MetaDAO.
    - **Star:** the Terms of Use (last updated 16 Jan 2025, section 21.1(i)) forbid "web crawlers,
      bots, spiders or other automatic devices… to access, obtain, copy or monitor any part of the
      platform", and `robots.txt` has `Disallow: /api/`. The adapter stays off (`STAR_LIVE_FETCH=false`

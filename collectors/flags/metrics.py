@@ -168,6 +168,14 @@ def authorities(v: View) -> Metric:
     return UNKNOWN
 
 
+def mint_matched(a: Metric, v: View) -> bool | None:
+    """Is the mint authority revoked or a labelled treasury/multisig? None when it is present and
+    unlabelled but no treasury or multisig is on file to compare with: missing data, not a miss."""
+    if a.value["mint"] == "revoked" or a.value["mint_label"] in ("treasury", "multisig"):
+        return True
+    return False if v.treasury_accounts else None
+
+
 def incidents(v: View) -> list[Item]:
     return v.prefix("incident:")
 
@@ -182,6 +190,21 @@ def recent_incidents(v: View, days: int = 180) -> list[Item]:
 
 def live_repos(v: View) -> list[Item]:
     return [i for i in v.prefix("code.repo:") if i.value.get("exists")]
+
+
+def unchecked_repos(v: View) -> int:
+    """Non-fork repos an owner lists that we have no repo check for (0 = every one checked)."""
+    checked: dict[str, int] = {}
+    for r in live_repos(v):
+        if not r.value.get("fork"):
+            owner = r.value["full_name"].split("/")[0].lower()
+            checked[owner] = checked.get(owner, 0) + 1
+    missing = 0
+    for o in v.prefix("code.github_owner:"):
+        if o.value.get("exists"):
+            name = o.key.split(":", 1)[1].lower()
+            missing += max(0, (o.value.get("non_fork") or 0) - checked.get(name, 0))
+    return missing
 
 
 def pushed_last_30d(v: View) -> Metric:
@@ -228,7 +251,8 @@ def public_code(v: View) -> Metric:
 
 
 def max_contributors(v: View) -> Metric:
-    items = v.prefix("code.contributors:")
+    # A repo with commits has at least one contributor; 0 means GitHub returned no list.
+    items = [i for i in v.prefix("code.contributors:") if i.value.get("count")]
     if not items:
         return UNKNOWN
     best = max(items, key=lambda i: i.value.get("count", 0))
