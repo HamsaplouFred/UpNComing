@@ -57,8 +57,9 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- static captures with their own sizes; next/image needs a loader on Workers */}
           <img
             className="show-img"
-            src={webp(shot.src, "-960")}
-            srcSet={`${webp(shot.src, "-960")} 960w, ${webp(shot.src)} 1440w${shot.src2x ? `, ${webp(shot.src2x)} 2880w` : ""}`}
+            // Full captures have 960/1440/2880 WebPs; an older tunnel tile only has its own 960px WebP.
+            src={shot.src2x ? webp(shot.src, "-960") : webp(shot.src)}
+            srcSet={shot.src2x ? `${webp(shot.src, "-960")} 960w, ${webp(shot.src)} 1440w, ${webp(shot.src2x)} 2880w` : undefined}
             sizes="(max-width: 900px) 100vw, 60vw"
             width={shot.width}
             height={shot.height}
