@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "About",
-  description: "UpNComing is an independent evidence layer for onchain startup raises. Projects and launchpads cannot pay for coverage or rankings.",
+  description: "UpNComing is an independent evidence layer for onchain startup raises.",
 };
 
 export default function AboutPage() {
@@ -27,7 +27,7 @@ export default function AboutPage() {
         </h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Projects and launchpads <strong>cannot pay</strong> for coverage, rankings, badges, placement or wording.
+            Nobody can pay to change what we show about a project: its scores, flags and facts stay the same.
           </li>
           <li>
             Businesses that use our data (embeds, API, screening) pay for access and integration, never for how anything is

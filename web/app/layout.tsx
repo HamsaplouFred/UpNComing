@@ -91,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="footer-grid">
               <p className="max-w-md">
                 <strong className="font-medium text-text">Not financial advice.</strong> We show what can be checked and where it
-                came from. Nobody can pay for coverage or wording.
+                came from. Nobody can pay to change a score, flag or fact.
               </p>
               <ul className="footer-links">
                 <li><Link href="/coverage" className="nav-link">Coverage</Link></li>
