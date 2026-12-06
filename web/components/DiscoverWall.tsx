@@ -31,6 +31,7 @@ function month(iso: string | null, style: "short" | "long" = "short") {
 }
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
+const webp = (jpg: string, suffix = "") => jpg.replace(/\.jpg$/, `${suffix}.webp`);
 
 /** The frame: a quiet browser bar, then the project's site. As you scroll past, the site scrolls inside it. */
 function Frame({ p, first }: { p: WallProject; first: boolean }) {
@@ -48,21 +49,16 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
         <span className="show-url">{p.claim ? host(p.claim.url) : p.name}</span>
       </span>
       <span className="show-window">
+        {/* Sits behind the screenshot, so a frame whose image hasn't loaded yet still names the project. */}
+        {shot && <span className="show-empty show-under">{p.ticker ? `$${p.ticker}` : p.name}</span>}
         {shot ? (
           <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
-          <picture>
-            {/* WebP copies made by scripts/shot-webp.mjs; the JPEGs stay as the fallback. */}
-            {shot.src2x && (
-              <source
-                type="image/webp"
-                srcSet={`${shot.src.replace(/\.jpg$/, "-960.webp")} 960w, ${shot.src.replace(/\.jpg$/, ".webp")} 1440w, ${shot.src2x.replace(/\.jpg$/, ".webp")} 2880w`}
-                sizes="(max-width: 900px) 100vw, 60vw"
-              />
-            )}
+          {/* WebP only (made by scripts/shot-webp.mjs): every browser we support reads it, and a JPEG fallback doubled the page's image weight. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- static captures with their own sizes; next/image needs a loader on Workers */}
           <img
             className="show-img"
-            src={shot.src}
-            srcSet={shot.src2x ? `${shot.src} 1440w, ${shot.src2x} 2880w` : undefined}
+            src={webp(shot.src, "-960")}
+            srcSet={`${webp(shot.src, "-960")} 960w, ${webp(shot.src)} 1440w${shot.src2x ? `, ${webp(shot.src2x)} 2880w` : ""}`}
             sizes="(max-width: 900px) 100vw, 60vw"
             width={shot.width}
             height={shot.height}
@@ -72,7 +68,6 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
             decoding="async"
             style={{ "--pan": `${(-pan * 100).toFixed(2)}%` } as React.CSSProperties}
           />
-          </picture>
           </ViewTransition>
         ) : (
           <span className="show-empty">{p.ticker ? `$${p.ticker}` : p.name}</span>

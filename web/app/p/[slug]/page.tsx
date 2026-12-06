@@ -707,11 +707,16 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
             <a href={p.websiteUrl ?? `/p/${p.slug}`} target="_blank" rel="noopener noreferrer nofollow" className="wall-screen project-shot no-underline" aria-label={`${p.name} website`}>
               <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
               {HI_RES.has(p.slug) ? (
-                // eslint-disable-next-line @next/next/no-img-element -- static capture with a 2x source; next/image needs a loader on Workers
-                <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 900px) 100vw, 55vw" alt="" width={1440} height={900} fetchPriority="high" />
+                // In a <picture> so React doesn't preload the JPEG, which also fired whenever another page prefetched this one.
+                <picture>
+                  <source type="image/webp" srcSet={`/shots/${p.slug}-960.webp 960w, /shots/${p.slug}.webp 1440w, /shots/${p.slug}@2x.webp 2880w`} sizes="(max-width: 900px) 100vw, 55vw" />
+                  <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 900px) 100vw, 55vw" alt="" width={1440} height={900} fetchPriority="high" />
+                </picture>
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- static screenshot in a fixed 16:10 frame
-                <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} fetchPriority="high" />
+                <picture>
+                  <source type="image/webp" srcSet={`/tiles/${p.slug}.webp`} />
+                  <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} fetchPriority="high" />
+                </picture>
               )}
               </ViewTransition>
             </a>

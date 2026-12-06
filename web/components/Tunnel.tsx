@@ -168,6 +168,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
       const deep = clamp01((fly - 0.82) / 0.12) * (1 - clamp01(land * 3));
       bottom.style.opacity = String(deep);
+      bottom.style.display = deep > 0 ? "" : "none"; // out of the page, not just transparent, until the oldest raise is near
       bottom.style.transform = `translate(-50%, -50%) scale(${0.9 + deep * 0.1})`;
       time.style.opacity = String((1 - introFade) * (1 - land)); // appears once the intro card has gone, so it never sits on it
       skip.style.opacity = String(1 - land);

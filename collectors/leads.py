@@ -19,10 +19,11 @@ from collectors.models import Lead, Post, Project
 LEAD_WINDOW = timedelta(days=14)
 MIN_ACCOUNTS = 2
 ROUNDUP = 3  # a news post naming more projects than this is a roundup: it can't make a lead alone
-# Names that are the launchpads, chains or the market itself, not a project to research.
+# Launchpads, chains, big exchanges or the market itself: not a project to research.
 IGNORE = {
     "metadao", "meta", "star", "star.fun", "solana", "sol", "btc", "bitcoin", "eth", "ethereum",
     "usdc", "usdt", "jup", "jupiter", "raydium", "meteora", "pump.fun", "pump", "x", "twitter",
+    "binance", "coinbase", "okx", "bybit", "bingx", "kraken", "bitget", "kucoin", "robinhood",
 }  # fmt: skip
 
 

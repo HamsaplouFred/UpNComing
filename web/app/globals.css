@@ -879,6 +879,10 @@ main p a:is(:not([class]), .underline):hover {
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
 }
+.wall-screen picture {
+  display: block;
+  height: 100%;
+}
 .wall-screen img {
   width: 100%;
   height: 100%;
@@ -1948,9 +1952,21 @@ main p a:is(:not([class]), .underline):hover {
   text-overflow: ellipsis;
 }
 .show-window {
+  position: relative;
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+}
+.show-under {
+  position: absolute;
+  inset: 0;
+}
+.show-window .show-img {
+  position: relative;
+}
+/* The first raise opens right under the page head: top-aligned, and its text is there from the start. */
+.show:first-child .show-card {
+  align-items: start;
 }
 .claim-tag {
   display: inline-block;
@@ -1961,9 +1977,6 @@ main p a:is(:not([class]), .underline):hover {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-.show-window picture {
-  display: contents;
 }
 .show-img {
   display: block;
@@ -1995,6 +2008,11 @@ main p a:is(:not([class]), .underline):hover {
     }
     .show-text > :nth-child(n + 3) {
       animation-range: entry 55% entry 100%;
+    }
+    /* Keyboard focus or the first raise: show the text now instead of waiting for the scroll to fade it in. */
+    .show:first-child .show-text > *,
+    .show-text:focus-within > * {
+      animation: none;
     }
   }
 }
@@ -2152,7 +2170,9 @@ a.person-link:hover {
 .thumb-none {
   display: grid;
   place-items: center;
-  color: var(--muted);
+  background: #1d2f8f; /* the tunnel's cobalt panel for a project with no screenshot */
+  color: var(--core);
+  font-weight: 800;
   font-family: var(--font-display);
   font-size: 1.5rem;
 }
@@ -2246,4 +2266,56 @@ a.person-link:hover {
   .dig-loading .dig-peek { animation: none; }
   .thumb,
   .log-row:hover .thumb { transition: none; translate: none; rotate: none; }
+}
+
+/* List and inline body links: a 24px+ hit area without moving the text (padding on an inline box doesn't change line height). */
+.log-row a,
+main p a:is(:not([class]), .underline) {
+  padding-block: 3px;
+}
+
+/* Inner pages, second pass: the layer's reading is the tunnel's lime time chip, project names read first,
+   and thumbnails are stuck on like the tunnel's screens (ink edge, hard shadow, a slight alternating tilt). */
+.stratum-reading {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--core);
+  color: #111014;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.changes-line > :first-child,
+.thumb-row > div > a:first-child {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.thumb-row .thumb {
+  border: 2px solid #111014;
+  box-shadow: 3px 3px 0 #111014;
+  rotate: -1.5deg;
+}
+.thumb-row:nth-child(even) .thumb {
+  rotate: 1.5deg;
+}
+.log-row:hover .thumb-row .thumb,
+.thumb-row:hover .thumb {
+  rotate: 0deg;
+  translate: 0 -3px;
+  box-shadow: 5px 5px 0 #111014;
+}
+.thumb-stack > .thumb {
+  rotate: -3deg;
+}
+.thumb-stack > .thumb:nth-child(2) { rotate: 2deg; }
+.thumb-stack > .thumb:nth-child(3) { rotate: -1deg; }
+@media (prefers-reduced-motion: reduce) {
+  .thumb-row:hover .thumb { translate: none; }
+}
+.changes-line > :first-child .font-normal {
+  font-size: 1rem;
 }

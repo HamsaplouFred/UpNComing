@@ -34,7 +34,7 @@ function LeadRow({ lead, now }: { lead: Lead; now: Date }) {
         </span>
       </div>
       <details className="changes-detail">
-        <summary>Show {lead.examples.length} posts</summary>
+        <summary>Show {lead.examples.length === 1 ? "the post" : `${lead.examples.length} posts`}</summary>
         <ul>
           {lead.examples.map((p) => (
             <li key={p.url}>
