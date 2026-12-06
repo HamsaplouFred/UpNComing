@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Every Solana startup raise we track, as its own site, with the checked facts beside it.",
   alternates: { canonical: "/discover" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 const HAS_TILE = new Set<string>(shots);
 const SITE = new Map(sites.map((s) => [s.slug, s]));

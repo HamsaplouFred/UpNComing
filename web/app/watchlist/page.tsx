@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/watchlist" },
   robots: { index: false },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export default async function WatchlistPage() {
   const [rows, changes] = await Promise.all([listProjects(), recentChanges(500)]);

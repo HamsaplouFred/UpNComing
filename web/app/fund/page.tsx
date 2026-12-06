@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Part of UpNComing's swap fees goes into a fund that pays buyers who hold, in the tokens the fund holds.",
 };
 
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 async function fundNow() {
   const [balance, paid] = await Promise.all([

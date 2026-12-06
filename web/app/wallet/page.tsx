@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Paste any Solana wallet address to see the evidence for every tracked startup token it holds. Read-only; nothing is stored.",
   alternates: { canonical: "/wallet" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export default async function WalletPage() {
   const tokens = (await projectsByMint()).size;

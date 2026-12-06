@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "How much we have checked for every project, and what is still unknown.",
   alternates: { canonical: "/coverage" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export default async function CoveragePage() {
   const projects = await listProjects();

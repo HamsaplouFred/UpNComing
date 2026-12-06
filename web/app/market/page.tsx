@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Every tracked raise in one view, with how many projects each number is based on.",
   alternates: { canonical: "/market" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 const COLOR_CLS = { red: "text-red", green: "text-green", info: "text-muted" } as const;
 

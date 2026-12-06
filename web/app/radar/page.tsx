@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Projects people are talking about on X that we don't track yet: upcoming raises, launches and claims, with the posts.",
   alternates: { canonical: "/radar" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 function topicLine(topics: Record<string, number>): string {
   return Object.entries(topics)

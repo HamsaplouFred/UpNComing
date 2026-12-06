@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Ask UpNComing to correct or remove information about a project or a person.",
 };
 
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export default async function CorrectionsPage(props: PageProps<"/corrections">) {
   const sp = await props.searchParams;

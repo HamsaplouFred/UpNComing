@@ -3,7 +3,7 @@ import { Tunnel } from "@/components/Tunnel";
 import { freshness, listProjects, rank } from "@/lib/data";
 import { ago } from "@/lib/format";
 
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 export const metadata = { alternates: { canonical: "/" } };
 
 const STATEMENT =

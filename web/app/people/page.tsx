@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Every founder and team member named on a tracked raise, with every raise they appear on.",
   alternates: { canonical: "/people" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export default async function PeoplePage() {
   const people = (await listPeople()).sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name));

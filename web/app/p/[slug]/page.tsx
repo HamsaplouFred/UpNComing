@@ -17,7 +17,7 @@ import shots from "@/public/tiles/manifest.json";
 const HAS_SHOT = new Set<string>(shots);
 const HI_RES = new Set<string>(sites.map((s) => s.slug));
 
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 // Pages render on first visit and are then cached for 5 minutes (ISR), with no database needed at
 // build time.

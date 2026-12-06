@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "The newest facts we recorded or saw change, across every tracked project.",
   alternates: { canonical: "/changes" },
 };
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

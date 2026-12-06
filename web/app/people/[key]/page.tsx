@@ -8,7 +8,7 @@ import { getPerson, type PersonDetail } from "@/lib/people";
 import { TOPIC_LABEL } from "@/lib/radar";
 import type { EvidenceItem } from "@/lib/types";
 
-export const revalidate = 300;
+export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 export async function generateStaticParams(): Promise<{ key: string }[]> {
   return [];
