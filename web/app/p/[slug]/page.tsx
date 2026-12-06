@@ -668,6 +668,22 @@ function RawEvidence({ p, now }: { p: ProjectDetail; now: Date }) {
 
 // --- page -----------------------------------------------------------------------------------
 
+/** Copy-paste iframe for writers and launchpads; the card stays current because it loads live from us. */
+function EmbedCode({ slug, name }: { slug: string; name: string }) {
+  const src = `${process.env.SITE_URL || "http://localhost:3000"}/embed/p/${slug}`;
+  const code = `<iframe src="${src}" title="${name.replace(/"/g, "&quot;")} evidence on UpNComing" width="440" height="360" style="border:0" loading="lazy"></iframe>`;
+  return (
+    <Card title="Embed" id="embed">
+      <p className="text-sm text-muted">
+        Put this evidence card on your site or newsletter. It updates with every check. Add <code>?theme=dark</code> to the
+        link for dark backgrounds. <a href={src} target="_blank" rel="noopener">Preview</a>
+      </p>
+      <label htmlFor="embed-code" className="sr-only">Embed code</label>
+      <textarea id="embed-code" readOnly rows={3} value={code} className="mt-3 w-full rounded border border-border bg-surface p-2 font-mono text-xs" />
+    </Card>
+  );
+}
+
 export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
   const { slug } = await props.params;
   const [p, people] = await Promise.all([getProject(slug), listPeople()]);
@@ -721,6 +737,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
       <Token p={p} now={now} />
       <Treasury p={p} now={now} />
       <RawEvidence p={p} now={now} />
+      <EmbedCode slug={p.slug} name={p.name} />
     </article>
   );
 }
