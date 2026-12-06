@@ -13,9 +13,9 @@ const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "UpNComing: evidence for onchain startup raises", template: "%s · UpNComing" },
+  title: { default: "UpNComing: discover and invest in onchain startups", template: "%s · UpNComing" },
   description:
-    "Find onchain startup raises on Solana and check the evidence behind them: team, code, product, token and treasury, with a source for every fact.",
+    "Discover, understand and fund early onchain startups on Solana. Team, code, product, token and treasury, with a source for every fact.",
   openGraph: { siteName: "UpNComing", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 750, alt: "A tunnel of 40 Solana startup sites around a gold core" }] },
   twitter: { card: "summary_large_image" },
 };

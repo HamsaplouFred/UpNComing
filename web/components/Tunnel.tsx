@@ -93,6 +93,9 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const padRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
+  const markRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLAnchorElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const [deepReady, setDeepReady] = useState(false);
   const total = projects.length;
@@ -123,7 +126,12 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const figure = figureRef.current;
     const depth = depthRef.current;
     const end = endRef.current;
-    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end) return;
+    const mark = markRef.current;
+    const time = timeRef.current;
+    const skip = skipRef.current;
+    if (!skip) return;
+    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end || !mark || !time) return;
+    let introShown: boolean | null = null;
     let frame = 0;
     let lastRing = -1;
     let open: boolean | null = null;
@@ -143,13 +151,20 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       const pz = lerp(-lerp(START, travel, fly), floor + EYE, land);
       camera.style.transform = `rotateX(${land * PITCH}deg) translate3d(0, ${-py}px, ${-pz}px)`;
 
-      intro.style.opacity = String(clamp01(1 - p * 5));
-      intro.style.visibility = p > 0.2 ? "hidden" : "visible";
+      const introFade = clamp01(1 - p * 6);
+      intro.style.opacity = String(introFade);
+      intro.style.transform = `translateY(${(1 - introFade) * -16}px)`;
+      const nowShown = introFade > 0.05;
+      if (nowShown !== introShown) intro.toggleAttribute("inert", !(introShown = nowShown));
+      intro.style.visibility = nowShown ? "visible" : "hidden";
+      mark.style.transform = `translateY(${fly * 100}%)`;
       core.style.opacity = String(1 - land);
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
-      depth.style.opacity = String(clamp01(p * 10) * (1 - land));
+      time.style.opacity = String(1 - land);
+      skip.style.opacity = String(1 - land);
+      skip.style.visibility = land > 0.5 ? "hidden" : "visible";
       end.style.opacity = String(after);
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
       const nowOpen = after > 0.6;
@@ -159,7 +174,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       const first = projects[ring * PER_RING];
       if (ring !== lastRing && first) {
         lastRing = ring;
-        depth.textContent = `${month(first.raiseDate)} · ${Math.min(total, (ring + 1) * PER_RING)} of ${total} raises`;
+        depth.textContent = `${month(first.raiseDate)} · ${Math.min(total, (ring + 1) * PER_RING)} of ${total}`;
       }
     };
     const onScroll = () => {
@@ -190,25 +205,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
               <DigPop />
             </div>
 
-            {/* Captions live in the tunnel, so they fly past with it. Scaled so the first one starts at screen size. */}
-            <div ref={introRef} className="tunnel-plane" style={{ transform: `translateZ(${140 - START}px) scale(${(PERSPECTIVE - 140) / PERSPECTIVE})` }}>
-              <div className="tunnel-intro">
-                <h1 id="tunnel-h" className="text-[clamp(2.75rem,min(7vw,10vh),5rem)] leading-[0.95] tracking-[-0.03em] text-text">
-                  Every screen is a real raise.
-                </h1>
-                <p className="max-w-sm text-muted">
-                  {total} Solana startups, each one its own site. Scroll to fly through them.
-                </p>
-              </div>
-            </div>
-            <p className="tunnel-plaque" style={{ transform: `translate3d(min(250px, calc(50vw - 15rem)), min(-40px, calc(60vw - 460px)), ${-1 * SPACING}px)` }}>
-              Depth is time. The newest raises sit at the mouth, the oldest by the core.
-            </p>
-            <p className="tunnel-plaque" style={{ transform: `translate3d(max(-470px, calc(1rem - 50vw)), max(60px, calc(460px - 75vw)), ${-1.9 * SPACING}px)` }}>
-              <span className="if-hover">Hover a screen to stop its ring. Click it to see the evidence.</span>
-              <span className="if-touch">Tap any screen to see the evidence behind it.</span>
-            </p>
-
             <div aria-hidden>
               {Array.from({ length: rings }, (_, r) => (
                 <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
@@ -236,7 +232,40 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
           </div>
         </div>
 
-        <p ref={depthRef} className="tunnel-depth font-mono text-sm text-accent tabular" />
+        {/* Flat layer over the scene: nothing in the tunnel can cut through it. */}
+        <div ref={introRef} className="tunnel-intro">
+          <h1 id="tunnel-h" className="tunnel-slogan">
+            <span>Discover.</span> <span>Understand.</span> <span>Fund.</span>
+          </h1>
+          <p>
+            {total} Solana startups, each screen a real raise. Scroll to fly back in time: newest at the mouth, oldest at the core.{" "}
+            <span className="if-hover">Hover a screen to stop its ring, click it for the evidence.</span>
+            <span className="if-touch">Tap a screen for the evidence.</span>
+          </p>
+          <div className="tunnel-intro-actions">
+            <Link href="/discover" className="tunnel-btn no-underline">
+              See them as a list <span aria-hidden>→</span>
+            </Link>
+            <Link href="/methodology" className="tunnel-btn tunnel-btn-alt no-underline">
+              How we check
+            </Link>
+          </div>
+          <p className="tunnel-hint" aria-hidden>
+            Scroll to go back in time <span>↓</span>
+          </p>
+        </div>
+
+        {/* Time bar: the tunnel's depth read as dates, newest at the top. */}
+        <div ref={timeRef} className="tunnel-time" aria-hidden>
+          <div className="tunnel-time-rail">
+            <div ref={markRef} className="tunnel-time-mark">
+              <p ref={depthRef} className="tunnel-depth font-mono tabular" />
+            </div>
+          </div>
+        </div>
+        <Link ref={skipRef} href="/discover" className="tunnel-skip no-underline">
+          List view
+        </Link>
 
         <div ref={endRef} className="tunnel-end" inert>
           <h2 className="leading-[1.05] tracking-[-0.03em] text-text">

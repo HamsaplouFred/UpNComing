@@ -550,44 +550,121 @@ main p a:not([class]):hover {
   40% { translate: 0 -26px; }
   100% { translate: 0 0; }
 }
-/* Caption planes inside the tunnel. */
-.tunnel-plane {
-  position: absolute;
-  width: 100vw;
-  height: 100svh;
-  margin: -50svh 0 0 -50vw;
-  pointer-events: none;
-}
+/* Flat layer over the tunnel: slogan, ways out, scroll hint and time bar. Never inside the 3D scene. */
 .tunnel-intro {
   position: absolute;
-  left: clamp(1.25rem, 4vw, 3.5rem);
-  bottom: clamp(1.5rem, 6vh, 3.5rem);
+  z-index: 2;
+  left: clamp(1rem, 4vw, 3.5rem);
+  top: clamp(1rem, 4vh, 2.5rem); /* top-anchored: at scroll 0 the site header pushes the stage's bottom off-screen */
   display: grid;
   gap: 1rem;
-  max-width: 34rem;
-  padding: 1.5rem 1.75rem 1.4rem;
-  pointer-events: auto;
+  width: min(36rem, calc(100% - 2rem));
+  padding: 1.6rem 1.75rem 1.5rem;
   border: 2px solid #fff7e8;
   border-radius: 24px;
-  background: rgb(17 16 20 / 0.92);
+  background: #111014;
   box-shadow: 6px 6px 0 var(--core);
+  will-change: opacity, transform;
 }
-.tunnel-plaque {
-  position: absolute;
-  width: 21rem;
-  margin: 0;
-  padding: 1.1rem 1.25rem;
+.tunnel-intro p {
+  color: #e9e1d2;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.tunnel-slogan {
+  font-size: clamp(2.6rem, min(6.4vw, 9.5vh), 5.25rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.tunnel-slogan span { display: block; }
+.tunnel-slogan span:nth-child(1) { color: #c8ff2e; }
+.tunnel-slogan span:nth-child(2) { color: #6f8bff; }
+.tunnel-slogan span:nth-child(3) { color: #ff4fa3; }
+.tunnel-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.tunnel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.2rem;
   border: 2px solid #111014;
-  border-radius: 16px;
-  background: #fff7e8;
+  border-radius: 999px;
+  background: #c8ff2e;
   color: #111014;
-  box-shadow: 4px 4px 0 var(--core);
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  backface-visibility: hidden;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 #ff4fa3;
+  transition: translate 220ms var(--ease), box-shadow 220ms var(--ease);
 }
+.tunnel-btn:hover { translate: -2px -2px; box-shadow: 6px 6px 0 #ff4fa3; }
+.tunnel-btn:active { translate: 3px 3px; box-shadow: 0 0 0 #ff4fa3; }
+.tunnel-btn-alt {
+  background: transparent;
+  color: #fff7e8;
+  border-color: #fff7e8;
+  box-shadow: 4px 4px 0 #fff7e8;
+}
+.tunnel-btn-alt:hover { box-shadow: 6px 6px 0 #fff7e8; }
+.tunnel-btn-alt:active { box-shadow: 0 0 0 #fff7e8; }
+.tunnel-intro .tunnel-hint {
+  color: var(--core);
+  font: 700 0.9rem/1 var(--font-mono);
+}
+.tunnel-hint span {
+  display: inline-block;
+  animation: tunnel-nudge 1.6s ease-in-out infinite;
+}
+@keyframes tunnel-nudge { 50% { translate: 0 4px; } }
+.tunnel-time {
+  position: absolute;
+  z-index: 2;
+  right: clamp(1rem, 3vw, 2.5rem);
+  top: clamp(4.5rem, 12vh, 7rem);
+  bottom: clamp(5rem, 14vh, 8rem);
+  display: grid;
+  justify-items: end;
+  pointer-events: none;
+}
+.tunnel-time-rail {
+  position: relative;
+  width: 4px;
+  margin-right: 1.4rem;
+  border-radius: 2px;
+  background: rgb(255 247 232 / 0.35);
+}
+.tunnel-time-mark {
+  position: absolute;
+  inset: 0;
+}
+.tunnel-time-mark::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #111014;
+  border-radius: 50%;
+  background: var(--core);
+}
+.tunnel-skip {
+  position: absolute;
+  z-index: 2;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1.25rem, 6vh, 3.5rem);
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #fff7e8;
+  border-radius: 999px;
+  background: #111014;
+  color: #fff7e8;
+  font-weight: 700;
+  transition: background 200ms, color 200ms;
+}
+.tunnel-skip:hover { background: var(--core); color: #111014; border-color: #111014; }
 .if-touch { display: none; }
 @media (hover: none) {
   .if-hover { display: none; }
@@ -595,16 +672,16 @@ main p a:not([class]):hover {
 }
 .tunnel-depth {
   position: absolute;
-  z-index: 1;
-  right: clamp(1rem, 4vw, 3rem);
-  top: clamp(4.5rem, 10vh, 6rem);
-  padding: 0.35rem 0.6rem;
+  top: -0.85rem;
+  right: 1rem;
+  padding: 0.3rem 0.6rem;
   border: 2px solid #111014;
   border-radius: 999px;
   background: var(--core);
   color: #111014 !important;
+  font-size: 0.8rem;
   font-weight: 700;
-  opacity: 0;
+  white-space: nowrap;
 }
 /* After landing: the line sits above Dig, the way on sits below him, and nothing covers the hole. */
 .tunnel-end {
@@ -686,15 +763,14 @@ main p a:not([class]):hover {
   .tunnel-dock-link > :last-child {
     display: none;
   }
-  .tunnel-plaque {
-    width: 15rem;
-    font-size: 1.15rem;
-  }
 }
 @media (max-width: 640px) {
   .tunnel-depth {
     display: none;
   }
+  .tunnel-time-rail { margin-right: 0; }
+  .tunnel-intro { padding: 1.25rem 1.25rem 1.2rem; }
+  .tunnel-intro p { font-size: 0.98rem; }
   /* The scene projects at a fixed size, so on a narrow screen the figure is drawn smaller to stay in proportion. */
   .tunnel-figure {
     width: 150px;
@@ -721,7 +797,8 @@ main p a:not([class]):hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tunnel-spin {
+  .tunnel-spin,
+  .tunnel-hint span {
     animation: none;
   }
   .tunnel-tile {
