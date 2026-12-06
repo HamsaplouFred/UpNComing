@@ -4,7 +4,7 @@
 BASE=${SITE_URL:-https://upncoming.xyz}
 urls=$(curl -fsS "$BASE/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//') || { echo "smoke: sitemap unreachable"; exit 1; }
 fail=0
-for u in $urls "$BASE/api/health" "$BASE/market" "$BASE/changes" "$BASE/coverage"; do
+for u in $urls "$BASE/api/health" "$BASE/market" "$BASE/changes" "$BASE/survival" "$BASE/coverage"; do
   body=$(curl -sS -w '\n%{http_code}' "$u")
   code=$(printf '%s' "$body" | tail -n 1)
   if [ "$code" != 200 ]; then echo "smoke: $code $u"; fail=1

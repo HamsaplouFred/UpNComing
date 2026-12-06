@@ -31,6 +31,7 @@ const NAV = [
   { href: "/discover", label: "Discover" },
   { href: "/market", label: "Overview" },
   { href: "/changes", label: "What changed" },
+  { href: "/survival", label: "Survival" },
   { href: "/people", label: "People" },
   { href: "/watchlist", label: "Watchlist" },
   { href: "/radar", label: "Radar" },
