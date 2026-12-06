@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
 import type { ProjectSummaryRow } from "@/lib/types";
-import { raised as raisedText, date, host, usd } from "@/lib/format";
+import { raised as raisedText, date, host, isFresh, usd } from "@/lib/format";
 import { BoreHead } from "./BoreHead";
 import { ProjectsTable } from "./ProjectsTable";
 
@@ -82,7 +82,10 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
   );
 }
 
-function Showcase({ p, i, total }: { p: WallProject; i: number; total: number }) {
+// A raise from the last 30 days gets Dig's "Found one" pose (brand guide: new projects on Discover).
+const FRESH_DAYS = 30;
+
+function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: number; fresh: boolean }) {
   return (
     <li className="show">
       <article className="show-card" aria-labelledby={`show-${p.slug}`}>
@@ -90,6 +93,13 @@ function Showcase({ p, i, total }: { p: WallProject; i: number; total: number })
           <p className="show-count">
             {pad2(i + 1)} of {total} · {month(p.raiseDate, "long") ?? "date not recorded"}
           </p>
+          {fresh && (
+            <p className="found-tag">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+              <img src="/brand/dig-found.svg" alt="" aria-hidden width={40} height={40} />
+              New raise, last {FRESH_DAYS} days
+            </p>
+          )}
           <h2 id={`show-${p.slug}`} className="show-name">
             <Link href={`/p/${p.slug}`} className="no-underline">
               {p.name}
@@ -181,7 +191,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
       ) : (
         <ol className="show-list">
           {projects.map((p, i) => (
-            <Showcase key={p.slug} p={p} i={i} total={projects.length} />
+            <Showcase key={p.slug} p={p} i={i} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
           ))}
         </ol>
       )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { ProjectThumb } from "@/components/ProjectThumb";
 import { Source } from "@/components/ui";
 import { groupChanges, recentChanges, type ChangeGroup as Group } from "@/lib/changes";
 import { ago, date } from "@/lib/format";
@@ -18,7 +19,9 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
   const changed = g.rows.filter((r) => r.changed).length;
   const areas = [...new Set(g.rows.map((r) => r.category))].join(", ");
   return (
-    <li className="log-row changes-row">
+    <li className="log-row changes-row thumb-row">
+      <ProjectThumb slug={g.slug} name={g.name} />
+      <div>
       <div className="changes-line">
         <Link href={`/p/${g.slug}`} className="project-link">
           {g.name}
@@ -45,6 +48,7 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
           ))}
         </ul>
       </details>
+      </div>
     </li>
   );
 }

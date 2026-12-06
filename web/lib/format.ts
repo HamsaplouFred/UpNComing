@@ -67,3 +67,10 @@ export function shortAddress(a: string | null | undefined): string {
 }
 
 export const LAUNCHPAD_NAMES: Record<string, string> = { metadao: "MetaDAO", star: "Star" };
+
+/** True when `iso` is at most `days` before `nowIso` (and not in the future). A missing date is never fresh. */
+export function isFresh(iso: string | null | undefined, nowIso: string, days: number): boolean {
+  if (!iso) return false;
+  const age = Date.parse(nowIso) - Date.parse(iso);
+  return age >= 0 && age <= days * 86_400_000;
+}

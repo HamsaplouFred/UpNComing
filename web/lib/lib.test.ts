@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { bool, json, sqlitePath, toPg, ts } from "./db";
-import { ago, date, raised, shortAddress, usd } from "./format";
+import { ago, date, isFresh, raised, shortAddress, usd } from "./format";
 import { groupPeople, personKey } from "./people";
 import { isSolanaAddress, parseBalances, tokenBalances } from "./solana";
 
@@ -132,4 +132,12 @@ describe("people across projects", () => {
     expect(groupPeople([row(5, "e", {}), row(6, "f", {})]).length).toBe(2);
     expect(personKey({ id: 5, github: null, xHandle: null, linkedin: "https://linkedin.com/in/ada/" })).toBe("li-ada");
   });
+});
+
+test("isFresh: within the window, never for missing or future dates", () => {
+  const now = "2026-12-06T00:00:00Z";
+  expect(isFresh("2026-11-20", now, 30)).toBe(true);
+  expect(isFresh("2026-10-01", now, 30)).toBe(false);
+  expect(isFresh("2026-12-10", now, 30)).toBe(false);
+  expect(isFresh(null, now, 30)).toBe(false);
 });

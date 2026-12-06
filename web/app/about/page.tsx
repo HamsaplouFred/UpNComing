@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="read-page">
-      <h1 className="page-title">About UpNComing</h1>
+      <div className="about-hello">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+        <img src="/brand/dig-wave.svg" alt="Dig, the UpNComing mole, waving hello" width={128} height={128} className="dig-wave" />
+        <h1 className="page-title">About UpNComing</h1>
+      </div>
       <p>
         Investors commit millions to onchain startup raises with little more than a social feed to go on. UpNComing collects the
         evidence that exists (team, code, product, token, treasury) for early Solana startup tokens, whichever launchpad they used or none, and shows it with a source
@@ -49,6 +53,10 @@ export default function AboutPage() {
         </ul>
       </section>
 
+
+      <p>
+        Dig, our mole, digs up the evidence. He shows what was found and never tells you what to buy.
+      </p>
 
       <p>
         <Link href="/methodology">How we collect and score evidence</Link> · <Link href="/corrections">Request a correction</Link>

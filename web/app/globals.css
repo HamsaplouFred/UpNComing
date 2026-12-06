@@ -2128,3 +2128,122 @@ a.person-link:hover {
     animation-delay: 0s !important;
   }
 }
+
+/* Inner pages in the tunnel's language: each project row opens a small window onto its own site (the tunnel's tile),
+   the layer name sticks while its rows scroll past, and list text reads at body size. */
+.thumb-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.thumb {
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  object-position: top;
+  border: var(--outline);
+  border-radius: 6px;
+  background: var(--surface);
+  transition: translate 260ms var(--ease), rotate 260ms var(--ease);
+}
+.thumb-none {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+.log-row:hover .thumb {
+  translate: 0 -3px;
+  rotate: -1.5deg;
+}
+.thumb-stack {
+  display: grid;
+  width: 120px;
+}
+.thumb-stack > .thumb {
+  grid-area: 1 / 1;
+}
+.thumb-stack > .thumb:nth-child(2) { translate: 12px 6px; }
+.thumb-stack > .thumb:nth-child(3) { translate: 24px 12px; }
+.log-row:hover .thumb-stack > .thumb:nth-child(2) { translate: 16px 4px; }
+.log-row:hover .thumb-stack > .thumb:nth-child(3) { translate: 32px 8px; }
+.stratum-body .log-row,
+.stratum-body .log-row .text-sm {
+  font-size: 1rem;
+}
+.changes-detail ul {
+  font-size: 0.95rem;
+}
+@media (min-width: 901px) {
+  .stratum-head {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .thumb-row { gap: 0.75rem; }
+  .thumb { width: 56px; height: 35px; }
+  .thumb-stack { width: 56px; }
+  .thumb-stack > .thumb:nth-child(n + 2) { display: none; }
+}
+
+/* Dig's poses (brand guide): Wave on About, Found one on new raises, Peek while loading. */
+.about-hello {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.dig-wave {
+  width: 8rem;
+  height: auto;
+  flex: none;
+  transform-origin: 50% 90%;
+  animation: dig-wave 2.4s var(--ease) 400ms 2 both;
+}
+@keyframes dig-wave {
+  0%, 100% { rotate: 0deg; }
+  15% { rotate: -6deg; }
+  30% { rotate: 5deg; }
+  45% { rotate: -3deg; }
+  60% { rotate: 0deg; }
+}
+.found-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.75rem 0.15rem 0.25rem;
+  border: var(--outline);
+  border-radius: 999px;
+  background: var(--core);
+  color: #111014;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.found-tag img {
+  width: 2rem;
+  height: 2rem;
+}
+.dig-loading {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding-block: 20vh;
+}
+.dig-loading .dig-peek {
+  animation: dig-peek 1.4s var(--ease) infinite alternate;
+}
+@keyframes dig-peek {
+  from { translate: 0 10px; }
+  to { translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dig-wave,
+  .dig-loading .dig-peek { animation: none; }
+  .thumb,
+  .log-row:hover .thumb { transition: none; translate: none; rotate: none; }
+}

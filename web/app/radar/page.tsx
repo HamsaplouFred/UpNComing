@@ -83,7 +83,11 @@ export default async function RadarPage() {
           <p className="stratum-reading">Most news first, then most accounts</p>
         </div>
         {leads.length === 0 ? (
-          <p className="stratum-body text-sm text-muted">No leads yet. They appear after the first X scan.</p>
+          <div className="stratum-body empty-dig">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+            <img src="/brand/dig-peek.svg" alt="" aria-hidden width={112} height={112} className="dig-peek" />
+            <p className="text-sm text-muted">No leads yet. They appear after the first X scan.</p>
+          </div>
         ) : (
           <ul className="stratum-body divide-y divide-border">
             {leads.map((l) => (

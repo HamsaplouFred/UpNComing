@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
 import { NameStatus } from "@/components/NameStatus";
+import { ProjectThumb } from "@/components/ProjectThumb";
 import { TrackRecord } from "@/components/TrackRecord";
 import { listPeople } from "@/lib/people";
 
@@ -43,13 +44,20 @@ export default async function PeoplePage() {
         </div>
         <ul className="stratum-body divide-y divide-border">
           {people.map((p) => (
-            <li key={p.key} className="log-row py-3">
+            <li key={p.key} className="log-row thumb-row py-3">
+              <span className="thumb-stack">
+                {p.projects.slice(0, 3).map((x) => (
+                  <ProjectThumb key={x.slug} slug={x.slug} name={x.name} />
+                ))}
+              </span>
+              <div>
               <Link href={`/people/${p.key}`} className="font-semibold">
                 {p.name}
               </Link>
               <NameStatus name={p.name} anonymous={p.anonymous} />
               <span className="text-muted text-sm"> · {p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
               <TrackRecord projects={p.projects} />
+              </div>
             </li>
           ))}
         </ul>
