@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="site-header">
+        <header className="site-header" style={{ viewTransitionName: "site-header" }}>
           <div className="site-frame site-header-row">
             <Link href="/" className="wordmark no-underline" aria-label="UpNComing, back to the tunnel">
               {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo; next/image needs a loader on Workers */}

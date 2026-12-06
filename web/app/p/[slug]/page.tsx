@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -704,6 +705,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
         <div className="project-band-inner">
           {HAS_SHOT.has(p.slug) || HI_RES.has(p.slug) ? (
             <a href={p.websiteUrl ?? `/p/${p.slug}`} target="_blank" rel="noopener noreferrer nofollow" className="wall-screen project-shot no-underline" aria-label={`${p.name} website`}>
+              <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
               {HI_RES.has(p.slug) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- static capture with a 2x source; next/image needs a loader on Workers
                 <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 900px) 100vw, 55vw" alt="" width={1440} height={900} fetchPriority="high" />
@@ -711,6 +713,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
                 // eslint-disable-next-line @next/next/no-img-element -- static screenshot in a fixed 16:10 frame
                 <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} fetchPriority="high" />
               )}
+              </ViewTransition>
             </a>
           ) : (
             <p className="project-noshot">No screenshot of this site yet.</p>

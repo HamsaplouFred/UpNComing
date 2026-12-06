@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import type { ProjectSummaryRow } from "@/lib/types";
 import { raised as raisedText, date, host, usd } from "@/lib/format";
 import { BoreHead } from "./BoreHead";
@@ -49,6 +49,7 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
       </span>
       <span className="show-window">
         {shot ? (
+          <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
           <picture>
             {/* WebP copies made by scripts/shot-webp.mjs; the JPEGs stay as the fallback. */}
             {shot.src2x && (
@@ -72,6 +73,7 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
             style={{ "--pan": `${(-pan * 100).toFixed(2)}%` } as React.CSSProperties}
           />
           </picture>
+          </ViewTransition>
         ) : (
           <span className="show-empty">{p.ticker ? `$${p.ticker}` : p.name}</span>
         )}

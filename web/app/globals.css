@@ -2073,3 +2073,58 @@ a.person-link:hover {
   border-style: dashed;
   color: var(--muted);
 }
+
+/* View transitions (app/template.tsx, shared screenshots in Tunnel, DiscoverWall and the project page).
+   Pages settle: the old one drops away fast, the new one rises 12px into place. The header never moves. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-out) {
+  animation: 160ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page-in) {
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both vt-rise;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+/* The clicked screen morphs into the project page's screenshot. */
+::view-transition-group(.morph) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 50;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-blur;
+}
+@keyframes vt-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

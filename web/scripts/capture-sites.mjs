@@ -22,9 +22,7 @@ async function capture(page, url) {
   const res = await page.goto(url, { waitUntil: "load", timeout: 30000 });
   if (!res || res.status() >= 400) throw new Error(`HTTP ${res ? res.status() : "none"}`);
   await page.waitForTimeout(3000);
-  // Close cookie banners the privacy-preserving way when a button says so.
-  const decline = page.getByRole("button", { name: /reject|decline|necessary only|deny/i }).first();
-  if (await decline.isVisible().catch(() => false)) await decline.click({ timeout: 2000 }).catch(() => {});
+  const banner = await dismissConsent(page);
   await page.waitForTimeout(500);
   const meta = await page.evaluate(() => {
     const pick = (sel) => document.querySelector(sel)?.getAttribute("content")?.trim() || null;
@@ -34,7 +32,38 @@ async function capture(page, url) {
     };
   });
   const height = Math.max(900, Math.min(H, meta.height));
-  return { description: meta.description, height };
+  return { description: meta.description, height, banner };
+}
+
+// Cookie and consent banners: decline the privacy-preserving way (never "accept"), in the page or in a consent
+// iframe; if nothing can be declined, hide fixed overlays that say cookie or consent so they don't cover the capture.
+const DECLINE = /reject( all)?|decline|deny|refuse|necessary only|only necessary|essential only|only essential|use necessary/i;
+async function dismissConsent(page) {
+  for (const frame of page.frames()) {
+    for (const role of ["button", "link"]) {
+      const el = frame.getByRole(role, { name: DECLINE }).first();
+      if (await el.isVisible().catch(() => false)) {
+        await el.click({ timeout: 2000 }).catch(() => {});
+        return "declined";
+      }
+    }
+  }
+  const hidden = await page.evaluate(() => {
+    const re = /cookie|consent|gdpr|onetrust|cookiebot|didomi|usercentrics|cc-window|cmp/i;
+    let n = 0;
+    for (const el of document.querySelectorAll("body *")) {
+      const pos = getComputedStyle(el).position;
+      if (pos !== "fixed" && pos !== "sticky") continue;
+      const tag = `${el.id} ${el.className} ${el.getAttribute("aria-label") ?? ""}`;
+      const text = el.textContent?.slice(0, 600) ?? "";
+      if (re.test(tag) || (/cookie|consent/i.test(text) && el.getBoundingClientRect().height < innerHeight * 0.8)) {
+        el.style.setProperty("display", "none", "important");
+        n++;
+      }
+    }
+    return n;
+  });
+  return hidden ? "hidden" : null;
 }
 
 const browser = await chromium.launch();
@@ -57,8 +86,8 @@ for (const p of projects) {
   if (info) {
     await page.screenshot({ path: path.join(outDir, `${p.slug}.jpg`), type: "jpeg", quality: 80, clip: { x: 0, y: 0, width: W, height: info.height }, fullPage: true });
     const description = info.description ? info.description.replace(/\s+/g, " ").slice(0, 240) : null;
-    out.push({ slug: p.slug, source, url: source === "site" ? p.website : p.launchpad, description, height: info.height, capturedAt: new Date().toISOString() });
-    console.log(`${p.slug}: ${source}, ${info.height}px, ${description ? "description" : "no description"}`);
+    out.push({ slug: p.slug, source, url: source === "site" ? p.website : p.launchpad, description, height: info.height, capturedAt: new Date().toISOString(), banner: info.banner });
+    console.log(`${p.slug}: ${source}, ${info.height}px, ${description ? "description" : "no description"}${info.banner ? `, banner ${info.banner}` : ""}`);
   } else {
     console.log(`${p.slug}: no capture`);
   }

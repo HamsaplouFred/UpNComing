@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import shots from "@/public/tiles/manifest.json";
 import { DigPop } from "@/components/DigPop";
 
@@ -54,7 +54,7 @@ function month(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : "date not recorded";
 }
 
-// Rings near the mouth load with the page; deeper rings wait until the page has loaded, so they never hold up the first frame.
+// Rings near the mouth load with the page (only the two nearest at high priority, so they don't queue behind 30 others); deeper rings wait until the page has loaded, so they never hold up the first frame.
 const EAGER_RINGS = 4;
 // On a phone the nearest ring sits wholly outside the screen (RADIUS is wider than half the viewport) and the camera
 // only moves away from it, so its tiles get an empty pixel there instead of a download.
@@ -67,11 +67,13 @@ function Tile({ p, ring, show }: { p: TunnelProject; ring: number; show: boolean
       {shot ? (
         show && (
           // 960px WebP (perspective magnifies near rings well past their 426px layout size); 560px on phones. Made by scripts/tile-webp.mjs.
+          <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
           <picture className="tunnel-pic">
             <source media="(max-width: 640px)" srcSet={ring === 0 ? BLANK : `/tiles/sm/${p.slug}.webp`} />
             <source srcSet={`/tiles/${p.slug}.webp`} type="image/webp" />
-            <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} className="tunnel-shot" decoding="async" fetchPriority={ring < EAGER_RINGS ? "high" : "low"} draggable={false} />
+            <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} className="tunnel-shot" decoding="async" fetchPriority={ring < 2 ? "high" : ring < EAGER_RINGS ? "auto" : "low"} draggable={false} />
           </picture>
+          </ViewTransition>
         )
       ) : (
         <span className="tunnel-ticker font-mono">{p.ticker ?? p.name}</span>
