@@ -57,3 +57,29 @@ export async function tokenBalances(owner: string, fetcher: typeof fetch = fetch
   );
   return parseBalances(results);
 }
+
+async function rpc<T>(method: string, params: unknown[], fetcher: typeof fetch = fetch): Promise<T> {
+  const res = await fetcher(rpcUrl(), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+  const body = (await res.json()) as { result?: T; error?: { message?: string } };
+  if (body.error || body.result === undefined) throw new Error(`RPC error: ${body.error?.message ?? "no result"}`);
+  return body.result;
+}
+
+/** Native SOL balance, in SOL. */
+export async function solBalance(owner: string, fetcher: typeof fetch = fetch): Promise<number> {
+  if (!isSolanaAddress(owner)) throw new Error("Not a Solana address");
+  const r = await rpc<{ value: number }>("getBalance", [owner], fetcher);
+  return r.value / 1e9;
+}
+
+/** A token's decimals, from its mint. */
+export async function tokenDecimals(mint: string, fetcher: typeof fetch = fetch): Promise<number> {
+  const r = await rpc<{ value: { decimals: number } }>("getTokenSupply", [mint], fetcher);
+  return r.value.decimals;
+}

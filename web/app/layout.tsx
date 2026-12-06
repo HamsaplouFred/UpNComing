@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Chivo_Mono } from "next/font/google";
 import Link from "next/link";
 import { NavLinks } from "@/components/NavLinks";
+import { WalletButton } from "@/components/WalletButton";
 import "./globals.css";
 
 // One chunky, friendly family for display and text (it shifts its optical size by itself), plus a mono for figures.
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Main">
               <NavLinks items={NAV} />
             </nav>
+            <WalletButton />
           </div>
         </header>
         <main id="main" className="site-frame py-10">

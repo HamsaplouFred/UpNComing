@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { HoldingsTable, HoldingsTotal } from "@/components/Holdings";
+import { Source, Unknown } from "@/components/ui";
+import { FUND_WALLET } from "@/lib/fees";
+import { count, date, shortAddress, usd } from "@/lib/format";
+import { fundTotals, holdings } from "@/lib/holdings";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/fund" },
@@ -6,8 +11,19 @@ export const metadata: Metadata = {
   description: "Part of UpNComing's swap fees goes into a fund that pays buyers who hold, in the tokens the fund holds.",
 };
 
+export const revalidate = 300;
+
+async function fundNow() {
+  const [balance, paid] = await Promise.all([
+    FUND_WALLET ? holdings(FUND_WALLET).catch(() => null) : null,
+    fundTotals().catch(() => null),
+  ]);
+  return { balance, paid, readAt: new Date().toISOString() };
+}
+
 // The numbers here match collectors/fund.py. Change both together.
-export default function FundPage() {
+export default async function FundPage() {
+  const { balance, paid, readAt } = await fundNow();
   return (
     <div className="read-page">
       <h1 className="page-title">The people&apos;s fund</h1>
@@ -15,6 +31,49 @@ export default function FundPage() {
         You can buy any token we cover that already trades, through a Jupiter swap on its project page. We take a small fee. Part
         of that fee goes into a fund that buys the tokens our buyers hold, and pays a share back to them every month.
       </p>
+
+      <section aria-labelledby="now" className="space-y-3">
+        <h2 id="now" className="section-title">
+          The fund now
+        </h2>
+        <h3 className="font-semibold">In the fund wallet</h3>
+        {!FUND_WALLET ? (
+          <Unknown>The fund wallet isn&apos;t set up on this site yet.</Unknown>
+        ) : !balance ? (
+          <p>
+            <Unknown>We couldn&apos;t read the fund wallet just now.</Unknown>{" "}
+            <a href={`https://solscan.io/account/${FUND_WALLET}`} target="_blank" rel="noopener noreferrer nofollow">
+              See it on Solscan
+            </a>
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-muted">
+              Wallet <span className="font-mono">{shortAddress(FUND_WALLET)}</span>, read on-chain{" "}
+              <Source url={`https://solscan.io/account/${FUND_WALLET}`} checkedAt={balance.checkedAt} />. Anyone can check it.
+            </p>
+            <HoldingsTotal items={balance.items} />
+            {balance.items.length > 0 && <HoldingsTable items={balance.items} owner={FUND_WALLET} checkedAt={balance.checkedAt} />}
+          </>
+        )}
+        <h3 className="pt-2 font-semibold">Paid out so far</h3>
+        {!paid ? (
+          <Unknown>We couldn&apos;t read the payout records just now.</Unknown>
+        ) : paid.payouts === 0 ? (
+          <p>
+            Nothing yet: no payout round has been sent. <span className="text-xs text-muted">From our payout records, checked {date(readAt)}.</span>
+          </p>
+        ) : (
+          <p>
+            <span className="tabular text-lg font-semibold">{usd(paid.totalUsd)}</span>{" "}
+            <span className="text-muted">
+              in {count(paid.payouts)} payouts to {count(paid.wallets)} wallets over {count(paid.rounds)} round{paid.rounds === 1 ? "" : "s"}, last
+              sent {date(paid.lastSentAt)}. Valued when sent; from our payout records, each a transfer from the fund wallet
+            </span>{" "}
+            {FUND_WALLET && <Source url={`https://solscan.io/account/${FUND_WALLET}#transfers`} checkedAt={readAt} />}
+          </p>
+        )}
+      </section>
 
       <section aria-labelledby="how" className="space-y-2">
         <h2 id="how" className="section-title">

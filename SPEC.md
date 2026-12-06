@@ -47,7 +47,8 @@ UpNComing is the aggregator where investors find and check **every early startup
 The site lets people buy the tokens it covers, and shares part of its fees back with buyers who hold. The model is close to StonkFun's holder rewards, but funded by our swap fee rather than a tax built into each token, because we don't issue the tokens.
 
 **Where people buy**
-- **A token with a trading pool:** the project page shows a **Buy panel**, Jupiter's embeddable swap (Plugin) locked to that token, with our referral fee (`NEXT_PUBLIC_JUP_REFERRAL_FEE_BPS`, 50–255 bps; Jupiter keeps 20% of it). It isn't exclusive: the same token can be bought anywhere else.
+- **A token with a trading pool:** the project page shows a **Buy panel**: an amount in SOL and one Buy button. Our server asks Jupiter's Swap API v2 (`/order`) for the swap with our referral fee (`NEXT_PUBLIC_JUP_REFERRAL_FEE_BPS`, 50–255 bps; Jupiter keeps 20% of it), the visitor's own wallet signs it (Wallet Standard), and Jupiter lands it (`/execute`). The code never holds keys. It isn't exclusive: the same token can be bought anywhere else.
+- **Wallet sign-in (optional):** Sign-In With Solana. The account is the wallet address and the session is a signed cookie (`SESSION_SECRET`); nothing is stored server-side. Signed in, `/me` shows the wallet's holdings with values and its people's-fund rewards. Browsing and the pasted-address wallet check still need no sign-in.
 - **A MetaDAO or Star raise with no pool yet:** the page links to the raise on that launchpad instead. We don't run token sales.
 - Every listed project gets the same panel. It is never ranked, highlighted or worded as a recommendation.
 

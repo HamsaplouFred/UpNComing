@@ -19,7 +19,7 @@ export default async function WalletPage() {
         lede="Paste any Solana wallet address. We match what it holds against every startup token we track and show the evidence for each one."
         readings={[
           ["Tokens matched against", String(tokens)],
-          ["Connect or sign", "never"],
+          ["Connect or sign", "not to check"],
           ["Address stored", "no"],
         ]}
       />
@@ -30,6 +30,10 @@ export default async function WalletPage() {
         </div>
         <div className="stratum-body max-w-3xl">
           <WalletForm />
+          <p className="mt-3 text-sm text-muted">
+            Or sign in with your wallet (top of the page) to see your own holdings with their values, and any people&apos;s fund
+            rewards you&apos;ve received.
+          </p>
         </div>
       </div>
       <div className="stratum">

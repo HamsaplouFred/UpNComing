@@ -2,92 +2,148 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { fromBase64, toBase64 } from "@/lib/bytes";
+import { FEE_BPS, MAX_SOL, MIN_SOL, REFERRAL, SOL_MINT } from "@/lib/fees";
+import { WalletPicker } from "./WalletButton";
+import { connect, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
 
-// Jupiter's embeddable swap (developers.jup.ag/docs/tool-kits/plugin). The swap runs from the
-// visitor's own wallet; our referral fee pays for the site and the people's fund (SPEC.md §1).
-const PLUGIN = "https://plugin.jup.ag/plugin-v1.js";
-const SOL = "So11111111111111111111111111111111111111112";
-const REFERRAL = process.env.NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT ?? "";
-// Jupiter accepts 50–255 bps and keeps 20% of it.
-const FEE_BPS = Math.min(255, Math.max(50, Number(process.env.NEXT_PUBLIC_JUP_REFERRAL_FEE_BPS ?? 100) || 100));
+// The one "buy" on the site (CLAUDE.md): identical on every project with a pool, never ranked or worded as advice.
+// Our server asks Jupiter for the swap with our referral fee; the visitor's own wallet signs it; Jupiter lands it.
 
-declare global {
-  interface Window {
-    Jupiter?: { init: (options: Record<string, unknown>) => void };
-  }
+const jupiterUrl = (mint: string) => `https://jup.ag/swap?sell=${SOL_MINT}&buy=${mint}`;
+const amountFmt = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
+
+type Phase = "idle" | "wallet" | "quoting" | "signing" | "sending" | "done" | "failed";
+type Result = { signature: string | null; received: string | null };
+type OrderReply = { transaction: string; requestId: string; outAmount: string; outDecimals: number; error?: string };
+
+async function call<T>(res: Promise<Response>): Promise<T> {
+  const r = await res;
+  const body = (await r.json().catch(() => ({}))) as T & { error?: string | null };
+  if (!r.ok) throw new Error(body.error || `Request failed (${r.status})`);
+  return body;
 }
-
-function loadPlugin(): Promise<void> {
-  if (window.Jupiter) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = PLUGIN;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Jupiter swap failed to load"));
-    document.head.appendChild(s);
-  });
-}
-
-const jupiterUrl = (mint: string) => `https://jup.ag/swap?sell=${SOL}&buy=${mint}`;
 
 export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null }) {
-  const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
-  const label = `Buy ${ticker ? `$${ticker}` : "token"}`;
+  const { account } = useWallet();
+  const [sol, setSol] = useState("0.1");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const symbol = ticker ? `$${ticker}` : "token";
+  const busy = phase === "quoting" || phase === "signing" || phase === "sending";
 
-  // shortcut: without a referral account there is no fee and no fund, so just link out.
-  if (!REFERRAL) {
-    return (
-      <a href={jupiterUrl(mint)} target="_blank" rel="noopener noreferrer nofollow" className="btn-ghost">
-        <span>Trade on Jupiter</span>
-      </a>
-    );
-  }
-
-  async function open() {
-    setState("loading");
+  async function swap(taker: string) {
+    const lamports = Math.round(Number(sol) * 1e9);
+    if (!(lamports >= MIN_SOL * 1e9 && lamports <= MAX_SOL * 1e9)) {
+      setError(`Enter between ${MIN_SOL} and ${MAX_SOL} SOL.`);
+      setPhase("failed");
+      return;
+    }
+    setError(null);
+    setResult(null);
     try {
-      await loadPlugin();
-      window.Jupiter?.init({
-        displayMode: "modal",
-        branding: { name: "UpNComing" },
-        formProps: { initialInputMint: SOL, initialOutputMint: mint, fixedMint: mint, referralAccount: REFERRAL, referralFee: FEE_BPS },
-      });
-      setState("idle");
-    } catch {
-      setState("failed");
+      setPhase("quoting");
+      const q = new URLSearchParams({ mint, taker, lamports: String(lamports) });
+      const o = await call<OrderReply>(fetch(`/api/swap/order?${q}`));
+      setPhase("signing");
+      const signed = await signTransaction(fromBase64(o.transaction));
+      setPhase("sending");
+      const r = await call<{ signature: string | null; outAmount: string | null }>(
+        fetch("/api/swap/execute", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ signedTransaction: toBase64(signed), requestId: o.requestId }),
+        }),
+      );
+      const raw = Number(r.outAmount ?? o.outAmount);
+      setResult({ signature: r.signature, received: raw > 0 ? amountFmt.format(raw / 10 ** o.outDecimals) : null });
+      setPhase("done");
+    } catch (e) {
+      setError(walletError(e));
+      setPhase("failed");
     }
   }
 
+  async function pick(w: Wallet) {
+    try {
+      const a = await connect(w);
+      await swap(a.address);
+    } catch (e) {
+      setError(walletError(e));
+      setPhase("failed");
+    }
+  }
+
+  const label = { quoting: "Getting a price…", signing: "Sign in your wallet…", sending: "Sending…" }[phase as string];
+
   return (
-    <div className="flex flex-col gap-2">
-      <button type="button" onClick={open} disabled={state === "loading"} className="btn-ghost" aria-busy={state === "loading"}>
-        <span>{state === "loading" ? "Opening swap…" : label}</span>
-      </button>
-      {state === "failed" && (
-        <p className="text-xs text-muted" role="alert">
-          The swap didn&apos;t load.{" "}
-          <a href={jupiterUrl(mint)} target="_blank" rel="noopener noreferrer nofollow">
-            Open it on Jupiter instead
-          </a>
-          .
-        </p>
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (account) swap(account.address);
+        else setPhase("wallet");
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">You pay (SOL)</span>
+          <input
+            value={sol}
+            onChange={(e) => setSol(e.target.value)}
+            inputMode="decimal"
+            autoComplete="off"
+            className="field w-32 font-mono text-sm"
+            aria-describedby="buy-status"
+          />
+        </label>
+        <button type="submit" className="btn-ghost" disabled={busy} aria-busy={busy}>
+          <span>{label ?? `Buy ${symbol}`}</span>
+        </button>
+      </div>
+      {phase === "wallet" && !account && (
+        <div className="space-y-2">
+          <p className="text-sm">Pick the wallet to pay from. It signs the swap; we never hold your funds or keys.</p>
+          <WalletPicker onPick={pick} />
+        </div>
       )}
-    </div>
+      <div id="buy-status" aria-live="polite" className="text-sm">
+        {phase === "done" && result && (
+          <p>
+            ✓ Swap landed{result.received ? `: you received about ${result.received} ${symbol}` : ""}.{" "}
+            {result.signature && (
+              <a href={`https://solscan.io/tx/${result.signature}`} target="_blank" rel="noopener noreferrer nofollow">
+                See it on Solscan
+              </a>
+            )}
+          </p>
+        )}
+        {phase === "failed" && error && (
+          <p role="alert" className="text-red">
+            ✕ {error}{" "}
+            <a href={jupiterUrl(mint)} target="_blank" rel="noopener noreferrer nofollow">
+              Open it on Jupiter instead
+            </a>
+          </p>
+        )}
+      </div>
+    </form>
   );
 }
 
 export function BuyNote() {
   return (
     <p className="mt-2 text-xs text-muted">
-      {REFERRAL ? (
+      Swaps run through Jupiter from your own wallet; UpNComing never holds your funds or keys.
+      {REFERRAL && (
         <>
-          Swaps run through Jupiter from your own wallet; UpNComing never holds your funds. We charge {FEE_BPS / 100}%, and 30% of
-          what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back to buyers who hold. Not advice.
+          {" "}
+          We charge {FEE_BPS / 100}%, and 30% of what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back
+          to buyers who hold.
         </>
-      ) : (
-        <>Opens Jupiter, an outside exchange. UpNComing never handles trades or funds, and this is not advice.</>
-      )}
+      )}{" "}
+      Not advice.
     </p>
   );
 }
