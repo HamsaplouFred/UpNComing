@@ -2,20 +2,42 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Desktop shows every link in a row. On phones (CSS, max-width 640px) the list folds behind a Menu button so the
-// header stays one line; the panel closes when a link is picked and on Escape.
-export function NavLinks({ items }: { items: { href: string; label: string }[] }) {
+export type NavGroup = { label: string; items: { href: string; label: string; note: string }[] };
+
+// The menu follows the slogan: three groups (Discover, Understand, Fund). On desktop each group is a disclosure
+// button with a dropdown; on phones (CSS, max-width 640px) a Menu button opens one panel with every group listed.
+export function NavLinks({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // phone panel
+  const [group, setGroup] = useState<string | null>(null); // desktop dropdown
+  const ref = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!open && !group) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setGroup(null);
+      }
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setGroup(null);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open, group]);
+
+  const close = () => {
+    setOpen(false);
+    setGroup(null);
+  };
+  const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
     <>
@@ -29,14 +51,33 @@ export function NavLinks({ items }: { items: { href: string; label: string }[] }
         <span>{open ? "Close" : "Menu"}</span>
         <span aria-hidden className="nav-toggle-icon" />
       </button>
-      <ul id="main-nav-list" className="flex flex-wrap gap-x-5 gap-y-1 text-sm" data-open={open || undefined}>
-        {items.map((n) => {
-          const current = n.href === "/" ? path === "/" : path.startsWith(n.href);
+      <ul id="main-nav-list" ref={ref} className="nav-groups" data-open={open || undefined}>
+        {groups.map((g) => {
+          const id = `nav-${g.label.toLowerCase()}`;
+          const here = g.items.some((i) => isCurrent(i.href));
           return (
-            <li key={n.href}>
-              <Link href={n.href} className="nav-link" onClick={() => setOpen(false)} aria-current={current ? "page" : undefined}>
-                {n.label}
-              </Link>
+            <li key={g.label} className="nav-group">
+              <button
+                type="button"
+                className="nav-group-btn"
+                aria-expanded={group === g.label}
+                aria-controls={id}
+                data-current={here || undefined}
+                onClick={() => setGroup(group === g.label ? null : g.label)}
+              >
+                {g.label}
+                <span aria-hidden className="nav-caret" />
+              </button>
+              <ul id={id} className="nav-panel" data-open={group === g.label || undefined}>
+                {g.items.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} className="nav-item no-underline" onClick={close} aria-current={isCurrent(n.href) ? "page" : undefined}>
+                      <span className="nav-item-label">{n.label}</span>
+                      <span className="nav-item-note">{n.note}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </li>
           );
         })}

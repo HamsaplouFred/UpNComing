@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Chivo_Mono } from "next/font/google";
 import Link from "next/link";
-import { NavLinks } from "@/components/NavLinks";
+import { NavLinks, type NavGroup } from "@/components/NavLinks";
 import { WalletButton } from "@/components/WalletButton";
 import "./globals.css";
 
@@ -26,18 +26,33 @@ export const viewport: Viewport = {
   themeColor: "#fff7e8",
 };
 
-// Main places in the header; the reference pages (coverage, methodology, about) live in the footer.
-const NAV = [
-  { href: "/discover", label: "Discover" },
-  { href: "/market", label: "Overview" },
-  { href: "/changes", label: "What changed" },
-  { href: "/survival", label: "Survival" },
-  { href: "/people", label: "People" },
-  { href: "/watchlist", label: "Watchlist" },
-  { href: "/radar", label: "Radar" },
-  { href: "/compare", label: "Compare" },
-  { href: "/wallet", label: "Check my bag" },
-  { href: "/fund", label: "People's fund" },
+// The menu follows the slogan; the reference pages (coverage, methodology, about) live in the footer.
+const NAV: NavGroup[] = [
+  {
+    label: "Discover",
+    items: [
+      { href: "/discover", label: "All raises", note: "Every startup, newest first" },
+      { href: "/changes", label: "What changed", note: "Facts that moved this week" },
+      { href: "/radar", label: "Radar", note: "Projects people are posting about" },
+    ],
+  },
+  {
+    label: "Understand",
+    items: [
+      { href: "/market", label: "Overview", note: "Raised, valued, still building" },
+      { href: "/survival", label: "Survival", note: "Which raises are still alive" },
+      { href: "/people", label: "People", note: "Team track records" },
+      { href: "/compare", label: "Compare", note: "Up to three side by side" },
+    ],
+  },
+  {
+    label: "Fund",
+    items: [
+      { href: "/fund", label: "People's fund", note: "Swap fees paid back to holders" },
+      { href: "/wallet", label: "Check my bag", note: "Paste a wallet" },
+      { href: "/watchlist", label: "Watchlist", note: "Projects you starred" },
+    ],
+  },
 ];
 
 const JSON_LD = {
@@ -63,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <img src="/brand/upncoming-horizontal.svg" alt="UpNComing" width={194} height={36} className="wordmark-logo" />
             </Link>
             <nav aria-label="Main">
-              <NavLinks items={NAV} />
+              <NavLinks groups={NAV} />
             </nav>
             <WalletButton />
           </div>

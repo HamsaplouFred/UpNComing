@@ -7,7 +7,7 @@ import { NameStatus } from "@/components/NameStatus";
 import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
-import { ago, count, date, host, shortAddress, usd } from "@/lib/format";
+import { raised as raisedText, ago, count, date, host, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { BuyNote, BuyPanel } from "@/components/BuyPanel";
 import { TOPIC_LABEL } from "@/lib/radar";
@@ -40,7 +40,10 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
       title: `${p.name}${ticker} evidence`,
       description,
       type: "article",
-      images: HAS_SHOT.has(p.slug) ? [{ url: `/tiles/${p.slug}.jpg`, width: 960, height: 600, alt: `${p.name} website` }] : undefined,
+      // A page-level openGraph replaces the site's, so projects with no screenshot fall back to the site image.
+      images: HAS_SHOT.has(p.slug)
+        ? [{ url: `/tiles/${p.slug}.jpg`, width: 960, height: 600, alt: `${p.name} website` }]
+        : [{ url: "/og.jpg", width: 1200, height: 750, alt: "UpNComing: Solana startups and the evidence behind them" }],
     },
   };
 }
@@ -158,7 +161,7 @@ function Glance({ p, red, green, unknown }: { p: ProjectDetail; red: number; gre
   const { liq, noPool } = liquidityOf(p.latest);
   const runway = runwayOf(p.latest);
   const facts: { label: string; value: React.ReactNode; sub?: string }[] = [
-    { label: "Raised", value: p.raised !== null ? usd(p.raised, { compact: true }) : <Unknown /> },
+    { label: "Raised", value: p.raised !== null ? raisedText(p.raised) : <Unknown /> },
     { label: "Liquidity", value: noPool ? "No pool" : liq.value !== null ? usd(liq.value, { compact: true }) : <Unknown /> },
     {
       label: "Runway",
@@ -601,7 +604,7 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
           )}
         </Fact>
         <Fact label="Raised">
-          <Ev item={raised} now={now}>{usd(Number(v(raised, "value")))}</Ev>
+          <Ev item={raised} now={now}>{raisedText(Number(v(raised, "value")))}</Ev>
         </Fact>
       </dl>
       {points.length > 1 && <RunwayChart data={points} />}

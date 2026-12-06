@@ -11,6 +11,14 @@ export function usd(n: number | null | undefined, opts: { compact?: boolean } = 
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 }
 
+// A raise amount as a fact: launchpads report $0 for raises that took no money, which is not the same as unknown.
+export function raised(n: number | null | undefined): string {
+  if (n === null || n === undefined) return "Unknown";
+  if (n === 0) return "Nothing raised";
+  if (n < 1) return "Under $1";
+  return usd(n, { compact: true });
+}
+
 export function count(n: number | null | undefined): string {
   if (n === null || n === undefined) return "Unknown";
   return new Intl.NumberFormat("en-US").format(n);

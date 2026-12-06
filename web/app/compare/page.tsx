@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
 import { CoverageBars, FlagCounts, Source, Unknown } from "@/components/ui";
 import { getProject, listProjects, liquidityOf, projectOptions, rank, runwayOf, type ProjectDetail } from "@/lib/data";
-import { count, date, usd } from "@/lib/format";
+import { raised as raisedText, count, date, usd } from "@/lib/format";
 import { RULES } from "@/lib/rules";
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
         <div className="flex justify-between gap-2">
           <dt className="text-muted">Valuation / raised</dt>
           <dd className="tabular">
-            {fdv != null ? usd(Number(fdv), { compact: true }) : "Unknown"} / {p.raised !== null ? usd(p.raised, { compact: true }) : "Unknown"}
+            {fdv != null ? usd(Number(fdv), { compact: true }) : "Unknown"} / {raisedText(p.raised)}
           </dd>
         </div>
         <div className="flex justify-between gap-2">

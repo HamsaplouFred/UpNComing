@@ -96,6 +96,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const markRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLAnchorElement>(null);
+  const bottomRef = useRef<HTMLParagraphElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const [deepReady, setDeepReady] = useState(false);
   const total = projects.length;
@@ -129,7 +130,8 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const mark = markRef.current;
     const time = timeRef.current;
     const skip = skipRef.current;
-    if (!skip) return;
+    const bottom = bottomRef.current;
+    if (!skip || !bottom) return;
     if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end || !mark || !time) return;
     let introShown: boolean | null = null;
     let frame = 0;
@@ -158,14 +160,17 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       if (nowShown !== introShown) intro.toggleAttribute("inert", !(introShown = nowShown));
       intro.style.visibility = nowShown ? "visible" : "hidden";
       mark.style.transform = `translateY(${fly * 100}%)`;
-      core.style.opacity = String(1 - land);
+      core.style.opacity = String((1 - land) * (1 - 0.65 * clamp01((fly - 0.7) / 0.3))); // dims as the camera nears it, so the last screens stay visible
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
-      time.style.opacity = String(1 - land);
+      const deep = clamp01((fly - 0.82) / 0.12) * (1 - clamp01(land * 3));
+      bottom.style.opacity = String(deep);
+      bottom.style.transform = `translate(-50%, -50%) scale(${0.9 + deep * 0.1})`;
+      time.style.opacity = String((1 - introFade) * (1 - land)); // appears once the intro card has gone, so it never sits on it
       skip.style.opacity = String(1 - land);
       skip.style.visibility = land > 0.5 ? "hidden" : "visible";
-      end.style.opacity = String(after);
+      end.style.opacity = String(clamp01(after * 2)); // fully opaque early, never a half-faded line over the screens
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
       const nowOpen = after > 0.6;
       if (nowOpen !== open) end.toggleAttribute("inert", !(open = nowOpen));
@@ -263,6 +268,11 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
             </div>
           </div>
         </div>
+        {/* Past the last ring the camera sees only the core: say where it is. */}
+        <p ref={bottomRef} className="tunnel-bottom" aria-hidden>
+          <strong>{month(projects.findLast((p) => p.raiseDate)?.raiseDate ?? null)}</strong>
+          the oldest raise we track
+        </p>
         <Link ref={skipRef} href="/discover" className="tunnel-skip no-underline">
           List view
         </Link>

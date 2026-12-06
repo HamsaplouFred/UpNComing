@@ -266,11 +266,11 @@
   }
 }
 /* Inline links in running text: the underline drops away on hover, like the reading pages. */
-main p a:not([class]) {
+main p a:is(:not([class]), .underline) {
   text-decoration-thickness: 1px;
   transition: text-underline-offset 200ms var(--ease), text-decoration-thickness 200ms var(--ease);
 }
-main p a:not([class]):hover {
+main p a:is(:not([class]), .underline):hover {
   text-underline-offset: 5px;
   text-decoration-thickness: 2px;
 }
@@ -651,6 +651,32 @@ main p a:not([class]):hover {
   border-radius: 50%;
   background: var(--core);
 }
+.tunnel-bottom {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 1rem 1.6rem 1.1rem;
+  border: 2px solid #111014;
+  border-radius: 24px;
+  background: #fff7e8;
+  box-shadow: 5px 5px 0 #111014;
+  color: #111014;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.tunnel-bottom strong {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
 .tunnel-skip {
   position: absolute;
   z-index: 2;
@@ -829,10 +855,17 @@ main p a:not([class]):hover {
   font-size: 0.9rem;
   transition:
     background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .wall-toggle button:hover {
   color: var(--text);
+  background: var(--surface-2);
+  translate: 0 -1px;
+}
+.wall-toggle button[aria-pressed="true"]:hover {
+  background: var(--core);
+  color: var(--ink);
 }
 .wall-toggle button[aria-pressed="true"] {
   background: var(--text);
@@ -1048,6 +1081,147 @@ main p a:not([class]):hover {
 }
 .nav-toggle {
   display: none;
+}
+/* Menu: three groups that follow the slogan. Each opens a sticker panel; the group holding the current page is lime. */
+.nav-groups {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-group {
+  position: relative;
+}
+.nav-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    translate 200ms var(--ease);
+}
+.nav-group-btn:hover,
+.nav-group-btn[aria-expanded="true"] {
+  border-color: var(--ink);
+  background: var(--card);
+  translate: 0 -1px;
+}
+.nav-group-btn[data-current] {
+  border-color: var(--ink);
+  background: var(--core);
+}
+.nav-caret {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition: rotate 200ms var(--ease), translate 200ms var(--ease);
+}
+.nav-group-btn[aria-expanded="true"] .nav-caret {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+.nav-panel {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  min-width: 18rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  border: var(--outline);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.nav-panel[data-open] {
+  display: grid;
+  animation: nav-drop 200ms var(--ease) both;
+}
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.nav-item {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  color: var(--text);
+  transition: background-color 160ms var(--ease), translate 160ms var(--ease);
+}
+.nav-item:hover,
+.nav-item:focus-visible {
+  background: rgb(200 255 46 / 0.4);
+  translate: 3px 0;
+}
+.nav-item[aria-current="page"] {
+  background: var(--core);
+}
+.nav-item-label {
+  font-weight: 700;
+}
+.nav-item-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  .site-header nav .nav-groups[data-open] {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  /* On phones every group is open: its name becomes a small heading over its links. */
+  .site-header nav .nav-panel {
+    display: grid;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .nav-group-btn {
+    min-height: 0;
+    padding: 0.6rem 0 0.2rem;
+    border: 0;
+    background: none !important;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    pointer-events: none;
+    translate: none !important;
+  }
+  .nav-caret,
+  .nav-item-note {
+    display: none;
+  }
+  .nav-item {
+    min-height: 44px;
+    align-content: center;
+    padding: 0 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel[data-open] {
+    animation: none;
+  }
 }
 @media (max-width: 640px) {
   /* Phone header: one line, the logo and a Menu button. The links open as a panel under the header. */
@@ -1270,6 +1444,11 @@ main p a:not([class]):hover {
 }
 
 /* Rows in a log: a gold rule grows down the left edge and the row shifts in. */
+/* Standalone list links get a 24px+ tap height. */
+.log-row > a:first-child {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
 .log-row {
   position: relative;
   transition: translate 260ms var(--ease);
@@ -1772,6 +1951,19 @@ main p a:not([class]):hover {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+}
+.claim-tag {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.show-window picture {
+  display: contents;
 }
 .show-img {
   display: block;

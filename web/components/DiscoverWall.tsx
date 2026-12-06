@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ProjectSummaryRow } from "@/lib/types";
-import { date, host, usd } from "@/lib/format";
+import { raised as raisedText, date, host, usd } from "@/lib/format";
 import { BoreHead } from "./BoreHead";
 import { ProjectsTable } from "./ProjectsTable";
 
@@ -49,7 +49,15 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
       </span>
       <span className="show-window">
         {shot ? (
-          // eslint-disable-next-line @next/next/no-img-element -- static captures with a 2x source; next/image needs a loader on Workers
+          <picture>
+            {/* WebP copies made by scripts/shot-webp.mjs; the JPEGs stay as the fallback. */}
+            {shot.src2x && (
+              <source
+                type="image/webp"
+                srcSet={`${shot.src.replace(/\.jpg$/, "-960.webp")} 960w, ${shot.src.replace(/\.jpg$/, ".webp")} 1440w, ${shot.src2x.replace(/\.jpg$/, ".webp")} 2880w`}
+                sizes="(max-width: 900px) 100vw, 60vw"
+              />
+            )}
           <img
             className="show-img"
             src={shot.src}
@@ -63,6 +71,7 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
             decoding="async"
             style={{ "--pan": `${(-pan * 100).toFixed(2)}%` } as React.CSSProperties}
           />
+          </picture>
         ) : (
           <span className="show-empty">{p.ticker ? `$${p.ticker}` : p.name}</span>
         )}
@@ -93,11 +102,11 @@ function Showcase({ p, i, total }: { p: WallProject; i: number; total: number })
             <figure className="show-claim">
               <blockquote>“{p.claim.text}”</blockquote>
               <figcaption>
-                In their words, from{" "}
+                <span className="claim-tag">Claim</span> from{" "}
                 <a href={p.claim.url} target="_blank" rel="noopener noreferrer nofollow">
                   {host(p.claim.url)}
                 </a>
-                , read {date(p.claim.capturedAt)}. A claim, not something we checked.
+                , read {date(p.claim.capturedAt)}
               </figcaption>
             </figure>
           ) : (
@@ -107,7 +116,7 @@ function Showcase({ p, i, total }: { p: WallProject; i: number; total: number })
           <dl className="show-facts">
             <div>
               <dt>Raised</dt>
-              <dd>{p.raisedUsd !== null ? usd(p.raisedUsd, { compact: true }) : <span className="text-grey">? Unknown</span>}</dd>
+              <dd>{p.raisedUsd !== null ? raisedText(p.raisedUsd) : <span className="text-grey">? Unknown</span>}</dd>
             </div>
             <div>
               <dt>Market</dt>
@@ -130,7 +139,7 @@ function Showcase({ p, i, total }: { p: WallProject; i: number; total: number })
             See the evidence <span aria-hidden>→</span>
           </Link>
         </div>
-        <Frame p={p} first={i === 0} />
+        <Frame p={p} first={i < 2} />
       </article>
     </li>
   );
@@ -145,7 +154,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
     <div>
       <BoreHead
         title="Discover"
-        lede={`${projects.length} Solana startup raises, newest first. Keep scrolling: each project's own site scrolls in its frame, with what they say they do and what we checked beside it.`}
+        lede={`${projects.length} Solana startup raises, newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
         readings={[
           ["Raises", String(projects.length)],
           ["Newest", month(dated.at(-1) ?? null, "long") ?? "not recorded"],

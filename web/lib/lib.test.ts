@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { bool, json, sqlitePath, toPg, ts } from "./db";
-import { ago, date, shortAddress, usd } from "./format";
+import { ago, date, raised, shortAddress, usd } from "./format";
 import { groupPeople, personKey } from "./people";
 import { isSolanaAddress, parseBalances, tokenBalances } from "./solana";
 
@@ -37,6 +37,10 @@ describe("format", () => {
     expect(usd(1096878)).toBe("$1,096,878");
     expect(usd(1096878, { compact: true })).toBe("$1.1M");
     expect(usd(null)).toBe("Unknown");
+    expect(raised(0)).toBe("Nothing raised");
+    expect(raised(0.11)).toBe("Under $1");
+    expect(raised(250000)).toBe("$250K");
+    expect(raised(null)).toBe("Unknown");
     expect(date("2026-07-22")).toBe("22 Jul 2026");
     const now = new Date("2026-12-02T18:00:00Z");
     expect(ago("2026-12-02T15:00:00Z", now)).toBe("3 hours ago");
