@@ -44,12 +44,26 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
     };
   }, [layers]);
 
+  // The phone pill steps aside while you scroll down and returns on the way up (CSS only applies it under 1400px).
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setAway(y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const here = layers[current];
   if (!here) return null;
   const reading = `${here.chip} · ${current + 1} of ${layers.length}`;
 
   return (
-    <nav className="depth-rail" data-live={live} aria-label={label}>
+    <nav className="depth-rail" data-live={live} data-away={away} aria-label={label}>
       <div className="depth-rail-wide">
         <p className="depth-rail-chip">
           <span>{here.chip}</span>

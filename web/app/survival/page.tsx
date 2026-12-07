@@ -63,51 +63,43 @@ export default async function SurvivalPage() {
           <span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown
         </span>
       </p>
-      <dl className="mt-4 grid gap-1 text-sm text-muted">
-        {SIGNALS.slice(0, 2).map(([key, label, def]) => (
-          <div key={key}>
-            <dt className="inline font-semibold text-text">{label}:</dt>{" "}
-            <dd className="inline">{def}</dd>
+      {/* One layer per signal, launchpads inside: the eye compares launchpads on one question at a time. */}
+      {SIGNALS.map(([key, label, def], i) => (
+        <section
+          key={key}
+          aria-labelledby={`signal-${key}`}
+          className="stratum mt-16"
+        >
+          <div className="stratum-head">
+            <h2 id={`signal-${key}`} className="section-title">
+              {label}
+            </h2>
+            <p className="stratum-reading">
+              Layer {i + 1} · {def}
+            </p>
           </div>
-        ))}
-      </dl>
-
-      {pads.map((pad) => {
-        const padRows = rows.filter((r) => r.launchpad === pad);
-        const thin = Math.max(...padRows.map((r) => r.both.total)) < THIN;
-        return (
-          <section
-            key={pad}
-            aria-labelledby={`pad-${pad}`}
-            className="stratum mt-16"
-          >
-            <div className="stratum-head">
-              <h2 id={`pad-${pad}`} className="section-title">
-                {pad}
-              </h2>
-              <p className="stratum-reading">alive · not · unknown</p>
-            </div>
-            <div className="stratum-body">
-              {thin ? (
-                <ThinPad rows={padRows} />
-              ) : (
-                SIGNALS.map(([key, label]) => (
-                  <div key={key} className="mt-6 first:mt-0">
-                    <h3 className="text-sm font-semibold text-muted">
-                      {label}
-                    </h3>
+          <div className="stratum-body">
+            {pads.map((pad) => {
+              const padRows = rows.filter((r) => r.launchpad === pad);
+              const thin = Math.max(...padRows.map((r) => r.both.total)) < THIN;
+              return (
+                <div key={pad} className="mt-8 first:mt-0">
+                  <h3 className="text-sm font-semibold text-muted">{pad}</h3>
+                  {thin ? (
+                    <ThinPad rows={padRows} signal={key} />
+                  ) : (
                     <ul className="mt-2 divide-y divide-border border-y border-border">
                       {padRows.map((r) => (
                         <CohortBar key={r.age} age={r.age} t={r[key]} />
                       ))}
                     </ul>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-        );
-      })}
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
 
       <p className="mt-16 text-sm text-muted">
         Cohorts use each raise&apos;s close date and the latest checks, so a
@@ -127,28 +119,25 @@ export default async function SurvivalPage() {
 /** Too few raises for bars: one sentence on the youngest cohort, which holds every raise old enough to count. */
 function ThinPad({
   rows,
+  signal,
 }: {
-  rows: { age: number; market: Tally; code: Tally }[];
+  rows: { age: number; market: Tally; code: Tally; both: Tally }[];
+  signal: "market" | "code" | "both";
 }) {
   const r = rows[0];
-  if (!r || r.market.total === 0)
+  const t = r?.[signal];
+  if (!r || !t || t.total === 0)
     return (
-      <p className="text-sm text-muted">No raises old enough to count yet.</p>
+      <p className="mt-2 text-sm text-muted">No raises old enough to count yet.</p>
     );
-  const n = r.market.total;
   return (
-    <p>
-      Only {n} {n === 1 ? "raise is" : "raises are"} {r.age}+ days old, too few
-      for bars:{" "}
+    <p className="mt-2">
+      Only {t.total} {t.total === 1 ? "raise is" : "raises are"} {r.age}+ days
+      old, too few for bars:{" "}
       <span className="tabular">
-        {r.market.alive} of {n}
-      </span>{" "}
-      still trading,{" "}
-      <span className="tabular">
-        {r.code.alive} of {n}
-      </span>{" "}
-      still building
-      {r.code.unknown > 0 ? ` (${r.code.unknown} unknown)` : ""}.
+        {t.alive} of {t.total}
+      </span>
+      {t.unknown > 0 ? ` (${t.unknown} unknown)` : ""}.
     </p>
   );
 }

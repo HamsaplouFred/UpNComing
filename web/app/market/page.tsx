@@ -13,6 +13,11 @@ export const metadata: Metadata = {
 export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
 
 const COLOR_CLS = { red: "text-red", green: "text-green", info: "text-muted" } as const;
+const GROUPS = [
+  { color: "red", title: "Red flags", icon: "✕" },
+  { color: "green", title: "Green flags", icon: "✓" },
+  { color: "info", title: "Notes", icon: "•" },
+] as const;
 
 export default async function MarketPage() {
   const [projects, raises, flagRows] = await Promise.all([
@@ -50,41 +55,51 @@ export default async function MarketPage() {
         {live > 0 && <Stat label="Raising now" value={String(live)} sub="live or upcoming" />}
       </dl>
 
-      <section aria-labelledby="flags-h" className="stratum mt-20">
-        <div className="stratum-head">
-        <h2 id="flags-h" className="section-title">What the checks found</h2>
-        <p className="stratum-reading">found · clear · not checked</p>
-        </div>
-        <div className="stratum-body">
-        <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-          <span><span className="flag-key flag-key-yes" aria-hidden /> Found</span>
-          <span><span className="flag-key flag-key-no" aria-hidden /> Checked, clear</span>
-          <span><span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown</span>
-        </p>
-        <ul className="mt-6 divide-y divide-border border-y border-border">
-          {RULE_ORDER.map((id) => {
-            const r = RULES[id];
-            const s = stats(id);
-            const icon = r?.color === "green" ? "✓" : r?.color === "info" ? "•" : "✕";
-            return (
-              <li key={id} className="log-row grid gap-x-8 gap-y-2 py-4 md:grid-cols-[minmax(0,20rem)_1fr_7rem] md:items-center">
-                <span>
-                  <span className={r ? COLOR_CLS[r.color] : ""} aria-hidden>{icon}</span> {r?.title ?? id}
-                </span>
-                <span className="flag-bar" role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
-                  <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
-                  <span className="flag-key-no" style={{ flexGrow: s.no }} />
-                  <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />
-                </span>
-                <span className="tabular text-sm text-muted md:text-right">
-                  <span className="text-text">{s.yes}</span> found of {n}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        </div>
-      </section>
+      <p className="mt-20 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <span><span className="flag-key flag-key-yes" aria-hidden /> Found</span>
+        <span><span className="flag-key flag-key-no" aria-hidden /> Checked, clear</span>
+        <span><span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown</span>
+      </p>
+
+      {/* Three layers by flag colour; inside each, checks run from the one that found the most projects down.
+          The count only orders the rows: it is never summed into a score. */}
+      {GROUPS.map(({ color, title, icon }, i) => {
+        const checks = RULE_ORDER.filter((id) => RULES[id]?.color === color)
+          .map((id) => ({ id, title: RULES[id]?.title ?? id, s: stats(id) }))
+          .sort((a, b) => b.s.yes - a.s.yes);
+        const top = checks[0];
+        if (!top) return null;
+        return (
+          <section key={color} aria-labelledby={`flags-${color}`} className="stratum mt-16">
+            <div className="stratum-head">
+              <h2 id={`flags-${color}`} className="section-title">{title}</h2>
+              <p className="stratum-reading">Layer {i + 1} · {checks.length} checks · most found first</p>
+            </div>
+            <div className="stratum-body">
+              <p className="stratum-headline tabular">
+                <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {top.s.yes} of {n}: {top.title}
+              </p>
+              <ul className="mt-6 divide-y divide-border border-y border-border">
+                {checks.map(({ id, title: name, s }) => (
+                  <li key={id} className="log-row grid gap-x-8 gap-y-2 py-4 md:grid-cols-[minmax(0,20rem)_1fr_7rem] md:items-center">
+                    <span>
+                      <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {name}
+                    </span>
+                    <span className="flag-bar" role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
+                      <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
+                      <span className="flag-key-no" style={{ flexGrow: s.no }} />
+                      <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />
+                    </span>
+                    <span className="tabular text-sm text-muted md:text-right">
+                      <span className="text-text">{s.yes}</span> found of {n}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

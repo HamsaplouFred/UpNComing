@@ -54,7 +54,7 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
       <ul id="main-nav-list" ref={ref} className="nav-groups" data-open={open || undefined}>
         {groups.map((g) => {
           const id = `nav-${g.label.toLowerCase()}`;
-          const here = g.items.some((i) => isCurrent(i.href));
+          const here = g.items.find((i) => isCurrent(i.href));
           return (
             <li key={g.label} className="nav-group">
               <button
@@ -62,10 +62,12 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
                 className="nav-group-btn"
                 aria-expanded={group === g.label}
                 aria-controls={id}
-                data-current={here || undefined}
+                data-current={here ? true : undefined}
                 onClick={() => setGroup(group === g.label ? null : g.label)}
               >
                 {g.label}
+                {/* The lit group also names the page you are on, so "Discover" lit on What changed reads as "you are here". */}
+                {here && <span className="nav-group-here">{here.label}</span>}
                 <span aria-hidden className="nav-caret" />
               </button>
               <ul id={id} className="nav-panel" data-open={group === g.label || undefined}>

@@ -39,6 +39,6 @@ The porthole stays in the page headers on desktop; the rail is what carries the 
 
 ## Open questions for the owner
 
-1. **Overview order:** may the checks be grouped by colour and sorted by how many projects each found, instead of the fixed rule order? The counts never become a score; they only order the rows.
-2. **Overview headlines:** is a large "N of 45: no public code found" style line acceptable, or does a big number read as a verdict? The denominator stays, and the line is a count, not a judgement.
+1. **Overview order** (decided 2026-12-07: group by colour, sort by count): may the checks be grouped by colour and sorted by how many projects each found, instead of the fixed rule order? The counts never become a score; they only order the rows.
+2. **Overview headlines** (decided 2026-12-07: yes, with the denominator): is a large "N of 45: no public code found" style line acceptable, or does a big number read as a verdict? The denominator stays, and the line is a count, not a judgement.
 3. **Discover filters:** launchpad chips hide projects from the list. Keep them, or only use the rail to jump?
