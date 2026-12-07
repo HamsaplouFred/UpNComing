@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Cloudflare serves plain http too; send it to https so search engines index one address (Google had http://).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          { type: "header", key: "cf-visitor", value: '.*"scheme":"http".*' },
+          { type: "host", value: "(?<host>.+)" },
+        ],
+        destination: "https://:host/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
@@ -15,6 +29,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
       {
