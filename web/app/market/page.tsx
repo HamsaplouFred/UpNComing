@@ -39,14 +39,14 @@ export default async function MarketPage() {
     <div>
       <BoreHead
         title="Overview"
-        lede={`The whole market at once, across ${raises.length} raises and ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
+        lede={`The whole market at once: ${n} projects, each run through ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
       />
 
-      <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className={`grid gap-5 sm:grid-cols-2 ${live > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         <Stat label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
         <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} raises have a known amount`} />
         <Stat label="Trading on a DEX" value={`${withMarket} of ${n}`} sub="a pool was found" />
-        <Stat label="Raising now" value={String(live)} sub={live === 0 ? "no launchpad feed yet" : "live or upcoming"} />
+        {live > 0 && <Stat label="Raising now" value={String(live)} sub="live or upcoming" />}
       </dl>
 
       <section aria-labelledby="flags-h" className="stratum mt-20">

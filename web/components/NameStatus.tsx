@@ -6,11 +6,11 @@
 export function NameStatus({ name, anonymous }: { name: string; anonymous: boolean | null }) {
   if (anonymous)
     return (
-      <span className="ml-2 whitespace-nowrap rounded border border-border px-1 text-xs text-muted" title={`"${name}" is a pseudonym. No real name is published; they are staying anonymous.`}>
+      <span className="ml-2 inline-block rounded border border-border px-1 text-xs text-muted" title={`"${name}" is a pseudonym. No real name is published; they are staying anonymous.`}>
         Pseudonym · staying anonymous
       </span>
     );
   if (!/\s/.test(name.trim()))
-    return <span className="ml-2 whitespace-nowrap rounded border border-border px-1 text-xs text-muted">Only a first name published</span>;
+    return <span className="ml-2 inline-block rounded border border-border px-1 text-xs text-muted">Only a first name published</span>;
   return null;
 }

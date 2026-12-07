@@ -284,7 +284,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
           {oldest && HAS_SHOT.has(oldest.slug) && (
             // The oldest raise's own screen, so the core frames a real site instead of empty glow. Loads only once the deep rings do.
             // eslint-disable-next-line @next/next/no-img-element -- static webp tile
-            <img src={deepReady ? `/tiles/sm/${oldest.slug}.webp` : BLANK} alt="" width={560} height={350} className="tunnel-bottom-shot" />
+            <img src={deepReady ? `/tiles/${oldest.slug}.webp` : BLANK} alt="" width={960} height={600} className="tunnel-bottom-shot" />
           )}
           <strong>{month(oldest?.raiseDate ?? null)}</strong>
           {oldest ? `${oldest.name}, the oldest raise we track` : "the oldest raise we track"}

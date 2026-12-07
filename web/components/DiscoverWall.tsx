@@ -118,7 +118,8 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
               </figcaption>
             </figure>
           ) : (
-            <p className="show-claim-none">{p.claim ? "Their site gives no one-line description." : "We haven't read their site's description yet."}</p>
+            // Not read yet says nothing a reader can use, so only a read-but-empty site gets a line.
+            p.claim && <p className="show-claim-none">Their site gives no one-line description.</p>
           )}
 
           <dl className="show-facts">

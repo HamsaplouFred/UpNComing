@@ -772,7 +772,19 @@ main p a:is(:not([class]), .underline):hover {
   color: #111014 !important;
 }
 .tunnel-dock-link > :first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3rem;
   white-space: nowrap;
+}
+/* Eight across: the label and its arrow have to fit inside the sticker. */
+@media (min-width: 1280px) {
+  .tunnel-dock-link {
+    padding-inline: 0.75rem;
+  }
+  .tunnel-dock-link > :first-child {
+    font-size: 0.92rem;
+  }
 }
 .tunnel-dock-arrow {
   display: inline-block;
@@ -1539,11 +1551,19 @@ main p a:is(:not([class]), .underline):hover {
   color: var(--muted);
   transition:
     color 200ms var(--ease),
-    translate 200ms var(--ease);
+    translate 200ms var(--ease),
+    background-size 200ms var(--ease);
 }
-.source-mark:hover {
-  color: var(--accent);
+.source-mark {
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--core) 0 70%, transparent 71%) no-repeat center / 0 0;
+}
+/* The source answers like every other link: a lime dot swells under the arrow as it lifts out. */
+.source-mark:hover,
+.source-mark:focus-visible {
+  color: #111014;
   translate: 1px -1px;
+  background-size: 100% 100%;
 }
 .project-link {
   display: inline-block;
@@ -1957,6 +1977,9 @@ main p a:is(:not([class]), .underline):hover {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+}
+.show-window:has(> .show-empty:only-child) {
+  aspect-ratio: 16 / 6; /* no screenshot: a short nameplate, not a tall empty screen */
 }
 .show-under {
   position: absolute;
@@ -2456,6 +2479,7 @@ body:has(.tunnel) .site-header::after {
   column-gap: clamp(1.25rem, 3vw, 2.5rem);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  contain: paint; /* without it something in the columns escapes the clip and widens the phone page to 1065px, so it can't scroll */
   padding-bottom: 0.75rem;
 }
 .compare-col {
@@ -2473,6 +2497,7 @@ body:has(.tunnel) .site-header::after {
   .compare-grid {
     grid-auto-columns: minmax(0, 1fr);
     overflow-x: visible;
+    contain: none;
   }
   .compare-swipe {
     display: none;
@@ -2542,7 +2567,7 @@ main p a:is(:not([class]), .underline):hover,
 /* The bottom card frames the oldest raise's own screen above its month. */
 .tunnel-bottom-shot {
   display: block;
-  width: min(22rem, 64vw);
+  width: min(34rem, 70vw);
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
