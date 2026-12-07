@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, ViewTransition } from "react";
+import { useMemo, useState, ViewTransition } from "react";
 import type { ProjectSummaryRow } from "@/lib/types";
-import { raised as raisedText, date, host, isFresh, usd } from "@/lib/format";
+import { raised as raisedText, date, host, isFresh, monthYear, usd } from "@/lib/format";
 import { BoreHead } from "./BoreHead";
+import { DepthRail } from "./DepthRail";
 import { ProjectsTable } from "./ProjectsTable";
 
 export type WallProject = {
@@ -83,7 +84,7 @@ const FRESH_DAYS = 30;
 
 function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: number; fresh: boolean }) {
   return (
-    <li className="show">
+    <li className="show" id={`raise-${p.slug}`}>
       <article className="show-card" aria-labelledby={`show-${p.slug}`}>
         <div className="show-text">
           <p className="show-count">
@@ -158,6 +159,14 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
 export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject[]; rows: ProjectSummaryRow[]; nowIso: string }) {
   const [view, setView] = useState<"showcase" | "table">("showcase");
   const dated = projects.map((p) => p.raiseDate).filter((d): d is string => Boolean(d)).sort();
+  const layers = useMemo(
+    () =>
+      projects.map((p) => {
+        const when = monthYear(p.raiseDate) ?? "No date";
+        return { id: `raise-${p.slug}`, chip: when, label: `${p.name}, ${when}` };
+      }),
+    [projects],
+  );
 
   return (
     <div>
@@ -192,6 +201,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
               <Showcase key={p.slug} p={p} i={i} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
             ))}
           </ol>
+          <DepthRail layers={layers} label="Jump to a raise" />
           {/* Dig's sign-off, as on the other lists; here the way on is Compare, not back to this page. */}
           <div className="layer-end">
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}

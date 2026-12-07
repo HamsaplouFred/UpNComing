@@ -74,3 +74,12 @@ export function isFresh(iso: string | null | undefined, nowIso: string, days: nu
   const age = Date.parse(nowIso) - Date.parse(iso);
   return age >= 0 && age <= days * 86_400_000;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Sep 2026". A fixed list, not toLocaleDateString: Node and browsers disagree ("Sep" vs "Sept"), which breaks hydration. */
+export function monthYear(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}

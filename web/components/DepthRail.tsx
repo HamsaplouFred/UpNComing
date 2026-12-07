@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/** One stop on the rail: the element it jumps to, a short reading for the chip, and a full name for screen readers. */
+export type Layer = { id: string; chip: string; label: string };
+
+/**
+ * The home tunnel's time rail, brought down into the long lists: one tick per layer, the one in view in lime, and a
+ * chip reading where you are ("Nov 2026 · 3 of 45"). Every tick is a link, so it is also how to jump ahead.
+ * Wide screens get the rail in the left margin; narrower ones a pill in the corner that opens the same list.
+ */
+export function DepthRail({ layers, label }: { layers: Layer[]; label: string }) {
+  const [current, setCurrent] = useState(0);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    const order = new Map(layers.map((l, i) => [l.id, i]));
+    const els = layers.map((l) => document.getElementById(l.id)).filter((el): el is HTMLElement => el !== null);
+    if (els.length === 0) return;
+    // The layer crossing a band just above the middle of the screen is the one you are reading.
+    const reading = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(order.get(e.target.id) ?? 0);
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    // The rail only shows while some layer is on screen, so it never sits over the header or the footer.
+    const onScreen = new Set<Element>();
+    const presence = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) onScreen.add(e.target);
+        else onScreen.delete(e.target);
+      }
+      setLive(onScreen.size > 0);
+    });
+    for (const el of els) {
+      reading.observe(el);
+      presence.observe(el);
+    }
+    return () => {
+      reading.disconnect();
+      presence.disconnect();
+    };
+  }, [layers]);
+
+  const here = layers[current];
+  if (!here) return null;
+  const reading = `${here.chip} · ${current + 1} of ${layers.length}`;
+
+  return (
+    <nav className="depth-rail" data-live={live} aria-label={label}>
+      <div className="depth-rail-wide">
+        <p className="depth-rail-chip">
+          <span>{here.chip}</span>
+          <span>
+            {current + 1} of {layers.length}
+          </span>
+        </p>
+        <ol className="depth-rail-ticks" style={{ "--n": layers.length } as React.CSSProperties}>
+          {layers.map((l, i) => (
+            <li key={l.id}>
+              <a href={`#${l.id}`} data-chip={l.chip} aria-current={i === current ? "location" : undefined}>
+                <span className="sr-only">{l.label}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <details className="depth-rail-pill">
+        <summary>
+          <span className="depth-rail-dot" aria-hidden /> {reading}
+        </summary>
+        <ol>
+          {layers.map((l, i) => (
+            <li key={l.id}>
+              <a
+                href={`#${l.id}`}
+                aria-current={i === current ? "location" : undefined}
+                onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </nav>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { DepthRail } from "@/components/DepthRail";
 import { LayerEnd } from "@/components/LayerEnd";
 import { ProjectThumb } from "@/components/ProjectThumb";
 import { Source } from "@/components/ui";
@@ -78,14 +79,14 @@ export default async function ChangesPage() {
           ["Latest", rows[0]?.at ? ago(rows[0].at, now) : "not recorded"],
         ]}
       />
-      {days.map((d) => (
-        <section key={d.day} className="stratum" aria-labelledby={`day-${d.day}`}>
+      {days.map((d, i) => (
+        <section key={d.day} id={`layer-${d.day}`} className="stratum layer-target" aria-labelledby={`day-${d.day}`}>
           <div className="stratum-head">
             <h2 id={`day-${d.day}`} className="section-title">
               {d.day === "unknown" ? "Date not recorded" : date(d.day)}
             </h2>
             <p className="stratum-reading">
-              {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
+              Layer {i + 1} · {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
             </p>
           </div>
           <ul className="stratum-body divide-y divide-border">
@@ -95,6 +96,13 @@ export default async function ChangesPage() {
           </ul>
         </section>
       ))}
+      <DepthRail
+        label="Jump to a day"
+        layers={days.map((d) => {
+          const when = d.day === "unknown" ? "No date" : date(d.day);
+          return { id: `layer-${d.day}`, chip: when, label: `${when}, ${plural(d.count, "fact")}` };
+        })}
+      />
       <LayerEnd>That&apos;s the newest {rows.length} facts.</LayerEnd>
     </div>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { bool, json, sqlitePath, toPg, ts } from "./db";
-import { ago, date, isFresh, raised, shortAddress, usd } from "./format";
+import { ago, date, isFresh, monthYear, raised, shortAddress, usd } from "./format";
 import { groupPeople, personKey } from "./people";
 import { isSolanaAddress, parseBalances, tokenBalances } from "./solana";
 
@@ -46,6 +46,12 @@ describe("format", () => {
     expect(ago("2026-12-02T15:00:00Z", now)).toBe("3 hours ago");
     expect(ago(null, now)).toBe("never");
     expect(shortAddress(CARS)).toBe("CARS…meta");
+  });
+  test("monthYear is the same on server and client", () => {
+    expect(monthYear("2026-09-15")).toBe("Sep 2026");
+    expect(monthYear("2025-01-01T00:00:00Z")).toBe("Jan 2025");
+    expect(monthYear(null)).toBeNull();
+    expect(monthYear("not a date")).toBeNull();
   });
 });
 

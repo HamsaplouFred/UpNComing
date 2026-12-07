@@ -2475,7 +2475,7 @@ body:has(.tunnel) .site-header::after {
    The text stays ink for contrast. */
 .project-link,
 .thumb-row > div > a:first-child {
-  background: linear-gradient(var(--core), var(--core)) no-repeat left 88% / 0% 45%;
+  background: linear-gradient(var(--core), var(--core)) no-repeat left 78% / 0% 45%; /* the link box is taller than its text */
   transition: background-size 320ms var(--ease), translate 220ms var(--ease);
 }
 .project-link:hover,
@@ -2692,4 +2692,182 @@ main p a:is(:not([class]), .underline):hover,
   .bore-tunnel {
     display: none;
   }
+}
+
+/* Depth rail (components/DepthRail.tsx): the tunnel's time rail on the long lists. Wide screens: ticks in the left
+   margin under a two-line reading chip. Narrower: a lime pill in the corner that opens the list of layers. */
+.depth-rail {
+  position: fixed;
+  z-index: 30;
+  left: 1rem;
+  bottom: 1rem;
+  opacity: 0;
+  visibility: hidden; /* out of the tab order too while hidden */
+  transition: opacity 260ms var(--ease), visibility 0s 260ms;
+}
+.depth-rail[data-live="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms var(--ease), visibility 0s;
+}
+.depth-rail-wide {
+  display: none;
+}
+.depth-rail-chip {
+  display: grid;
+  padding: 0.35rem 0.6rem;
+  border: 2px solid #111014;
+  border-radius: 12px;
+  background: var(--core);
+  box-shadow: 3px 3px 0 #111014;
+  color: #111014;
+  font: 700 0.75rem/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.depth-rail-ticks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(6rem, calc(var(--n, 20) * 16px), 56vh);
+  margin-left: 0.9rem;
+}
+.depth-rail-ticks::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: rgb(17 16 20 / 0.25);
+}
+.depth-rail-ticks li {
+  flex: 1;
+}
+.depth-rail-ticks a {
+  position: relative;
+  display: block;
+  width: 2rem;
+  height: 100%;
+}
+.depth-rail-ticks a::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 2px;
+  translate: 0 -50%;
+  background: rgb(17 16 20 / 0.45);
+  transition: width 200ms var(--ease), background-color 200ms var(--ease);
+}
+.depth-rail-ticks a:hover::before,
+.depth-rail-ticks a:focus-visible::before {
+  width: 18px;
+  background: #111014;
+}
+/* Hovering a tick names it, like hovering a screen in the tunnel. */
+.depth-rail-ticks a:hover::after,
+.depth-rail-ticks a:focus-visible::after {
+  content: attr(data-chip);
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  translate: 0 -50%;
+  padding: 0.15rem 0.45rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--card);
+  color: #111014;
+  font: 700 0.72rem/1.3 var(--font-mono);
+  white-space: nowrap;
+}
+.depth-rail-ticks a[aria-current]::before {
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #111014;
+  border-radius: 50%;
+  background: var(--core);
+}
+.depth-rail-pill summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--core);
+  box-shadow: 3px 3px 0 #111014;
+  color: #111014;
+  font: 700 0.8rem/1 var(--font-mono);
+  list-style: none;
+  cursor: pointer;
+}
+.depth-rail-pill summary::-webkit-details-marker {
+  display: none;
+}
+.depth-rail-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #111014;
+  border-radius: 50%;
+  background: #fff7e8;
+}
+.depth-rail-pill ol {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.4rem;
+  border: 2px solid #111014;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 #111014;
+}
+.depth-rail-pill a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.depth-rail-pill a:hover,
+.depth-rail-pill a[aria-current] {
+  background: var(--core);
+}
+.depth-rail-pill a[aria-current] {
+  font-weight: 700;
+}
+@media (min-width: 1400px) {
+  .depth-rail {
+    left: max(1rem, calc((100vw - 80rem) / 2 - 3.75rem));
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+  .depth-rail-wide {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+  }
+  .depth-rail-pill {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-rail,
+  .depth-rail-ticks a::before {
+    transition: none;
+  }
+}
+
+/* A rail jump lands a layer just under the sticky header, not behind it. */
+.layer-target {
+  scroll-margin-top: 6rem;
 }
