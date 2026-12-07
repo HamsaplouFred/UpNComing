@@ -132,11 +132,16 @@ export default async function ComparePage(props: PageProps<"/compare">) {
       {found.length === 0 ? (
         <p className="text-sm text-muted">Choose projects above to compare them.</p>
       ) : (
+        <>
+        {found.length > 1 && (
+          <p className="compare-swipe text-sm text-muted">Swipe sideways for the other {found.length - 1}: one project per screen.</p>
+        )}
         <div className="compare-grid" style={{ "--cols": found.length } as React.CSSProperties}>
           {found.map((p) => (
             <Column key={p.slug} p={p} now={now} />
           ))}
         </div>
+        </>
       )}
       {slugs.length > found.length && <p className="text-sm text-red">Some projects in the link weren&apos;t found.</p>}
     </div>

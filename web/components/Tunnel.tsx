@@ -102,6 +102,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const endRef = useRef<HTMLDivElement>(null);
   const [deepReady, setDeepReady] = useState(false);
   const total = projects.length;
+  const oldest = projects.findLast((p) => p.raiseDate);
   const rings = Math.ceil(total / PER_RING);
   const floor = -((rings - 1) * SPACING + TILE_H / 2 + FLOOR_GAP);
   const travel = (rings - 2.6) * SPACING + PERSPECTIVE; // eye stops two rings short of the core, so the tunnel still frames it
@@ -136,6 +137,8 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     if (!skip || !bottom) return;
     if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end || !mark || !time) return;
     let introShown: boolean | null = null;
+    // Reduced motion: the time rail is shown or hidden, never caught half-faded and unreadable.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     let lastLabel = "";
     let open: boolean | null = null;
@@ -167,10 +170,11 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
       const deep = clamp01((fly - 0.82) / 0.12) * (1 - clamp01(land * 3));
-      bottom.style.opacity = String(deep);
+      bottom.style.opacity = String(clamp01(deep * 3)); // solid almost at once: a half-faded card over the glow looked muddy
       bottom.style.display = deep > 0 ? "" : "none"; // out of the page, not just transparent, until the oldest raise is near
       bottom.style.transform = `translate(-50%, -50%) scale(${0.9 + deep * 0.1})`;
-      time.style.opacity = String((1 - introFade) * (1 - land)); // appears once the intro card has gone, so it never sits on it
+      const timeShow = (1 - introFade) * (1 - land);
+      time.style.opacity = String(still ? Math.round(timeShow) : timeShow); // appears once the intro card has gone, so it never sits on it
       skip.style.opacity = String(1 - land);
       skip.style.visibility = land > 0.5 ? "hidden" : "visible";
       end.style.opacity = String(clamp01(after * 2)); // fully opaque early, never a half-faded line over the screens
@@ -180,7 +184,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
 
       const ring = Math.min(rings - 1, Math.max(0, Math.floor((lerp(START, travel, fly) - PERSPECTIVE) / SPACING + 1)));
       const first = projects[ring * PER_RING];
-      const oldest = projects.findLast((x) => x.raiseDate); // same pick as the bottom card
       // At the bottom the rail agrees with the "oldest raise" card instead of naming the ring the eye stopped at.
       const label =
         deep > 0.5 && oldest
@@ -201,7 +204,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [projects, rings, total, travel, floor]);
+  }, [projects, rings, total, travel, floor, oldest]);
 
   if (total === 0) return null;
   const tileW = Math.round((2 * Math.PI * RADIUS) / PER_RING) - GAP;
@@ -278,8 +281,13 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
         </div>
         {/* Past the last ring the camera sees only the core: say where it is. */}
         <p ref={bottomRef} className="tunnel-bottom" aria-hidden>
-          <strong>{month(projects.findLast((p) => p.raiseDate)?.raiseDate ?? null)}</strong>
-          the oldest raise we track
+          {oldest && HAS_SHOT.has(oldest.slug) && (
+            // The oldest raise's own screen, so the core frames a real site instead of empty glow. Loads only once the deep rings do.
+            // eslint-disable-next-line @next/next/no-img-element -- static webp tile
+            <img src={deepReady ? `/tiles/sm/${oldest.slug}.webp` : BLANK} alt="" width={560} height={350} className="tunnel-bottom-shot" />
+          )}
+          <strong>{month(oldest?.raiseDate ?? null)}</strong>
+          {oldest ? `${oldest.name}, the oldest raise we track` : "the oldest raise we track"}
         </p>
         <Link ref={skipRef} href="/discover" className="tunnel-skip no-underline">
           List view

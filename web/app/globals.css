@@ -1479,6 +1479,7 @@ main p a:is(:not([class]), .underline):hover {
 /* Footer as the bottom of the core. */
 .site-footer {
   margin-top: 8rem;
+  padding-bottom: 1.5rem; /* inside the footer, so no cream strip shows under it */
   background: #111014;
   color: var(--muted);
   font-size: 0.9rem;
@@ -1510,7 +1511,7 @@ main p a:is(:not([class]), .underline):hover {
   display: block;
   width: min(100%, 64rem);
   height: auto;
-  margin: 3rem 0 1.5rem;
+  margin: 3rem 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1987,9 +1988,15 @@ main p a:is(:not([class]), .underline):hover {
   display: grid;
   place-items: center;
   height: 100%;
-  color: var(--accent);
+  /* The tunnel's cobalt panel with lime lettering: a project with no screenshot still gets a designed screen. */
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, rgb(200 255 46 / 0.08) 22px 23px),
+    #1d2f8f;
+  color: var(--core);
   font-family: var(--font-display);
-  font-size: 3rem;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -2440,12 +2447,12 @@ body:has(.tunnel) .site-header::after {
 }
 
 /* Compare: the columns share one row grid (subgrid), so name, coverage, numbers and flags line up across projects.
-   On phones the columns stay side by side and scroll sideways, a snap per project. */
+   On phones each project takes the full width and the grid snaps one project per swipe. */
 .compare-grid {
   display: grid;
   grid-template-rows: repeat(10, auto); /* name, meta, 5 coverage areas, numbers, flags heading, flags */
   grid-auto-flow: column;
-  grid-auto-columns: minmax(min(17rem, 82vw), 1fr);
+  grid-auto-columns: 100%;
   column-gap: clamp(1.25rem, 3vw, 2.5rem);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -2466,6 +2473,9 @@ body:has(.tunnel) .site-header::after {
   .compare-grid {
     grid-auto-columns: minmax(0, 1fr);
     overflow-x: visible;
+  }
+  .compare-swipe {
+    display: none;
   }
 }
 /* The project pickers in the site's pill style, with a drawn caret. */
@@ -2509,4 +2519,54 @@ body:has(.tunnel) .site-header::after {
 .thumb-row > div > a:first-child {
   justify-self: start;
   width: fit-content;
+}
+
+/* Inline links answer like project names: the lime highlighter sweeps in under the text (the underline stays at rest). */
+main p a:is(:not([class]), .underline),
+.show-claim figcaption a,
+.layer-end a {
+  background: linear-gradient(var(--core), var(--core)) no-repeat left 90% / 0% 40%;
+  transition: background-size 320ms var(--ease), text-underline-offset 200ms var(--ease), text-decoration-thickness 200ms var(--ease);
+}
+main p a:is(:not([class]), .underline):hover,
+.show-claim figcaption a:hover,
+.layer-end a:hover {
+  background-size: 100% 40%;
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  main p a:is(:not([class]), .underline),
+  .show-claim figcaption a,
+  .layer-end a { transition: none; }
+}
+/* The bottom card frames the oldest raise's own screen above its month. */
+.tunnel-bottom-shot {
+  display: block;
+  width: min(22rem, 64vw);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  margin-bottom: 0.6rem;
+  border: 2px solid #111014;
+  border-radius: 12px;
+  background: #1d2f8f;
+}
+.tunnel-bottom {
+  font-size: 0.95rem;
+}
+/* Radar: fixed proportions so tags don't wrap to four lines and the counts column starts in one place. */
+.radar-row .changes-line {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+}
+.radar-row .changes-line > :last-child {
+  text-align: right;
+}
+.radar-row .changes-line > :first-child {
+  line-height: 1.3;
+}
+@media (max-width: 640px) {
+  .radar-row .changes-line { grid-template-columns: 1fr; }
+  .radar-row .changes-line > :last-child { text-align: left; }
 }

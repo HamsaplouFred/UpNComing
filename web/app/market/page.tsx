@@ -39,12 +39,7 @@ export default async function MarketPage() {
     <div>
       <BoreHead
         title="Overview"
-        lede="The whole market at once. Every number says how many projects it rests on."
-        readings={[
-          ["Projects", String(n)],
-          ["Raises", String(raises.length)],
-          ["Checks", String(RULE_ORDER.length)],
-        ]}
+        lede={`The whole market at once, across ${raises.length} raises and ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
       />
 
       <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

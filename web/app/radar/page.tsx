@@ -23,7 +23,7 @@ function topicLine(topics: Record<string, number>): string {
 function LeadRow({ lead, now }: { lead: Lead; now: Date }) {
   const aka = lead.names.filter((n) => n.toLowerCase() !== lead.label.toLowerCase());
   return (
-    <li className="log-row changes-row">
+    <li className="log-row changes-row radar-row">
       <div className="changes-line">
         <span className="font-semibold">
           {lead.label}
