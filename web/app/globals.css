@@ -819,6 +819,10 @@ main p a:is(:not([class]), .underline):hover {
   .tunnel-end {
     padding-top: 1.25rem;
   }
+  /* The stage is a header shorter than the screen, so on a phone the scene rides higher to keep Dig's hole clear of the dock. */
+  .tunnel-view {
+    translate: 0 -3.5rem;
+  }
   .tunnel-dock {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
@@ -905,6 +909,15 @@ main p a:is(:not([class]), .underline):hover {
 }
 .wall-screen:hover img {
   scale: 1.025;
+}
+/* The 404's cards lift like the site's buttons: up and left onto a hard ink shadow. */
+.nf-strip .wall-screen {
+  transition: translate 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.nf-strip .wall-screen:hover,
+.nf-strip .wall-screen:focus-visible {
+  translate: -3px -3px;
+  box-shadow: 0 0 0 2px #111014, 5px 5px 0 #111014;
 }
 /* Overview: one bar per check. Found is the accent, clear is a quiet solid, unknown is a dashed outline (never empty). */
 .flag-bar {
@@ -1410,6 +1423,7 @@ main p a:is(:not([class]), .underline):hover {
   margin-top: -1rem;
 }
 .bore-lede {
+  flex: 1 1 22rem;
   max-width: 40rem;
   color: var(--text);
   font-size: 1.2rem;
@@ -2618,14 +2632,16 @@ main p a:is(:not([class]), .underline):hover,
 /* A porthole down the tunnel beside each inner page's intro: that page's own projects on two rings, the lime core below. */
 .bore-tunnel {
   position: relative;
-  flex: 0 1 32.5rem;
-  height: 15rem;
+  flex: 0 1 26rem;
+  min-width: 18rem;
+  height: 12rem;
+  margin-top: 0.35rem;
   overflow: hidden;
   border: var(--outline);
   border-radius: var(--r-card);
   background: radial-gradient(circle at 50% 50%, var(--core) 0 6%, #5b72f2 15%, #1d2f8f 36%, #0b1240 100%);
   box-shadow: var(--lift);
-  perspective: 300px;
+  perspective: 240px;
   transform-style: preserve-3d;
 }
 .bore-tunnel-ring,
@@ -2671,9 +2687,9 @@ main p a:is(:not([class]), .underline):hover,
     rotate: z 360deg;
   }
 }
+/* Phones go straight to the data; lazy images inside display:none are never fetched, so the intro paints sooner. */
 @media (max-width: 767px) {
   .bore-tunnel {
-    flex-basis: 100%;
-    height: 11rem;
+    display: none;
   }
 }

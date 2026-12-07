@@ -42,7 +42,7 @@ export default async function PeoplePage() {
           <h2 id="people" className="section-title">
             Team members
           </h2>
-          <p className="stratum-reading">Most raises first</p>
+          <p className="stratum-reading">Repeat founders first, then A to Z</p>
         </div>
         <ul className="stratum-body divide-y divide-border">
           {people.map((p) => (

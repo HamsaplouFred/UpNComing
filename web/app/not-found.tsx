@@ -15,7 +15,6 @@ export default async function NotFound() {
     <div>
       <BoreHead
         title="Nothing at this depth."
-        tunnel
         lede="We don't track that page or project. These are the newest raises at the top of the core."
         readings={[
           ["Layers found", "0"],

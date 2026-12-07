@@ -2,7 +2,7 @@ import sites from "@/public/shots/sites.json";
 
 const HAS_TILE = new Set(sites.map((s) => s.slug));
 const PER_RING = 6;
-const RADIUS = 162; // px; .bore-tunnel's perspective is tuned to it
+const RADIUS = 130; // px; .bore-tunnel's perspective is tuned to it
 const GAP = 10;
 const TILE_W = Math.round((2 * Math.PI * RADIUS) / PER_RING) - GAP;
 const TILE_H = Math.round(TILE_W * 0.625);
@@ -20,7 +20,7 @@ export function BoreTunnel({ slugs }: { slugs?: string[] }) {
   return (
     <div className="bore-tunnel" aria-hidden>
       {rings.map((ring, r) => (
-        <div key={r} className="bore-tunnel-ring" style={{ transform: `translateZ(${50 - r * SPACING}px)` }}>
+        <div key={r} className="bore-tunnel-ring" style={{ transform: `translateZ(${40 - r * SPACING}px)` }}>
           <div className={r % 2 ? "bore-tunnel-spin bore-tunnel-spin-rev" : "bore-tunnel-spin"}>
             {Array.from({ length: PER_RING }, (_, i) => {
               const slug = ring[i];
@@ -36,7 +36,7 @@ export function BoreTunnel({ slugs }: { slugs?: string[] }) {
                 >
                   {slug ? (
                     // eslint-disable-next-line @next/next/no-img-element -- the same small static tile the thumbnails use
-                    <img src={`/tiles/sm/${slug}.webp`} alt="" width={TILE_W} height={TILE_H} decoding="async" fetchPriority="low" />
+                    <img src={`/tiles/sm/${slug}.webp`} alt="" width={TILE_W} height={TILE_H} loading="lazy" decoding="async" fetchPriority="low" />
                   ) : null}
                 </div>
               );
