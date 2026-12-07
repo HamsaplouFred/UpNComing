@@ -689,9 +689,21 @@ main p a:is(:not([class]), .underline):hover {
   background: #111014;
   color: #fff7e8;
   font-weight: 700;
-  transition: background 200ms, color 200ms;
+  transition: background 200ms, color 200ms, translate 200ms var(--ease), box-shadow 200ms var(--ease);
 }
-.tunnel-skip:hover { background: var(--core); color: #111014; border-color: #111014; }
+/* Same sticker lift as the other buttons: it rises toward you with a hard offset shadow, not just a colour swap. */
+.tunnel-skip:hover,
+.tunnel-skip:focus-visible {
+  background: var(--core);
+  color: #111014;
+  border-color: #111014;
+  translate: -2px -2px;
+  box-shadow: 4px 4px 0 #111014;
+}
+.tunnel-skip:active {
+  translate: 0 0;
+  box-shadow: 1px 1px 0 #111014;
+}
 .if-touch { display: none; }
 @media (hover: none) {
   .if-hover { display: none; }
@@ -2082,13 +2094,13 @@ main p a:is(:not([class]), .underline):hover {
     .show-text > * {
       animation: show-rise linear both;
       animation-timeline: --show;
-      animation-range: entry 40% entry 100%;
+      animation-range: entry 0% entry 45%; /* text arrives with its frame, never a blank column beside it */
     }
     .show-text > :nth-child(2) {
-      animation-range: entry 45% entry 100%;
+      animation-range: entry 5% entry 50%;
     }
     .show-text > :nth-child(n + 3) {
-      animation-range: entry 55% entry 100%;
+      animation-range: entry 10% entry 55%;
     }
     /* Keyboard focus or the first raise: show the text now instead of waiting for the scroll to fade it in. */
     .show:first-child .show-text > *,
@@ -2373,6 +2385,16 @@ main p a:is(:not([class]), .underline) {
   padding-block: 3px;
 }
 
+/* The pill holds one short reading and never wraps; anything longer sits on a plain line under it. */
+.stratum-head .stratum-reading {
+  white-space: nowrap;
+}
+.stratum-note {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 /* Inner pages, second pass: the layer's reading is the tunnel's lime time chip, project names read first,
    and thumbnails are stuck on like the tunnel's screens (ink edge, hard shadow, a slight alternating tilt). */
 .stratum-reading {
@@ -2666,12 +2688,35 @@ main p a:is(:not([class]), .underline):hover,
 }
 
 /* A porthole down the tunnel beside each inner page's intro: that page's own projects on two rings, the lime core below. */
-.bore-tunnel {
-  position: relative;
+/* The figure carries the porthole and its caption; on pages that pass one it is the head's main picture. */
+.bore-figure {
+  display: grid;
+  flex: 0 1 30rem;
+  gap: 0.6rem;
+  min-width: 18rem;
+  margin: 0.35rem 0 0;
+}
+.bore-head > .bore-foot > .bore-tunnel {
   flex: 0 1 26rem;
   min-width: 18rem;
-  height: 12rem;
-  margin-top: 0.35rem;
+}
+.bore-caption {
+  justify-self: start;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--card);
+  color: #111014;
+  font: 700 0.75rem/1.35 var(--font-mono);
+}
+.bore-caption b {
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--core);
+}
+.bore-tunnel {
+  position: relative;
+  height: 15rem;
   overflow: hidden;
   border: var(--outline);
   border-radius: var(--r-card);
@@ -2702,6 +2747,55 @@ main p a:is(:not([class]), .underline):hover,
     repeating-linear-gradient(0deg, transparent 0 9px, rgb(200 255 46 / 0.12) 9px 10px),
     #1d2f8f;
 }
+/* Lighting: the screens the caption names keep full colour and a lime rim; the rest sink into the dark. */
+.bore-tunnel[data-lighting] .bore-tunnel-slot:not([data-lit]) img {
+  filter: grayscale(1) brightness(0.45);
+}
+.bore-tunnel[data-lighting] .bore-tunnel-slot[data-lit] {
+  border-color: var(--core);
+  box-shadow: 0 0 0 2px var(--core);
+}
+.bore-tunnel-label {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--core);
+  font: 800 1.6rem/1 var(--font-display);
+}
+/* Compare: the chosen screens turned toward each other, as if laid side by side on a desk. */
+.bore-facing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  perspective: 600px;
+}
+.bore-facing-screen {
+  width: 30%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 2px solid #111014;
+  border-radius: 8px;
+  background: #1d2f8f;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.6);
+}
+.bore-facing-screen[data-at="left"] {
+  rotate: y 32deg;
+}
+.bore-facing-screen[data-at="right"] {
+  rotate: y -32deg;
+}
+.bore-facing-screen[data-at="mid"] {
+  translate: 0 0 -30px;
+  width: 34%;
+}
+.bore-facing-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
 .bore-tunnel-slot img {
   display: block;
   width: 100%;
@@ -2726,6 +2820,9 @@ main p a:is(:not([class]), .underline):hover,
 /* Phones go straight to the data; lazy images inside display:none are never fetched, so the intro paints sooner. */
 @media (max-width: 767px) {
   .bore-tunnel {
+    display: none;
+  }
+  .bore-figure {
     display: none;
   }
 }
@@ -2930,4 +3027,50 @@ main p a:is(:not([class]), .underline):hover,
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+
+/* Home on phones: the intro card keeps the slogan, one line, one button and the scroll hint, so the tunnel shows. */
+@media (max-width: 640px) {
+  .tunnel-intro-more,
+  .tunnel-intro .tunnel-btn-alt {
+    display: none;
+  }
+}
+
+/* Compare on phones: results first, then the picker, with a jump link to it at the top. */
+.compare-change {
+  display: none;
+}
+@media (max-width: 639px) {
+  .compare-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .compare-body > .compare-form {
+    order: 2;
+    margin: 3rem 0 0;
+    scroll-margin-top: 6rem;
+  }
+  .compare-change {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-bottom: 1.25rem;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid #111014;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 3px 3px 0 #111014;
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+/* Compare: flags all the chosen projects share, said once above their columns. */
+.compare-shared {
+  margin-bottom: 2rem;
+  padding: 0.9rem 1.1rem;
+  border: 2px solid #111014;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 #111014;
 }

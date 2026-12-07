@@ -7,6 +7,7 @@ export function BoreHead({
   lede,
   readings,
   children,
+  figure,
 }: {
   title: React.ReactNode;
   lede?: React.ReactNode;
@@ -14,6 +15,8 @@ export function BoreHead({
   children?: React.ReactNode;
   /** Show the tunnel porthole: the page's own project slugs, or true for every project with a tile. */
   tunnel?: string[] | true;
+  /** The page's own figure (a BoreTunnel drawn from its data), in place of the plain porthole. */
+  figure?: React.ReactNode;
 }) {
   return (
     <header className="bore-head">
@@ -29,11 +32,11 @@ export function BoreHead({
         </dl>
       )}
       <div className="depth-rule" aria-hidden />
-      {(lede || children || tunnel) && (
+      {(lede || children || tunnel || figure) && (
         <div className="bore-foot">
           {lede && <p className="bore-lede">{lede}</p>}
           {children && <div className="bore-actions">{children}</div>}
-          {tunnel && <BoreTunnel slugs={tunnel === true ? undefined : tunnel} />}
+          {figure ?? (tunnel && <BoreTunnel slugs={tunnel === true ? undefined : tunnel} />)}
         </div>
       )}
     </header>

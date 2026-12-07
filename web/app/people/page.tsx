@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { LayerEnd } from "@/components/LayerEnd";
 import { NameStatus } from "@/components/NameStatus";
 import { ProjectThumb } from "@/components/ProjectThumb";
@@ -23,7 +24,18 @@ export default async function PeoplePage() {
     <div>
       <BoreHead
         title="People"
-        tunnel={people.flatMap((p) => p.projects.map((x) => x.slug))}
+        figure={
+          <BoreTunnel
+            tiles={[...people]
+              .sort((a, b) => b.projects.length - a.projects.length)
+              .flatMap((p) => p.projects.map((x) => ({ slug: x.slug, lit: p.projects.length > 1 })))}
+            caption={
+              <>
+                <b>Lit</b> a founder on 2+ raises · {repeat} of {people.length} people
+              </>
+            }
+          />
+        }
         lede={
           <>
             Everyone a project or launchpad named as team, joined across raises only when they share a published GitHub, X or
@@ -42,7 +54,8 @@ export default async function PeoplePage() {
           <h2 id="people" className="section-title">
             Team members
           </h2>
-          <p className="stratum-reading">Repeat founders first, then A to Z</p>
+          <p className="stratum-reading">Repeat founders first</p>
+          <p className="stratum-note">then A to Z</p>
         </div>
         <ul className="stratum-body divide-y divide-border">
           {people.map((p) => (

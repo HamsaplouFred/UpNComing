@@ -34,8 +34,9 @@ export function WatchlistView({ rows, changes, nowIso }: { rows: ProjectSummaryR
             What changed
           </h2>
           <p className="stratum-reading">
-            {recent.length} change{recent.length === 1 ? "" : "s"} across {watched.length} watched
+            {recent.length} change{recent.length === 1 ? "" : "s"}
           </p>
+          <p className="stratum-note">across {watched.length} watched</p>
         </div>
         {recent.length === 0 ? (
           <p className="stratum-body text-sm text-muted">No values changed on your watched projects in the newest facts we recorded.</p>

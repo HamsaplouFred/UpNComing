@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { listProjects } from "@/lib/data";
 import { usd } from "@/lib/format";
 import {
   AGES,
   CODE_QUIET_DAYS,
   MIN_LIQUIDITY_USD,
+  marketAlive,
   survival,
   type Tally,
 } from "@/lib/survival";
@@ -44,7 +46,16 @@ export default async function SurvivalPage() {
     <div>
       <BoreHead
         title="Raise survival"
-        tunnel={projects.map((p) => p.slug).reverse()}
+        figure={
+          <BoreTunnel
+            tiles={projects.map((p) => ({ slug: p.slug, lit: marketAlive(p) === true }))}
+            caption={
+              <>
+                <b>Lit</b> still trading · {projects.filter((p) => marketAlive(p) === true).length} of {projects.length}
+              </>
+            }
+          />
+        }
         lede="What happened after the raise. For every raise at least 7, 30 or 90 days old, how many still trade and still ship code today. Unknown is counted apart, never as alive."
         readings={[
           ["Projects", String(projects.length)],
@@ -74,9 +85,8 @@ export default async function SurvivalPage() {
             <h2 id={`signal-${key}`} className="section-title">
               {label}
             </h2>
-            <p className="stratum-reading">
-              Layer {i + 1} · {def}
-            </p>
+            <p className="stratum-reading">Layer {i + 1}</p>
+            <p className="stratum-note">{def}</p>
           </div>
           <div className="stratum-body">
             {pads.map((pad) => {

@@ -60,7 +60,7 @@ const EAGER_RINGS = 4;
 // only moves away from it, so its tiles get an empty pixel there instead of a download.
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
-function Tile({ p, ring, show }: { p: TunnelProject; ring: number; show: boolean }) {
+function Tile({ p, ring, show, phoneLater }: { p: TunnelProject; ring: number; show: boolean; phoneLater: boolean }) {
   const shot = HAS_SHOT.has(p.slug);
   return (
     <Link href={`/p/${p.slug}`} tabIndex={-1} className="tunnel-tile no-underline" data-pad={p.launchpadSlug}>
@@ -69,7 +69,7 @@ function Tile({ p, ring, show }: { p: TunnelProject; ring: number; show: boolean
           // 960px WebP (perspective magnifies near rings well past their 426px layout size); 560px on phones. Made by scripts/tile-webp.mjs.
           <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
           <picture className="tunnel-pic">
-            <source media="(max-width: 640px)" srcSet={ring === 0 ? BLANK : `/tiles/sm/${p.slug}.webp`} />
+            <source media="(max-width: 640px)" srcSet={ring === 0 || phoneLater ? BLANK : `/tiles/sm/${p.slug}.webp`} />
             <source srcSet={`/tiles/${p.slug}.webp`} type="image/webp" />
             <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} className="tunnel-shot" decoding="async" fetchPriority={ring < 2 ? "high" : ring < EAGER_RINGS ? "auto" : "low"} draggable={false} />
           </picture>
@@ -189,6 +189,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       skip.style.visibility = land > 0.5 ? "hidden" : "visible";
       end.style.opacity = String(clamp01(after * 2)); // fully opaque early, never a half-faded line over the screens
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
+      end.style.visibility = after > 0 ? "visible" : "hidden"; // gone, not just transparent, until the dig reaches it
       const nowOpen = after > 0.6;
       if (nowOpen !== open) end.toggleAttribute("inert", !(open = nowOpen));
 
@@ -248,7 +249,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                           transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
                         }}
                       >
-                        <Tile p={p} ring={r} show={r < EAGER_RINGS || deepReady} />
+                        <Tile p={p} ring={r} show={r < EAGER_RINGS || deepReady} phoneLater={r >= 3 && !deepReady} />
                       </div>
                     ))}
                   </div>
@@ -264,7 +265,8 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
             <span>Discover.</span> <span>Understand.</span> <span>Fund.</span>
           </h1>
           <p>
-            {total} Solana startups, each screen a real raise. Scroll to fly back in time: newest at the mouth, oldest at the core.{" "}
+            {total} Solana startups, each screen a real raise.{" "}
+            <span className="tunnel-intro-more">Scroll to fly back in time: newest at the mouth, oldest at the core. </span>
             <span className="if-hover">Hover a screen to stop its ring, click it for the evidence.</span>
             <span className="if-touch">Tap a screen for the evidence.</span>
           </p>
@@ -303,7 +305,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
           List view
         </Link>
 
-        <div ref={endRef} className="tunnel-end" inert>
+        <div ref={endRef} className="tunnel-end" style={{ visibility: "hidden" }} inert>
           <h2 className="leading-[1.05] tracking-[-0.03em] text-text">
             That was all {total}. <em>Dig into the evidence.</em>
           </h2>

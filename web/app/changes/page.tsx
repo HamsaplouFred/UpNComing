@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { DepthRail } from "@/components/DepthRail";
 import { LayerEnd } from "@/components/LayerEnd";
 import { ProjectThumb } from "@/components/ProjectThumb";
@@ -61,11 +62,23 @@ export default async function ChangesPage() {
   const changed = rows.filter((r) => r.changed).length;
   const days = groupChanges(rows);
   const projects = new Set(rows.map((r) => r.slug)).size;
+  // The figure puts the projects with the most new facts at the mouth of the tunnel.
+  const factsBySlug = rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.slug]: (acc[r.slug] ?? 0) + 1 }), {});
+  const busiest = Object.keys(factsBySlug).sort((a, b) => (factsBySlug[b] ?? 0) - (factsBySlug[a] ?? 0));
   return (
     <div>
       <BoreHead
         title="What changed"
-        tunnel={rows.map((r) => r.slug)}
+        figure={
+          <BoreTunnel
+            slugs={busiest}
+            caption={
+              <>
+                Most new facts at the mouth · <b>{rows.length} facts</b> across {plural(projects, "project")}
+              </>
+            }
+          />
+        }
         lede={
           <>
             The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had; the rest
@@ -85,8 +98,9 @@ export default async function ChangesPage() {
             <h2 id={`day-${d.day}`} className="section-title">
               {d.day === "unknown" ? "Date not recorded" : date(d.day)}
             </h2>
-            <p className="stratum-reading">
-              Layer {i + 1} · {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
+            <p className="stratum-reading">Layer {i + 1}</p>
+            <p className="stratum-note">
+              {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
             </p>
           </div>
           <ul className="stratum-body divide-y divide-border">

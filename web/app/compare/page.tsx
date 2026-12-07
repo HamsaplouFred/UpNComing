@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { CoverageBars, FlagCounts, Source, Unknown } from "@/components/ui";
 import { getProject, listProjects, liquidityOf, projectOptions, rank, runwayOf, type ProjectDetail } from "@/lib/data";
 import { raised as raisedText, count, date, usd } from "@/lib/format";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 const MAX = 3;
 
-function Column({ p, now }: { p: ProjectDetail; now: Date }) {
+function Column({ p, now, shared }: { p: ProjectDetail; now: Date; shared: Set<string> }) {
   const { liq, noPool } = liquidityOf(p.latest);
   const runway = runwayOf(p.latest);
   const holders = p.latest.get("market.holder_count");
@@ -25,6 +26,7 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
   const red = triggered.filter((f) => f.color === "red").length;
   const green = triggered.filter((f) => f.color === "green").length;
   const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
+  const own = triggered.filter((f) => !shared.has(f.ruleId));
   return (
     <section aria-labelledby={`c-${p.slug}`} className="compare-col min-w-0">
       <h2 id={`c-${p.slug}`} className="section-title">
@@ -72,12 +74,12 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
           </dd>
         </div>
       </dl>
-      <h3 className="mt-4 mb-1 text-sm font-semibold">Triggered flags</h3>
-      {triggered.length === 0 ? (
-        <p className="text-sm text-muted">None.</p>
+      <h3 className="mt-4 mb-1 text-sm font-semibold">{shared.size > 0 ? "Its own flags" : "Triggered flags"}</h3>
+      {own.length === 0 ? (
+        <p className="text-sm text-muted">{triggered.length > 0 ? "Only the shared ones above." : "None."}</p>
       ) : (
         <ul className="space-y-1 text-sm">
-          {triggered.map((f) => (
+          {own.map((f) => (
             <li key={f.ruleId} className={f.color === "red" ? "text-red" : "text-green"}>
               <span aria-hidden="true">{f.color === "red" ? "✕ " : "✓ "}</span>
               <span className="sr-only">{f.color === "red" ? "Red flag: " : "Green flag: "}</span>
@@ -100,19 +102,37 @@ export default async function ComparePage(props: PageProps<"/compare">) {
   const [options, ...projects] = await Promise.all([projectOptions(), ...slugs.map((s) => getProject(s))]);
   const found = projects.filter((p): p is ProjectDetail => p !== null);
   const now = new Date();
+  // Flags every compared project triggered are listed once above the columns instead of three times.
+  const triggeredIds = (p: ProjectDetail) => p.flags.filter((f) => f.color !== "info" && f.triggered === true).map((f) => f.ruleId);
+  const shared = new Set(
+    found.length > 1 ? triggeredIds(found[0]!).filter((id) => found.every((p) => triggeredIds(p).includes(id))) : [],
+  );
 
   return (
     <div>
       <BoreHead
         title="Compare"
-        tunnel={[...found.map((p) => p.slug), ...options.map((o) => o.slug)]}
+        figure={
+          <BoreTunnel
+            shape="facing"
+            slugs={found.map((p) => p.slug)}
+            caption={found.map((p) => p.name).join(" · ")}
+          />
+        }
         lede={sample ? "Showing the three newest raises. Pick any three to put their evidence side by side." : "Up to three projects, their evidence side by side."}
         readings={[
           ["Showing", `${found.length} of ${MAX}`],
           ["Choices", String(options.length)],
         ]}
       />
-      <form action="/compare" method="get" className="compare-form">
+      {/* Phones see the comparison first; the picker moves below it, one tap away. */}
+      <div className="compare-body">
+      {found.length > 0 && (
+        <a href="#compare-pick" className="compare-change">
+          Change projects <span aria-hidden>↓</span>
+        </a>
+      )}
+      <form action="/compare" method="get" className="compare-form" id="compare-pick">
         {[0, 1, 2].map((i) => (
           <label key={i} className="flex flex-col gap-1 text-sm">
             <span className="text-muted">Project {i + 1}</span>
@@ -137,13 +157,33 @@ export default async function ComparePage(props: PageProps<"/compare">) {
         {found.length > 1 && (
           <p className="compare-swipe text-sm text-muted">Swipe sideways for the other {found.length - 1}: one project per screen.</p>
         )}
+        {shared.size > 0 && (
+          <section aria-labelledby="c-shared" className="compare-shared">
+            <h2 id="c-shared" className="text-sm font-semibold">
+              Same for all {found.length}
+            </h2>
+            <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {[...shared].map((id) => {
+                const red = RULES[id]?.color === "red";
+                return (
+                  <li key={id} className={red ? "text-red" : "text-green"}>
+                    <span aria-hidden="true">{red ? "✕ " : "✓ "}</span>
+                    <span className="sr-only">{red ? "Red flag: " : "Green flag: "}</span>
+                    {RULES[id]?.title ?? id}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         <div className="compare-grid" style={{ "--cols": found.length } as React.CSSProperties}>
           {found.map((p) => (
-            <Column key={p.slug} p={p} now={now} />
+            <Column key={p.slug} p={p} now={now} shared={shared} />
           ))}
         </div>
         </>
       )}
+      </div>
       {slugs.length > found.length && <p className="text-sm text-red">Some projects in the link weren&apos;t found.</p>}
     </div>
   );

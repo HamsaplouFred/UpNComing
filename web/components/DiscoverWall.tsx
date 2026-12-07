@@ -59,7 +59,7 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
             // Full captures have 960/1440/2880 WebPs; an older tunnel tile only has its own 960px WebP.
             src={shot.src2x ? webp(shot.src, "-960") : webp(shot.src)}
             srcSet={shot.src2x ? `${webp(shot.src, "-960")} 960w, ${webp(shot.src)} 1440w, ${webp(shot.src2x)} 2880w` : undefined}
-            sizes="(max-width: 900px) 100vw, 60vw"
+            sizes="(max-width: 900px) 100vw, 40rem" // the frame column is about 650px wide at most
             width={shot.width}
             height={shot.height}
             alt=""

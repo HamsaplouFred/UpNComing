@@ -71,7 +71,8 @@ export default async function CoveragePage() {
       <section className="stratum" aria-labelledby="gaps-h">
         <div className="stratum-head">
           <h2 id="gaps-h" className="section-title">Biggest gaps</h2>
-          <p className="stratum-reading">{gaps.length} of {n}, most unknown first</p>
+          <p className="stratum-reading">{gaps.length} of {n}</p>
+          <p className="stratum-note">most unknown first</p>
         </div>
         <ul className="stratum-body divide-y divide-border">
           {gaps.map((p) => (

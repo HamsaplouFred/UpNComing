@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { LayerEnd } from "@/components/LayerEnd";
 import { ago, count } from "@/lib/format";
 import { listLeads, TOPIC_LABEL, type Lead } from "@/lib/radar";
@@ -64,7 +65,16 @@ export default async function RadarPage() {
     <div>
       <BoreHead
         title="Radar"
-        tunnel
+        figure={
+          <BoreTunnel
+            tiles={leads.slice(0, 18).map(() => ({ slug: null, label: "?" }))}
+            caption={
+              <>
+                <b>?</b> {leads.length} leads with no screen yet: not tracked, not checked
+              </>
+            }
+          />
+        }
         lede={
           <>
             Projects people are posting about on X that we don&apos;t track yet, from the last 14 days. These are what other people
@@ -84,7 +94,8 @@ export default async function RadarPage() {
           <h2 id="leads" className="section-title">
             Being talked about
           </h2>
-          <p className="stratum-reading">Most news first, then most accounts</p>
+          <p className="stratum-reading">Most news first</p>
+          <p className="stratum-note">then most accounts</p>
         </div>
         {leads.length === 0 ? (
           <div className="stratum-body empty-dig">

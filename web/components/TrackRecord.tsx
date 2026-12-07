@@ -18,10 +18,12 @@ export function TrackRecord({ projects, exclude }: { projects: PersonProject[]; 
           ) : (
             <span className="font-medium">{p.name}</span>
           )}
-          <span className="text-muted">
-            {" "}
-            · {p.role} · {STATUS[p.status] ?? p.status} · launched {date(p.launchDate)} ·{" "}
-            {p.red === null ? "flags not computed" : `✕ ${p.red} red, ✓ ${p.green} green`}
+          <span className="text-muted"> · {p.role}</span>
+          {/* Phones: status, date and flags on a line of their own, with the flag count kept whole. */}
+          <span className="block text-muted md:inline">
+            <span className="hidden md:inline"> · </span>
+            {STATUS[p.status] ?? p.status} · launched {date(p.launchDate)} ·{" "}
+            <span className="whitespace-nowrap">{p.red === null ? "flags not computed" : `✕ ${p.red} red, ✓ ${p.green} green`}</span>
           </span>
         </li>
       ))}

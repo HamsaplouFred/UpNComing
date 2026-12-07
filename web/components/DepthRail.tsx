@@ -74,9 +74,9 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
         <ol className="depth-rail-ticks" style={{ "--n": layers.length } as React.CSSProperties}>
           {layers.map((l, i) => (
             <li key={l.id}>
-              <a href={`#${l.id}`} data-chip={l.chip} aria-current={i === current ? "location" : undefined}>
-                <span className="sr-only">{l.label}</span>
-              </a>
+              {/* aria-label, not hidden text: the pill's list already carries the same words once in the page text. */}
+              <a href={`#${l.id}`} data-chip={l.chip} aria-label={l.label} aria-current={i === current ? "location" : undefined} />
+
             </li>
           ))}
         </ol>

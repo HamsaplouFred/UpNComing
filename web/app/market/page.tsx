@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoreHead } from "@/components/BoreHead";
+import { BoreTunnel } from "@/components/BoreTunnel";
 import { listProjects, listRaises } from "@/lib/data";
 import { query } from "@/lib/db";
 import { usd } from "@/lib/format";
@@ -44,7 +45,16 @@ export default async function MarketPage() {
     <div>
       <BoreHead
         title="Overview"
-        tunnel={projects.map((p) => p.slug)}
+        figure={
+          <BoreTunnel
+            slugs={[...raised].sort((a, b) => (b.raisedUsd ?? 0) - (a.raisedUsd ?? 0)).map((r) => r.slug)}
+            caption={
+              <>
+                Biggest raises at the mouth · <b>{usd(totalRaised, { compact: true })}</b> in total
+              </>
+            }
+          />
+        }
         lede={`The whole market at once: ${n} projects, each run through ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
       />
 
@@ -73,7 +83,8 @@ export default async function MarketPage() {
           <section key={color} aria-labelledby={`flags-${color}`} className="stratum mt-16">
             <div className="stratum-head">
               <h2 id={`flags-${color}`} className="section-title">{title}</h2>
-              <p className="stratum-reading">Layer {i + 1} · {checks.length} checks · most found first</p>
+              <p className="stratum-reading">Layer {i + 1}</p>
+              <p className="stratum-note">{checks.length} checks, most found first</p>
             </div>
             <div className="stratum-body">
               <p className="stratum-headline tabular">
