@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UpNComing: discover and invest in onchain startups</title>
+<meta name="description" content="Discover, understand and fund early onchain startups on Solana. Team, code, product, token and treasury, with a source for every fact.">
+<meta name="theme-color" content="#fff7e8">
+<link rel="icon" href="../shared/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Chivo+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="frame">
+  <a class="logo" href="index.html"><img src="../shared/brand/upncoming-horizontal.svg" alt="UpNComing home" width="203" height="40"></a>
+  <button class="btn alt menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="discover.html">Discover</a>
+    <a href="https://upncoming.xyz/methodology">Understand</a>
+    <a href="https://upncoming.xyz/fund">Fund</a>
+    <a href="https://upncoming.xyz/wallet">Check my bag</a>
+  </nav>
+  <a class="btn" href="https://upncoming.xyz/wallet">Connect wallet</a>
+</div></header>
+<main id="main">
+<section class="hero"><div class="frame"><div class="hero-panel">
+  <div class="dots" aria-hidden="true"><i style="left:6%;top:9%"></i><i style="left:48%;top:7%"></i><i style="right:5%;top:30%"></i><i style="left:44%;bottom:18%"></i></div>
+  <div class="hero-copy">
+    <h1><span class="d">Discover.</span><span class="u">Understand.</span><span class="f">Fund.</span></h1>
+    <p>Every early Solana startup, researched in one place. Dig checks the team, code, token and treasury, and brings back a source for every fact.</p>
+    <div class="ctas"><a class="btn" href="discover.html" id="browse">Start digging</a><a class="btn alt" href="https://upncoming.xyz/methodology">How Dig checks</a></div>
+    <div class="counter" id="counter"></div>
+  </div>
+  <div class="stage">
+    <p class="bubble" id="bubble" aria-live="polite"></p>
+    <button class="digbtn" id="dig" aria-label="Ask Dig for a startup to look at">
+      <img class="main" src="../shared/brand/dig-on-dark.svg" alt="" width="420" height="420">
+      <img class="found" src="../shared/brand/dig-found-on-dark.svg" alt="" width="420" height="420">
+    </button>
+  </div>
+</div></div></section>
+<section class="sec"><div class="frame">
+  <div class="sec-head"><h2>Fresh out of<br>the <mark>ground</mark></h2><p>The newest raises Dig has checked in. Lift a card to see who&rsquo;s underneath.</p></div>
+  <ul class="cards" id="finds"></ul>
+</div></section>
+<section aria-labelledby="strata-h">
+  <div class="frame strata-intro"><div class="sec-head" style="margin:0"><h2 id="strata-h">Every startup,<br>five layers deep</h2></div><img src="../shared/brand/dig-peek.svg" alt="" width="220" height="220"></div>
+  <div class="strata" id="strata"></div>
+</section>
+<section class="fund"><div class="frame">
+  <div><h2>Buy in. Hold on. Get some back.</h2><p>Swap into any startup with a pool, right on its page. 30% of every swap fee goes into the People&rsquo;s fund, which pays back buyers who keep holding.</p><a class="btn alt" href="https://upncoming.xyz/fund">See the People&rsquo;s fund</a></div>
+  <div class="stickers" id="stickers"></div>
+</div></section>
+<section class="sec rules"><div class="frame">
+  <div class="sec-head"><h2>Dig&rsquo;s house rules</h2></div>
+  <ul>
+    <li><b aria-hidden="true">?</b><div><strong>Unknown is never zero</strong>If Dig hasn&rsquo;t checked it, you see a dashed outline, not a pass.</div></li>
+    <li><b aria-hidden="true">&#8599;</b><div><strong>Every fact brings its source</strong>Each number links to where it came from and when it was checked.</div></li>
+    <li><b aria-hidden="true">&#10005;</b><div><strong>Notes aren&rsquo;t flags</strong>Grey notes like &ldquo;no market yet&rdquo; never count as red or green.</div></li>
+    <li><b aria-hidden="true">$</b><div><strong>No paid placement</strong>Projects and launchpads can&rsquo;t buy coverage, ranking or wording.</div></li>
+  </ul>
+</div></section>
+</main>
+<footer class="foot"><div class="frame">
+  <img src="../shared/brand/upncoming-horizontal-on-dark.svg" alt="UpNComing" width="182" height="36">
+  <p><strong>Not financial advice.</strong> Dig finds the evidence. You make the call.</p>
+  <nav aria-label="Reference"><a href="https://upncoming.xyz/methodology">Methodology</a><a href="https://upncoming.xyz/about">About</a><a href="https://upncoming.xyz/corrections">Corrections</a><a href="https://upncoming.xyz/radar">Radar</a><a href="https://upncoming.xyz/people">People</a></nav>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

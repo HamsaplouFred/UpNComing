@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discover Solana startups · UpNComing</title>
+<meta name="description" content="Search and sort every early startup token on Solana, newest raise first.">
+<meta name="theme-color" content="#f2f1ed">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="discover">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="frame">
+  <a class="logo" href="index.html" aria-label="UpNComing home"><span class="logo-mark" aria-hidden="true"><span>&uarr;</span></span>UpNComing</a>
+  <button class="btn ghost menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="discover.html" aria-current="page">Discover</a>
+    <a href="https://upncoming.xyz/methodology">Understand</a>
+    <a href="https://upncoming.xyz/fund">Fund</a>
+    <a href="https://upncoming.xyz/wallet">Check my bag</a>
+  </nav>
+  <a class="btn" href="https://upncoming.xyz/wallet">Connect wallet</a>
+</div></header>
+<main id="main">
+<div class="frame">
+<header class="page-head"><h1>Discover</h1><p>Every early startup token on Solana, newest raise first. Bars show how much evidence we found, not how good a project is.</p></header>
+<form class="controls" role="search" onsubmit="return false">
+  <label><span class="sr-only">Search</span><input id="q" type="search" placeholder="Search name, ticker, category" autocomplete="off"></label>
+  <label>Launchpad <select id="pad"><option value="all">All</option></select></label>
+  <label>Sort <select id="sort"><option value="new">Newest raise</option><option value="raised">Most raised</option><option value="evidence">Most evidence</option><option value="name">Name</option></select></label>
+  <output class="count" id="count" aria-live="polite"></output>
+</form>
+<div class="lh" aria-hidden="true"><span></span><span>Startup</span><span class="hide-sm">Raised</span><span class="hide-sm">Launchpad</span><span class="hide-sm">Flags</span><span>Evidence</span></div>
+<ul class="list" id="list"></ul>
+</div>
+</main>
+<footer class="foot"><div class="frame">
+  <p><strong>Not financial advice.</strong> Evidence, with a source for every fact. Nobody can pay for coverage.</p>
+  <nav aria-label="Reference"><a href="https://upncoming.xyz/methodology">Methodology</a><a href="https://upncoming.xyz/about">About</a><a href="https://upncoming.xyz/corrections">Corrections</a><a href="https://upncoming.xyz/radar">Radar</a><a href="https://upncoming.xyz/people">People</a></nav>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
