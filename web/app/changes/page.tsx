@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { LayerEnd } from "@/components/LayerEnd";
 import { ProjectThumb } from "@/components/ProjectThumb";
 import { Source } from "@/components/ui";
 import { groupChanges, recentChanges, type ChangeGroup as Group } from "@/lib/changes";
@@ -20,7 +21,7 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
   const areas = [...new Set(g.rows.map((r) => r.category))].join(", ");
   return (
     <li className="log-row changes-row thumb-row">
-      <ProjectThumb slug={g.slug} name={g.name} />
+      <ProjectThumb slug={g.slug} name={g.name} ticker={g.ticker} />
       <div>
       <div className="changes-line">
         <Link href={`/p/${g.slug}`} className="project-link">
@@ -93,6 +94,7 @@ export default async function ChangesPage() {
           </ul>
         </section>
       ))}
+      <LayerEnd>That&apos;s the newest {rows.length} facts.</LayerEnd>
     </div>
   );
 }

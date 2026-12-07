@@ -90,7 +90,7 @@ describe("groupChanges", () => {
   test("one layer per day, one group per project, rows kept in order", async () => {
     const { groupChanges } = await import("./changes");
     const row = (id: number, slug: string, at: string | null, changed = false) => ({
-      id, slug, name: slug.toUpperCase(), key: "k", category: "code", kind: "check", sourceUrl: "https://x", at, changed,
+      id, slug, name: slug.toUpperCase(), ticker: null, key: "k", category: "code", kind: "check", sourceUrl: "https://x", at, changed,
     });
     const days = groupChanges([
       row(3, "a", "2026-12-03T10:00:00Z", true),

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoreHead } from "@/components/BoreHead";
+import { LayerEnd } from "@/components/LayerEnd";
 import { ago, count } from "@/lib/format";
 import { listLeads, TOPIC_LABEL, type Lead } from "@/lib/radar";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/radar" },
 };
 export const revalidate = 2700; // 45 min: data jobs run hourly, and faster refresh drained Neon network transfer
+
+const TOP = 20; // the strongest leads; the rest wait behind "Show all" so the page isn't 13,000px long
 
 function topicLine(topics: Record<string, number>): string {
   return Object.entries(topics)
@@ -89,13 +92,26 @@ export default async function RadarPage() {
             <p className="text-sm text-muted">No leads yet. They appear after the first X scan.</p>
           </div>
         ) : (
-          <ul className="stratum-body divide-y divide-border">
-            {leads.map((l) => (
-              <LeadRow key={l.key} lead={l} now={now} />
-            ))}
-          </ul>
+          <div className="stratum-body">
+            <ul className="divide-y divide-border">
+              {leads.slice(0, TOP).map((l) => (
+                <LeadRow key={l.key} lead={l} now={now} />
+              ))}
+            </ul>
+            {leads.length > TOP && (
+              <details className="radar-more">
+                <summary className="btn-ghost">Show all {leads.length} leads</summary>
+                <ul className="divide-y divide-border">
+                  {leads.slice(TOP).map((l) => (
+                    <LeadRow key={l.key} lead={l} now={now} />
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
         )}
       </section>
+      {leads.length > 0 && <LayerEnd>That&apos;s every lead from the last 14 days.</LayerEnd>}
     </div>
   );
 }

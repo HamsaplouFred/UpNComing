@@ -132,7 +132,7 @@ export default async function ComparePage(props: PageProps<"/compare">) {
       {found.length === 0 ? (
         <p className="text-sm text-muted">Choose projects above to compare them.</p>
       ) : (
-        <div className={`compare-grid grid gap-x-10 gap-y-12 ${found.length === 2 ? "md:grid-cols-2" : found.length === 3 ? "md:grid-cols-3" : ""}`}>
+        <div className="compare-grid" style={{ "--cols": found.length } as React.CSSProperties}>
           {found.map((p) => (
             <Column key={p.slug} p={p} now={now} />
           ))}

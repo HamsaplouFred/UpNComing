@@ -137,7 +137,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end || !mark || !time) return;
     let introShown: boolean | null = null;
     let frame = 0;
-    let lastRing = -1;
+    let lastLabel = "";
     let open: boolean | null = null;
 
     // Only transform and opacity change, on a handful of elements, so scrolling never restyles the tiles.
@@ -162,7 +162,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       if (nowShown !== introShown) intro.toggleAttribute("inert", !(introShown = nowShown));
       intro.style.visibility = nowShown ? "visible" : "hidden";
       mark.style.transform = `translateY(${fly * 100}%)`;
-      core.style.opacity = String((1 - land) * (1 - 0.65 * clamp01((fly - 0.7) / 0.3))); // dims as the camera nears it, so the last screens stay visible
+      core.style.opacity = String((1 - land) * (1 - 0.85 * clamp01((fly - 0.65) / 0.3))); // dims as the camera nears it, so the last screens stay visible
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
@@ -180,10 +180,15 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
 
       const ring = Math.min(rings - 1, Math.max(0, Math.floor((lerp(START, travel, fly) - PERSPECTIVE) / SPACING + 1)));
       const first = projects[ring * PER_RING];
-      if (ring !== lastRing && first) {
-        lastRing = ring;
-        depth.textContent = `${month(first.raiseDate)} · ${Math.min(total, (ring + 1) * PER_RING)} of ${total}`;
-      }
+      const oldest = projects.findLast((x) => x.raiseDate); // same pick as the bottom card
+      // At the bottom the rail agrees with the "oldest raise" card instead of naming the ring the eye stopped at.
+      const label =
+        deep > 0.5 && oldest
+          ? `${month(oldest.raiseDate)} · ${total} of ${total}`
+          : first
+            ? `${month(first.raiseDate)} · ${Math.min(total, (ring + 1) * PER_RING)} of ${total}`
+            : lastLabel;
+      if (label !== lastLabel) depth.textContent = lastLabel = label;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

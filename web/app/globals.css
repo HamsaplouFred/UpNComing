@@ -2319,3 +2319,193 @@ main p a:is(:not([class]), .underline) {
 .changes-line > :first-child .font-normal {
   font-size: 1rem;
 }
+
+/* Depth gauge: the rule under every page title is a gauge that fills as you go down the page, and a thin lime
+   line under the header carries the same reading once the rule has scrolled away (home has its own time rail). */
+.depth-rule {
+  position: relative;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, transparent 0 26px, rgb(17 16 20 / 0.18) 26px 28px), var(--bg);
+}
+.depth-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--core) 0 28px, #d9ff6e 28px 56px);
+  transform-origin: left;
+  scale: 0.06 1;
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--core);
+  transform-origin: left;
+  scale: 0 1;
+  pointer-events: none;
+}
+body:has(.tunnel) .site-header::after {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .depth-rule::after,
+  .site-header::after {
+    animation: depth-fill linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .depth-rule::after { scale: 1 1; }
+}
+@keyframes depth-fill {
+  to { scale: 1 1; }
+}
+.depth-rule::after { animation-name: depth-fill-rule; }
+@keyframes depth-fill-rule {
+  from { scale: 0.06 1; }
+  to { scale: 1 1; }
+}
+
+/* The bottom of a log: Dig peeks out where the list ends. */
+.layer-end {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 3rem;
+  color: var(--muted);
+}
+.layer-end img {
+  width: 5rem;
+  height: auto;
+}
+/* The tunnel's ticker sticker on a list thumbnail. */
+.thumb-pinned {
+  position: relative;
+  display: block;
+  width: max-content;
+}
+.thumb-pill {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  padding: 0.05rem 0.45rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--core);
+  color: #111014;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  rotate: -6deg;
+  white-space: nowrap;
+  transition: rotate 260ms var(--ease), translate 260ms var(--ease);
+}
+.log-row:hover .thumb-pill {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+
+/* Project names: a lime highlighter sweeps under the name (the tunnel's lime), so a hover is more than a colour swap.
+   The text stays ink for contrast. */
+.project-link,
+.thumb-row > div > a:first-child {
+  background: linear-gradient(var(--core), var(--core)) no-repeat left 88% / 0% 45%;
+  transition: background-size 320ms var(--ease), translate 220ms var(--ease);
+}
+.project-link:hover,
+.thumb-row > div > a:first-child:hover,
+.log-row:hover .changes-line .project-link {
+  background-size: 100% 45%;
+  color: var(--text);
+}
+.project-link::after {
+  display: none;
+}
+/* The logo hops when you point at it: up, a small bounce, and down again. */
+.wordmark:hover .wordmark-logo {
+  translate: none;
+  animation: logo-hop 520ms var(--ease);
+}
+@keyframes logo-hop {
+  35% { translate: 0 -6px; rotate: -2deg; }
+  65% { translate: 0 1px; rotate: 0.5deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark:hover .wordmark-logo { animation: none; }
+  .project-link, .thumb-row > div > a:first-child { transition: none; }
+}
+
+/* Compare: the columns share one row grid (subgrid), so name, coverage, numbers and flags line up across projects.
+   On phones the columns stay side by side and scroll sideways, a snap per project. */
+.compare-grid {
+  display: grid;
+  grid-template-rows: repeat(10, auto); /* name, meta, 5 coverage areas, numbers, flags heading, flags */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min(17rem, 82vw), 1fr);
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+}
+.compare-col {
+  display: grid;
+  grid-row: span 10;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+  scroll-snap-align: start;
+}
+.compare-col > * {
+  margin-block: 0 0.75rem;
+}
+@media (min-width: 768px) {
+  .compare-grid {
+    grid-auto-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+}
+/* The project pickers in the site's pill style, with a drawn caret. */
+.compare-form .field {
+  appearance: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.5rem 0.5rem 1rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111014' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 1rem center;
+  box-shadow: 3px 3px 0 #111014;
+  font-weight: 600;
+  cursor: pointer;
+  transition: translate 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.compare-form .field:hover {
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 #111014;
+}
+.radar-more > summary {
+  margin-top: 1.5rem;
+  list-style: none;
+  cursor: pointer;
+}
+.radar-more > summary::-webkit-details-marker {
+  display: none;
+}
+.radar-more[open] > summary {
+  margin-bottom: 0.5rem;
+}
+/* The coverage list's five areas join the shared rows, so Traction, Build, Runway, Market and Safety line up too. */
+.compare-col > dl:nth-child(3) {
+  display: contents;
+}
+.compare-col > dl:nth-child(3) > div {
+  margin-bottom: 0.5rem;
+}
+.changes-line > :first-child,
+.thumb-row > div > a:first-child {
+  justify-self: start;
+  width: fit-content;
+}

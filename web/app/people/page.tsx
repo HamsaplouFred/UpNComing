@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { LayerEnd } from "@/components/LayerEnd";
 import { NameStatus } from "@/components/NameStatus";
 import { ProjectThumb } from "@/components/ProjectThumb";
 import { TrackRecord } from "@/components/TrackRecord";
@@ -62,6 +63,7 @@ export default async function PeoplePage() {
           ))}
         </ul>
       </section>
+      <LayerEnd>That&apos;s all {people.length} people.</LayerEnd>
     </div>
   );
 }
