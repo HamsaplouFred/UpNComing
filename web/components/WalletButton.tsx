@@ -38,7 +38,13 @@ export function WalletButton() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!ready) return null;
+  // Hold the button's place until the wallet state loads, so the nav doesn't slide on first paint.
+  if (!ready)
+    return (
+      <div className="ml-auto text-sm" aria-hidden>
+        <span className="nav-link invisible">Sign in</span>
+      </div>
+    );
   if (session) {
     return (
       <div className="ml-auto flex items-center gap-2 text-sm">

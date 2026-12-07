@@ -107,6 +107,16 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const floor = -((rings - 1) * SPACING + TILE_H / 2 + FLOOR_GAP);
   const travel = (rings - 2.6) * SPACING + PERSPECTIVE; // eye stops two rings short of the core, so the tunnel still frames it
 
+  // The stage sits under the sticky header (globals.css .tunnel-stage), so it needs the header's real height.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const stage = ref.current;
+    if (!header || !stage) return;
+    const ro = new ResizeObserver(() => stage.style.setProperty("--header-h", `${header.offsetHeight}px`));
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     const go = () => setDeepReady(true);
     if (document.readyState === "complete") {

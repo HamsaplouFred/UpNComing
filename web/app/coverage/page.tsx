@@ -25,6 +25,7 @@ export default async function CoveragePage() {
     <div>
       <BoreHead
         title="Coverage"
+        tunnel
         lede={<>How much evidence we found in each area, across all {n} projects. A dashed bar means not checked yet; it never counts as 0.</>}
         readings={[
           ["Projects", String(n)],

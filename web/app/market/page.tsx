@@ -39,6 +39,7 @@ export default async function MarketPage() {
     <div>
       <BoreHead
         title="Overview"
+        tunnel={projects.map((p) => p.slug)}
         lede={`The whole market at once: ${n} projects, each run through ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
       />
 

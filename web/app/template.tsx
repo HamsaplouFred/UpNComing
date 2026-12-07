@@ -4,7 +4,8 @@ import { ViewTransition } from "react";
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransition enter="page-in" exit="page-out" default="none">
-      <div>{children}</div>
+      {/* Opaque, so the transition's lime rim (globals.css) shows only at the edge of the opening page. */}
+      <div className="bg-bg">{children}</div>
     </ViewTransition>
   );
 }

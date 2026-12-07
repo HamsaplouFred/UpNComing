@@ -44,6 +44,7 @@ export default async function SurvivalPage() {
     <div>
       <BoreHead
         title="Raise survival"
+        tunnel={projects.map((p) => p.slug).reverse()}
         lede="What happened after the raise. For every raise at least 7, 30 or 90 days old, how many still trade and still ship code today. Unknown is counted apart, never as alive."
         readings={[
           ["Projects", String(projects.length)],

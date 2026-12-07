@@ -346,8 +346,9 @@ main p a:is(:not([class]), .underline):hover {
 }
 .tunnel-stage {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  /* Under the sticky header, not behind it, so the List view pill at the bottom is on screen from the first frame. */
+  top: var(--header-h, 78px);
+  height: calc(100svh - var(--header-h, 78px));
   overflow: hidden;
   contain: layout paint;
   /* Night with Dig's cobalt in it: the walls glow at the seams instead of sitting in black. */
@@ -555,7 +556,7 @@ main p a:is(:not([class]), .underline):hover {
   position: absolute;
   z-index: 2;
   left: clamp(1rem, 4vw, 3.5rem);
-  top: clamp(1rem, 4vh, 2.5rem); /* top-anchored: at scroll 0 the site header pushes the stage's bottom off-screen */
+  top: clamp(1rem, 4vh, 2.5rem);
   display: grid;
   gap: 1rem;
   width: min(36rem, calc(100% - 2rem));
@@ -623,7 +624,7 @@ main p a:is(:not([class]), .underline):hover {
   position: absolute;
   z-index: 2;
   right: clamp(1rem, 3vw, 2.5rem);
-  top: clamp(4.5rem, 12vh, 7rem);
+  top: clamp(1.5rem, 5vh, 3rem);
   bottom: clamp(5rem, 14vh, 8rem);
   display: grid;
   justify-items: end;
@@ -716,7 +717,7 @@ main p a:is(:not([class]), .underline):hover {
   inset: 0;
   display: grid;
   align-content: space-between;
-  padding: clamp(5rem, 12vh, 7rem) clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 4vh, 2.5rem);
+  padding: clamp(1.5rem, 5vh, 3rem) clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 4vh, 2.5rem);
   pointer-events: none;
   opacity: 0;
   will-change: opacity, transform;
@@ -816,7 +817,7 @@ main p a:is(:not([class]), .underline):hover {
     margin: -134px 0 0 -75px;
   }
   .tunnel-end {
-    padding-top: 4.5rem;
+    padding-top: 1.25rem;
   }
   .tunnel-dock {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2123,25 +2124,43 @@ a.person-link:hover {
 }
 
 /* View transitions (app/template.tsx, shared screenshots in Tunnel, DiscoverWall and the project page).
-   Pages settle: the old one drops away fast, the new one rises 12px into place. The header never moves. */
+   Every page change is a trip through the tunnel's core: the new page opens out of the middle of the screen as a
+   circle with a lime rim, while the old page falls back and dims behind it. The header never moves. */
 ::view-transition {
   pointer-events: none;
 }
 ::view-transition-old(.page-out) {
-  animation: 160ms ease-in both vt-fade-out;
+  animation: 620ms cubic-bezier(0.5, 0, 0.75, 0) both vt-fall;
+}
+/* The pair carries the lime rim: it opens 8px ahead of the new page inside it. */
+::view-transition-image-pair(.page-in) {
+  background: var(--core);
+  animation: 620ms cubic-bezier(0.65, 0, 0.35, 1) both vt-rim;
 }
 ::view-transition-new(.page-in) {
-  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both vt-rise;
+  animation: 620ms cubic-bezier(0.65, 0, 0.35, 1) both vt-iris;
 }
-@keyframes vt-fade-out {
+/* Centred on the screen while the new page sits at its top: 45vh down the page's own box. */
+@keyframes vt-iris {
+  from {
+    clip-path: circle(0 at 50% 45vh);
+  }
   to {
-    opacity: 0;
+    clip-path: circle(150vmax at 50% 45vh);
   }
 }
-@keyframes vt-rise {
+@keyframes vt-rim {
   from {
-    opacity: 0;
-    translate: 0 -12px;
+    clip-path: circle(8px at 50% 45vh);
+  }
+  to {
+    clip-path: circle(calc(150vmax + 8px) at 50% 45vh);
+  }
+}
+@keyframes vt-fall {
+  to {
+    opacity: 0.25;
+    scale: 0.94;
   }
 }
 /* The clicked screen morphs into the project page's screenshot. */
@@ -2594,4 +2613,67 @@ main p a:is(:not([class]), .underline):hover,
 @media (max-width: 640px) {
   .radar-row .changes-line { grid-template-columns: 1fr; }
   .radar-row .changes-line > :last-child { text-align: left; }
+}
+
+/* A porthole down the tunnel beside each inner page's intro: that page's own projects on two rings, the lime core below. */
+.bore-tunnel {
+  position: relative;
+  flex: 0 1 32.5rem;
+  height: 15rem;
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: radial-gradient(circle at 50% 50%, var(--core) 0 6%, #5b72f2 15%, #1d2f8f 36%, #0b1240 100%);
+  box-shadow: var(--lift);
+  perspective: 300px;
+  transform-style: preserve-3d;
+}
+.bore-tunnel-ring,
+.bore-tunnel-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.bore-tunnel-ring:last-child {
+  opacity: 0.55;
+}
+.bore-tunnel-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  overflow: hidden;
+  border: 1.5px solid #111014;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, rgb(200 255 46 / 0.12) 9px 10px),
+    #1d2f8f;
+}
+.bore-tunnel-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bore-tunnel-spin {
+    animation: bore-spin 80s linear infinite;
+  }
+  .bore-tunnel-spin-rev {
+    animation-direction: reverse;
+    animation-duration: 110s;
+  }
+}
+@keyframes bore-spin {
+  to {
+    rotate: z 360deg;
+  }
+}
+@media (max-width: 767px) {
+  .bore-tunnel {
+    flex-basis: 100%;
+    height: 11rem;
+  }
 }

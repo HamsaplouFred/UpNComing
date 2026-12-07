@@ -186,11 +186,22 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
           <ProjectsTable rows={rows} nowIso={nowIso} />
         </div>
       ) : (
-        <ol className="show-list">
-          {projects.map((p, i) => (
-            <Showcase key={p.slug} p={p} i={i} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
-          ))}
-        </ol>
+        <>
+          <ol className="show-list">
+            {projects.map((p, i) => (
+              <Showcase key={p.slug} p={p} i={i} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
+            ))}
+          </ol>
+          {/* Dig's sign-off, as on the other lists; here the way on is Compare, not back to this page. */}
+          <div className="layer-end">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+            <img src="/brand/dig-peek.svg" alt="" aria-hidden width={80} height={80} />
+            <p>
+              That&apos;s all {projects.length}, back to {month(dated[0] ?? null, "long") ?? "the first raise"}.{" "}
+              <Link href="/compare">Compare any three side by side</Link>
+            </p>
+          </div>
+        </>
       )}
     </div>
   );

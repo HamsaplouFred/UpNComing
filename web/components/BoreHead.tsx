@@ -1,6 +1,9 @@
+import { BoreTunnel } from "@/components/BoreTunnel";
+
 /** Every inner page opens like a borehole log: a wide title, the readings for what lies below, and a depth rule. */
 export function BoreHead({
   title,
+  tunnel,
   lede,
   readings,
   children,
@@ -9,6 +12,8 @@ export function BoreHead({
   lede?: React.ReactNode;
   readings?: [string, React.ReactNode][];
   children?: React.ReactNode;
+  /** Show the tunnel porthole: the page's own project slugs, or true for every project with a tile. */
+  tunnel?: string[] | true;
 }) {
   return (
     <header className="bore-head">
@@ -24,10 +29,11 @@ export function BoreHead({
         </dl>
       )}
       <div className="depth-rule" aria-hidden />
-      {(lede || children) && (
+      {(lede || children || tunnel) && (
         <div className="bore-foot">
           {lede && <p className="bore-lede">{lede}</p>}
           {children && <div className="bore-actions">{children}</div>}
+          {tunnel && <BoreTunnel slugs={tunnel === true ? undefined : tunnel} />}
         </div>
       )}
     </header>

@@ -23,6 +23,7 @@ export default async function PeoplePage() {
     <div>
       <BoreHead
         title="People"
+        tunnel={people.flatMap((p) => p.projects.map((x) => x.slug))}
         lede={
           <>
             Everyone a project or launchpad named as team, joined across raises only when they share a published GitHub, X or

@@ -64,6 +64,7 @@ export default async function ChangesPage() {
     <div>
       <BoreHead
         title="What changed"
+        tunnel={rows.map((r) => r.slug)}
         lede={
           <>
             The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had; the rest

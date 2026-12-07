@@ -105,6 +105,7 @@ export default async function ComparePage(props: PageProps<"/compare">) {
     <div>
       <BoreHead
         title="Compare"
+        tunnel={[...found.map((p) => p.slug), ...options.map((o) => o.slug)]}
         lede={sample ? "Showing the three newest raises. Pick any three to put their evidence side by side." : "Up to three projects, their evidence side by side."}
         readings={[
           ["Showing", `${found.length} of ${MAX}`],

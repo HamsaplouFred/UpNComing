@@ -64,6 +64,7 @@ export default async function RadarPage() {
     <div>
       <BoreHead
         title="Radar"
+        tunnel
         lede={
           <>
             Projects people are posting about on X that we don&apos;t track yet, from the last 14 days. These are what other people
