@@ -2426,7 +2426,8 @@ body:has(.tunnel) .site-header::after {
 }
 /* The logo hops when you point at it: up, a small bounce, and down again. */
 .wordmark:hover .wordmark-logo {
-  translate: none;
+  translate: 0 -3px; /* after the hop it stays up and tilted while pointed at */
+  rotate: -3deg;
   animation: logo-hop 520ms var(--ease);
 }
 @keyframes logo-hop {
