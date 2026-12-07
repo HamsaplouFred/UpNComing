@@ -20,7 +20,7 @@ from collectors.editorial import editorial
 from collectors.evidence import latest_values
 from collectors.models import KnownAccount, Project, TreasurySnapshot
 from collectors.sources.base import Collector, Context, Skip, round_sig
-from collectors.sources.solana import STABLECOINS, Rpc, explorer_url, rpc_url
+from collectors.sources.solana import STABLECOINS, Rpc, RpcError, explorer_url, rpc_url
 
 NAME = "treasury"
 
@@ -35,6 +35,19 @@ def stable_balances(results: dict[str, Any]) -> dict[str, float]:
             total += float(amt.get("uiAmountString") or 0)
         out[symbol] = total
     return out
+
+
+def token_accounts(rpc: Rpc, owner: str, mint: str) -> dict[str, Any]:
+    """An owner's accounts for one mint. A mint that no longer exists onchain (Solana's legacy USDT
+    mint returns "could not find mint") means none are held, not a failed check."""
+    try:
+        return rpc.call(
+            "getTokenAccountsByOwner", [owner, {"mint": mint}, {"encoding": "jsonParsed"}]
+        )
+    except RpcError as e:
+        if "could not find mint" in str(e):
+            return {"value": []}
+        raise
 
 
 def latest_monthly_limit(
@@ -109,10 +122,7 @@ class TreasuryCollector(Collector):
         for acct in accounts:
             lamports = rpc.call("getBalance", [acct.address])["value"]
             per_coin = {
-                symbol: rpc.call(
-                    "getTokenAccountsByOwner",
-                    [acct.address, {"mint": mint}, {"encoding": "jsonParsed"}],
-                )
+                symbol: token_accounts(rpc, acct.address, mint)
                 for mint, symbol in STABLECOINS.items()
             }
             bal = stable_balances(per_coin)

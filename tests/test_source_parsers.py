@@ -311,3 +311,24 @@ def test_editorial_file_validates_and_requires_sources():
                 ]
             }
         )
+
+
+def test_missing_stablecoin_mint_is_zero_not_error():
+    """protects=the daily treasury run; fails_when=a stablecoin mint that no longer exists onchain
+    errors every labelled treasury; no_claim=other RPC errors (they still raise)."""
+    import pytest
+
+    from collectors.sources.solana import RpcError
+    from collectors.sources.treasury import token_accounts
+
+    class Rpc:
+        def __init__(self, msg):
+            self.msg = msg
+
+        def call(self, method, params):
+            raise RpcError(f"{method}: {self.msg}")
+
+    gone = "Error getting token program id and mint: Invalid param: could not find mint"
+    assert token_accounts(Rpc(gone), "o", "m") == {"value": []}
+    with pytest.raises(RpcError):
+        token_accounts(Rpc("rate limited"), "o", "m")
