@@ -25,7 +25,6 @@ export type WallProject = {
   claim: { text: string | null; url: string; capturedAt: string } | null;
 };
 
-const FRAME = 10 / 16; // the browser frame shows a 16:10 window onto the captured page
 
 function month(iso: string | null, style: "short" | "long" = "short") {
   return iso ? new Date(iso).toLocaleDateString("en-GB", { month: style, year: "numeric", timeZone: "UTC" }) : null;
@@ -38,7 +37,6 @@ const webp = (jpg: string, suffix = "") => jpg.replace(/\.jpg$/, `${suffix}.webp
 function Frame({ p, first }: { p: WallProject; first: boolean }) {
   const shot = p.shot;
   // How far the captured page can move up inside the 16:10 window, as a share of its own height.
-  const pan = shot ? Math.max(0, 1 - (FRAME * shot.width) / shot.height) : 0;
   return (
     <Link href={`/p/${p.slug}`} className="show-frame no-underline" aria-hidden tabIndex={-1}>
       <span className="show-bar" aria-hidden>
@@ -68,7 +66,7 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
             loading={first ? "eager" : "lazy"}
             fetchPriority={first ? "high" : "auto"}
             decoding="async"
-            style={{ "--pan": `${(-pan * 100).toFixed(2)}%` } as React.CSSProperties}
+            style={{ "--ratio": (shot.height / shot.width).toFixed(4) } as React.CSSProperties}
           />
           </ViewTransition>
         ) : (

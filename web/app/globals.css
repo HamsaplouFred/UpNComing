@@ -2027,8 +2027,17 @@ main p a:is(:not([class]), .underline):hover {
   position: absolute;
   inset: 0;
 }
+.show-window {
+  container-type: size; /* its height comes from aspect-ratio or the desktop height, never from the image */
+}
+/* The pan runs from the top of the capture to its bottom edge, whatever the frame's height: never past it.
+   A capture shorter than the frame fills it from the top instead of leaving a band. */
 .show-window .show-img {
   position: relative;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: top;
+  --pan: min(0px, calc(100cqh - 100cqw * var(--ratio, 0)));
 }
 /* The first raise opens right under the page head: top-aligned, and its text is there from the start. */
 .show:first-child .show-card {
