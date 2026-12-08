@@ -1,0 +1,12 @@
+{
+  // Starts the data jobs on time. GitHub's own `schedule:` is best-effort and on this repo fires
+  // the 3-hourly and hourly jobs only about twice a day; Cloudflare cron triggers are reliable.
+  "name": "upncoming-scheduler",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["7 * * * *", "37 */3 * * *"] },
+  "vars": { "REPO": "HamsaplouFred/UpNComing" }
+  // Secret (set with `bunx wrangler secret put GITHUB_TOKEN`): a fine-grained token for this repo
+  // with "Actions: Read and write" and nothing else.
+}
