@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache, Suspense } from "react";
 import { BoreHead } from "@/components/BoreHead";
 import { BoreTunnel } from "@/components/BoreTunnel";
 import { CoverageBars, FlagCounts, Source, Unknown } from "@/components/ui";
@@ -92,39 +93,40 @@ function Column({ p, now, shared }: { p: ProjectDetail; now: Date; shared: Set<s
   );
 }
 
-export default async function ComparePage(props: PageProps<"/compare">) {
-  const sp = await props.searchParams;
-  const raw = Array.isArray(sp.p) ? sp.p.join(",") : (sp.p ?? "");
-  const picked = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX);
+// One read per request, shared by the figure, the counts and the columns (React cache dedupes it).
+const loadCompare = cache(async (key: string) => {
+  const picked = key ? key.split(",") : [];
   // Nothing picked: show the three newest raises, so the page is never empty.
   const sample = picked.length === 0;
   const slugs = sample ? rank(await listProjects()).slice(0, MAX).map((p) => p.slug) : picked;
   const [options, ...projects] = await Promise.all([projectOptions(), ...slugs.map((s) => getProject(s))]);
   const found = projects.filter((p): p is ProjectDetail => p !== null);
-  const now = new Date();
   // Flags every compared project triggered are listed once above the columns instead of three times.
   const triggeredIds = (p: ProjectDetail) => p.flags.filter((f) => f.color !== "info" && f.triggered === true).map((f) => f.ruleId);
   const shared = new Set(
     found.length > 1 ? triggeredIds(found[0]!).filter((id) => found.every((p) => triggeredIds(p).includes(id))) : [],
   );
+  return { slugs, options, found, shared };
+});
 
+async function CompareFigure({ k }: { k: string }) {
+  const { found } = await loadCompare(k);
+  return <BoreTunnel shape="facing" slugs={found.map((p) => p.slug)} caption={found.map((p) => p.name).join(" · ")} />;
+}
+
+async function Showing({ k }: { k: string }) {
+  return `${(await loadCompare(k)).found.length} of ${MAX}`;
+}
+
+async function Choices({ k }: { k: string }) {
+  return String((await loadCompare(k)).options.length);
+}
+
+async function CompareBody({ k }: { k: string }) {
+  const { slugs, options, found, shared } = await loadCompare(k);
+  const now = new Date();
   return (
-    <div>
-      <BoreHead
-        title="Compare"
-        figure={
-          <BoreTunnel
-            shape="facing"
-            slugs={found.map((p) => p.slug)}
-            caption={found.map((p) => p.name).join(" · ")}
-          />
-        }
-        lede={sample ? "Showing the three newest raises. Pick any three to put their evidence side by side." : "Up to three projects, their evidence side by side."}
-        readings={[
-          ["Showing", `${found.length} of ${MAX}`],
-          ["Choices", String(options.length)],
-        ]}
-      />
+    <>
       {/* Phones see the comparison first; the picker moves below it, one tap away. */}
       <div className="compare-body">
       {found.length > 0 && (
@@ -136,7 +138,7 @@ export default async function ComparePage(props: PageProps<"/compare">) {
         {[0, 1, 2].map((i) => (
           <label key={i} className="flex flex-col gap-1 text-sm">
             <span className="text-muted">Project {i + 1}</span>
-            <select name="p" defaultValue={slugs[i] ?? ""} className="field">
+            <select name="p" aria-label={`Project ${i + 1}`} defaultValue={slugs[i] ?? ""} className="field">
               <option value="">None</option>
               {options.map((o) => (
                 <option key={o.slug} value={o.slug}>
@@ -185,6 +187,33 @@ export default async function ComparePage(props: PageProps<"/compare">) {
       )}
       </div>
       {slugs.length > found.length && <p className="text-sm text-red">Some projects in the link weren&apos;t found.</p>}
+    </>
+  );
+}
+
+export default async function ComparePage(props: PageProps<"/compare">) {
+  const sp = await props.searchParams;
+  const raw = Array.isArray(sp.p) ? sp.p.join(",") : (sp.p ?? "");
+  const k = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX).join(",");
+  // The heading and intro paint at once; the projects stream in behind them.
+  return (
+    <div>
+      <BoreHead
+        title="Compare"
+        figure={
+          <Suspense fallback={<div className="bore-tunnel" aria-hidden />}>
+            <CompareFigure k={k} />
+          </Suspense>
+        }
+        lede={k ? "Up to three projects, their evidence side by side." : "Showing the three newest raises. Pick any three to put their evidence side by side."}
+        readings={[
+          ["Showing", <Suspense key="s" fallback="…"><Showing k={k} /></Suspense>],
+          ["Choices", <Suspense key="c" fallback="…"><Choices k={k} /></Suspense>],
+        ]}
+      />
+      <Suspense fallback={<p className="min-h-[100svh] text-sm text-muted" role="status">Loading the projects…</p>}>
+        <CompareBody k={k} />
+      </Suspense>
     </div>
   );
 }

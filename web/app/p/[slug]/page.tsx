@@ -9,7 +9,7 @@ import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
 import { governanceOf, governanceText } from "@/lib/governance";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
-import { raised as raisedText, ago, count, date, host, shortAddress, usd } from "@/lib/format";
+import { raised as raisedText, ago, count, date, host, postText, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { BuyNote, BuyPanel } from "@/components/BuyPanel";
 import { TOPIC_LABEL } from "@/lib/radar";
@@ -135,8 +135,8 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
             </li>
           ))}
           {p.mint && (
-            <li>
-              Mint{" "}
+            <li className="flex items-center gap-1">
+              <span className="text-muted">Mint</span>
               <a href={`https://explorer.solana.com/address/${p.mint}`} target="_blank" rel="noopener noreferrer nofollow" className="go font-mono" title={p.mint}>
                 <span>{shortAddress(p.mint)}</span>
               </a>
@@ -212,7 +212,7 @@ function SummarySection({ p }: { p: ProjectDetail }) {
     <Card title="Summary" id="summary" aside={<span className="text-xs text-muted">{date(p.summary.createdAt)}</span>}>
       <div className="space-y-3">
         <Sentences items={b.overview} />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] md:grid-cols-2">
           <div>
             <h3 className="mb-1 text-sm font-semibold">What we checked</h3>
             <Sentences items={b.checks} />
@@ -271,7 +271,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
             return (
               <li key={m.name}>
                 {record ? (
-                  <Link href={`/people/${record.key}`} className="font-medium">
+                  <Link href={`/people/${record.key}`} className="inline-block py-[3px] font-medium">
                     {m.name}
                   </Link>
                 ) : (
@@ -503,7 +503,7 @@ function Social({ p, now }: { p: ProjectDetail; now: Date }) {
             {c.top_posts.map((t) => (
               <li key={t.url}>
                 <a href={t.url} target="_blank" rel="noopener noreferrer nofollow">@{t.author}</a>
-                <span className="text-muted"> ({t.followers === null ? "followers unknown" : `${count(t.followers)} followers`})</span>: {t.text}
+                <span className="text-muted"> ({t.followers === null ? "followers unknown" : `${count(t.followers)} followers`})</span>: {postText(t.text)}
               </li>
             ))}
           </ul>
@@ -731,11 +731,13 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
         </div>
       </section>
       <nav aria-label="Sections" className="project-tabs">
-        {SECTIONS.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="nav-link">
-            {label}
-          </a>
-        ))}
+        <div className="project-tabs-scroll">
+          {SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="nav-link">
+              {label}
+            </a>
+          ))}
+        </div>
       </nav>
       <Card title="Coverage" id="coverage" aside={<Link href="/methodology" className="go"><span>How scoring works</span></Link>}>
         <CoverageBars coverage={p.coverage} showReasons />

@@ -53,13 +53,13 @@ The site lets people buy the tokens it covers, and shares part of its fees back 
 - Every listed project gets the same panel. It is never ranked, highlighted or worded as a recommendation.
 
 **The people's fund (`collectors/fund.py`, numbers are constants there)**
-1. **Fees in:** 30% of the swap fees we collect go to the fund wallet (`FUND_WALLET`).
-2. **What the fund buys, monthly:** the tracked tokens held by the **most different wallets** that bought through us and still hold. Each token gets at most 20% of the month's budget, so a team buying its own token from many wallets can't steer the fund far.
-3. **Payout, monthly:** 50% of every token the fund holds is paid out **in those tokens**. The rest stays in the fund.
+1. **Fees in:** 40% of the swap fees we collect go to the fund wallet (`FUND_WALLET`).
+2. **What the fund buys, every 3 days:** the tracked tokens held by the **most different wallets** that bought through us and still hold. Each token gets at most 20% of that round's budget, so a team buying its own token from many wallets can't steer the fund far.
+3. **Payout, weekly:** 50% of every token the fund holds is paid out **in those tokens**. The rest stays in the fund.
 4. **Who qualifies:** only wallets that bought through us and **still hold** what they bought. A wallet's score is the fee it paid on each buy × the share of that buy it still holds × a hold factor (days held ÷ 30, at most 1). Its payout is its share of all scores.
 5. **The anti-gaming rule:** across all rounds, no wallet receives more than **50% of the fees it has paid** (valued when paid out). Anything above that stays in the fund. So paying fees to farm payouts always loses money, however many wallets someone splits across. Tokens with no market price aren't paid out, because the limit can't be checked on them.
 
-**How it runs:** `cli fund sync` (hourly) reads our Jupiter referral fee accounts on-chain to record who bought what. `cli fund plan` prints the month's buy list and payout list. The owner sends the buys and payouts from the fund wallet with their own wallet, then runs `cli fund record <plan.json>`. The code never holds a private key.
+**How it runs:** `cli fund sync` (hourly) reads our Jupiter referral fee accounts on-chain to record who bought what. `cli fund plan` prints the buy list for the last 3 days' fees (run it every 3 days) and, once a week has passed since the last recorded payout, the payout list. The owner sends the buys and payouts from the fund wallet with their own wallet, then runs `cli fund record <plan.json>`. The code never holds a private key.
 
 ### Product thesis: one product with two front doors
 1. **For investors (the main product):** free, fast, and worth opening every week. If investors trust it and use it, everything else follows.

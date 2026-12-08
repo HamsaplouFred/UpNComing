@@ -196,8 +196,8 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
    - put the referral token accounts in `FUND_FEE_TOKEN_ACCOUNTS` in `.github/workflows/market.yml`
      so the hourly job records buys, and `FUND_WALLET` in your local `.env` for `cli fund plan`;
    - live values: referral account and fee in `web/.env.production`, fee accounts in `market.yml`;
-   - each month: `cli fund plan --out round.json`, send the buys and payouts from the fund wallet
-     yourself, then `cli fund record round.json`. Rules: `SPEC.md` §1.
+   - every 3 days: `cli fund plan --out round.json` and send its buys from the fund wallet yourself;
+     when it says `payouts_due` (weekly), send the payouts too, then `cli fund record round.json`. Rules: `SPEC.md` §1.
 6. **Check:** open `/api/health`. It returns 200 with `"status": "ok"` when the database is reachable
    and the data is under 48 hours old.
 

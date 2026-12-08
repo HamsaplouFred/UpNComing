@@ -150,12 +150,17 @@ def test_sync_plan_and_record_a_round(session):
     swap = session.scalar(select(Swap))
     assert (swap.wallet, swap.mint, swap.fee_usd) == (BUYER, mint, pytest.approx(20.0))
 
+    buy_run = fund.plan_round(session, http, r, settings, now=OLD + timedelta(days=1))
+    assert buy_run["move_to_fund_usd"] == 8.0  # 40% of 20 USD of fees in the last 3 days
     plan = fund.plan_round(session, http, r, settings, now=NOW)
-    assert plan["move_to_fund_usd"] == 6.0  # 30% of 20 USD of fees
+    assert plan["move_to_fund_usd"] == 0.0  # that fee is older than 3 days
+    assert plan["round"] == "2026-W53" and plan["payouts_due"]
     assert plan["holders"] == {mint: 1}
     # fund holds 1000 tokens ($10); half ($5) is paid out, under the buyer's $10 limit
     assert plan["payouts"][BUYER]["value_usd"] == 5.0
-    assert record_round(session, plan) == 1
+    assert record_round(session, plan, sent_at=NOW) == 1
     assert session.scalar(select(FundPayout.value_usd)) == 5.0
     with pytest.raises(ValueError):
         record_round(session, plan)  # a round is recorded once
+    soon = fund.plan_round(session, http, r, settings, now=NOW + timedelta(days=2))
+    assert not soon["payouts_due"] and soon["payouts"] == {}  # payouts are weekly

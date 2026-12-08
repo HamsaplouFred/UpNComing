@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { BoreHead } from "@/components/BoreHead";
+import { LayerEnd } from "@/components/LayerEnd";
 import { HoldingsTable, HoldingsTotal } from "@/components/Holdings";
 import { Source, Unknown } from "@/components/ui";
 import { FUND_WALLET } from "@/lib/fees";
@@ -35,105 +37,184 @@ function FundValue({ items }: { items: Holding[] }) {
   );
 }
 
-// The numbers here match collectors/fund.py. Change both together.
+// The numbers here match collectors/fund.py (FUND_SHARE, BUY_EVERY_DAYS, PAYOUT_EVERY_DAYS, PAYOUT_SHARE, TOKEN_CAP,
+// HOLD_DAYS). Change both together.
+const FEE_SHARE = 40;
+const BUY_DAYS = 3;
+const PAY_DAYS = 7;
+const TOKEN_CAP = 20;
+const HOLD_DAYS = 30;
+
+/** The rule as one picture: where a fee goes, step by step, with the fund's live value in the middle. */
+function FundFlow({ value }: { value: React.ReactNode }) {
+  return (
+    <figure className="bore-figure fund-flow">
+      <ol>
+        <li>
+          <span className="fund-flow-label">You buy through UpNComing</span>
+          <span className="fund-flow-note">we take a small swap fee</span>
+        </li>
+        <li className="fund-flow-step">{FEE_SHARE}% of fees</li>
+        <li className="fund-flow-fund">
+          <span className="fund-flow-label">The fund</span>
+          {value}
+        </li>
+        <li className="fund-flow-step">buys every {BUY_DAYS} days</li>
+        <li>
+          <span className="fund-flow-label">Tokens our buyers hold</span>
+          <span className="fund-flow-note">most different wallets first, {TOKEN_CAP}% cap each</span>
+        </li>
+        <li className="fund-flow-step">half paid out every week</li>
+        <li>
+          <span className="fund-flow-label">Wallets that still hold</span>
+          <span className="fund-flow-note">paid in those tokens</span>
+        </li>
+      </ol>
+    </figure>
+  );
+}
+
 export default async function FundPage() {
   const { balance, paid, readAt } = await fundNow();
+  const priced = balance?.items.filter((h) => h.usd !== null) ?? [];
+  const inFund = !balance ? <Unknown /> : balance.items.length && !priced.length ? <Unknown /> : usd(priced.reduce((t, h) => t + (h.usd ?? 0), 0));
   return (
-    <div className="read-page">
-      <h1 className="page-title">The people&apos;s fund</h1>
-      <p>
-        You can buy any token we cover that already trades, through a Jupiter swap on its project page. We take a small fee. Part
-        of that fee goes into a fund that buys the tokens our buyers hold, and pays a share back to them every month.
-      </p>
-
-      <section aria-labelledby="now" className="space-y-3">
-        <h2 id="now" className="section-title">
-          The fund now
-        </h2>
-        {balance && <FundValue items={balance.items} />}
-        <h3 className="font-semibold">In the fund wallet</h3>
-        {!FUND_WALLET ? (
-          <Unknown>The fund wallet isn&apos;t set up on this site yet.</Unknown>
-        ) : !balance ? (
-          <p>
-            <Unknown>We couldn&apos;t read the fund wallet just now.</Unknown>{" "}
-            <a href={`https://solscan.io/account/${FUND_WALLET}`} target="_blank" rel="noopener noreferrer nofollow">
-              See it on Solscan
-            </a>
-          </p>
-        ) : (
+    <div>
+      <BoreHead
+        title="The people's fund"
+        readings={[
+          ["In the fund", inFund],
+          ["Paid out", !paid ? <Unknown key="p" /> : paid.payouts === 0 ? "nothing yet" : usd(paid.totalUsd)],
+          ["Buys", `every ${BUY_DAYS} days`],
+          ["Pays out", "weekly"],
+        ]}
+        lede={
           <>
-            <p className="text-sm text-muted">
-              Wallet <span className="font-mono">{shortAddress(FUND_WALLET)}</span>, read on-chain{" "}
-              <Source url={`https://solscan.io/account/${FUND_WALLET}`} checkedAt={balance.checkedAt} />. Anyone can check it.
-            </p>
-            <HoldingsTotal items={balance.items} />
-            {balance.items.length > 0 && <HoldingsTable items={balance.items} owner={FUND_WALLET} checkedAt={balance.checkedAt} />}
+            Buy any covered token that already trades, through a Jupiter swap on its project page. We take a small fee, and{" "}
+            {FEE_SHARE}% of it goes into this fund. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
+            the people who kept them.
           </>
-        )}
-        <h3 className="pt-2 font-semibold">Paid out so far</h3>
-        {!paid ? (
-          <Unknown>We couldn&apos;t read the payout records just now.</Unknown>
-        ) : paid.payouts === 0 ? (
-          <p>
-            Nothing yet: no payout round has been sent. <span className="text-xs text-muted">From our payout records, checked {date(readAt)}.</span>
-          </p>
-        ) : (
-          <p>
-            <span className="tabular text-lg font-semibold">{usd(paid.totalUsd)}</span>{" "}
-            <span className="text-muted">
-              in {count(paid.payouts)} payouts to {count(paid.wallets)} wallets over {count(paid.rounds)} round{paid.rounds === 1 ? "" : "s"}, last
-              sent {date(paid.lastSentAt)}. Valued when sent; from our payout records, each a transfer from the fund wallet
-            </span>{" "}
-            {FUND_WALLET && <Source url={`https://solscan.io/account/${FUND_WALLET}#transfers`} checkedAt={readAt} />}
-          </p>
-        )}
+        }
+        figure={<FundFlow value={balance ? <FundValue items={balance.items} /> : <Unknown>Not readable just now</Unknown>} />}
+      />
+
+      <section className="stratum" aria-labelledby="now">
+        <div className="stratum-head">
+          <h2 id="now" className="section-title">
+            The fund now
+          </h2>
+          <p className="stratum-reading">Read on-chain</p>
+          <p className="stratum-note">Anyone can check the wallet.</p>
+        </div>
+        <div className="stratum-body space-y-4">
+          {!FUND_WALLET ? (
+            <Unknown>The fund wallet isn&apos;t set up on this site yet.</Unknown>
+          ) : !balance ? (
+            <p>
+              <Unknown>We couldn&apos;t read the fund wallet just now.</Unknown>{" "}
+              <a href={`https://solscan.io/account/${FUND_WALLET}`} target="_blank" rel="noopener noreferrer nofollow">
+                See it on Solscan
+              </a>
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-muted">
+                Wallet <span className="font-mono">{shortAddress(FUND_WALLET)}</span>{" "}
+                <Source url={`https://solscan.io/account/${FUND_WALLET}`} checkedAt={balance.checkedAt} />
+              </p>
+              <HoldingsTotal items={balance.items} />
+              {balance.items.length > 0 && <HoldingsTable items={balance.items} owner={FUND_WALLET} checkedAt={balance.checkedAt} />}
+            </>
+          )}
+          <div className="fund-paid">
+            <h3 className="font-semibold">Paid out so far</h3>
+            {!paid ? (
+              <Unknown>We couldn&apos;t read the payout records just now.</Unknown>
+            ) : paid.payouts === 0 ? (
+              <p>
+                Nothing yet: no payout round has been sent.{" "}
+                <span className="text-xs text-muted">From our payout records, checked {date(readAt)}.</span>
+              </p>
+            ) : (
+              <p>
+                <span className="tabular text-lg font-semibold">{usd(paid.totalUsd)}</span>{" "}
+                <span className="text-muted">
+                  in {count(paid.payouts)} payouts to {count(paid.wallets)} wallets over {count(paid.rounds)} round
+                  {paid.rounds === 1 ? "" : "s"}, last sent {date(paid.lastSentAt)}. Valued when sent; from our payout records,
+                  each a transfer from the fund wallet
+                </span>{" "}
+                {FUND_WALLET && <Source url={`https://solscan.io/account/${FUND_WALLET}#transfers`} checkedAt={readAt} />}
+              </p>
+            )}
+          </div>
+        </div>
       </section>
 
-      <section aria-labelledby="how" className="space-y-2">
-        <h2 id="how" className="section-title">
-          How it works
-        </h2>
-        <ol className="list-decimal space-y-1 pl-5">
-          <li><strong>30%</strong> of the swap fees we earn go into the fund.</li>
+      <section className="stratum" aria-labelledby="how">
+        <div className="stratum-head">
+          <h2 id="how" className="section-title">
+            How it works
+          </h2>
+          <p className="stratum-reading">Three rules</p>
+        </div>
+        <ol className="stratum-body fund-steps">
           <li>
-            Each month the fund buys the tokens held by the <strong>most different wallets</strong> that bought through us. No
-            single token gets more than <strong>20%</strong> of a month&apos;s buying.
+            <b className="fund-step-figure">{FEE_SHARE}%</b>
+            <span>of the swap fees we earn go into the fund.</span>
           </li>
           <li>
-            Each month <strong>half</strong> of everything the fund holds is paid out, in those tokens, to wallets that bought
-            through us and <strong>still hold</strong> what they bought.
+            <b className="fund-step-figure">{BUY_DAYS} days</b>
+            <span>
+              Every {BUY_DAYS} days the fund buys the tokens held by the most different wallets that bought through us. No token
+              gets more than {TOKEN_CAP}% of one round of buying.
+            </span>
+          </li>
+          <li>
+            <b className="fund-step-figure">{PAY_DAYS} days</b>
+            <span>
+              Every week, half of everything the fund holds is paid out, in those tokens, to wallets that bought through us and
+              still hold what they bought.
+            </span>
           </li>
         </ol>
       </section>
 
-      <section aria-labelledby="share" className="space-y-2">
-        <h2 id="share" className="section-title">
-          Your share
-        </h2>
-        <p>Your share of a payout follows your score, and your score adds up, for each buy:</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>the fee you paid on it,</li>
-          <li>times the part of it you still hold (sold half, it counts half),</li>
-          <li>times how long you&apos;ve held it: full after 30 days, half after 15.</li>
-        </ul>
-        <p>
-          <strong>The limit:</strong> over all time, no wallet is paid more than <strong>half the fees it has paid</strong>. That
-          makes trading just to collect payouts a losing game, however many wallets you use, and keeps the fund for people who
-          actually hold. Anything above the limit stays in the fund.
-        </p>
+      <section className="stratum" aria-labelledby="share">
+        <div className="stratum-head">
+          <h2 id="share" className="section-title">
+            Your share
+          </h2>
+          <p className="stratum-reading">Your score</p>
+          <p className="stratum-note">Your payout is your score&apos;s share of everyone&apos;s.</p>
+        </div>
+        <div className="stratum-body space-y-3">
+          <p>For each buy you made through us, your score adds:</p>
+          <p className="fund-formula" aria-label={`the fee you paid, times the part you still hold, times time held, full after ${HOLD_DAYS} days`}>
+            <span>the fee you paid</span>
+            <i aria-hidden>×</i>
+            <span>the part you still hold</span>
+            <i aria-hidden>×</i>
+            <span>time held, full after {HOLD_DAYS} days</span>
+          </p>
+          <p className="text-sm text-muted">
+            Sold half, it counts half. Held {HOLD_DAYS / 2} days, it counts half. Selling everything drops that buy to zero.
+          </p>
+        </div>
       </section>
 
-      <section aria-labelledby="small-print" className="space-y-2">
-        <h2 id="small-print" className="section-title">
-          Small print
-        </h2>
-        <ul className="list-disc space-y-1 pl-5">
+      <section className="stratum" aria-labelledby="small-print">
+        <div className="stratum-head">
+          <h2 id="small-print" className="section-title">
+            Small print
+          </h2>
+        </div>
+        <ul className="stratum-body list-disc space-y-1 pl-5">
           <li>Swaps run through Jupiter from your own wallet. We never hold your funds or keys.</li>
           <li>Payouts are in the fund&apos;s tokens, whose prices go down as well as up. Tokens with no market price aren&apos;t paid out.</li>
           <li>The fund&apos;s buys follow what buyers hold, not our judgment. Nothing here is a recommendation or advice.</li>
         </ul>
       </section>
+      <LayerEnd>That&apos;s the whole fund: what it holds, what it paid, and the rules.</LayerEnd>
     </div>
   );
 }

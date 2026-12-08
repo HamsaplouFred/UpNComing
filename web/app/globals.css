@@ -828,8 +828,10 @@ main p a:is(:not([class]), .underline):hover {
   }
 }
 @media (max-width: 640px) {
+  /* Smaller on phones, but kept: it is the only thing saying which month the tunnel has reached. */
   .tunnel-depth {
-    display: none;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
   }
   .tunnel-time-rail { margin-right: 0; }
   .tunnel-intro { padding: 1.25rem 1.25rem 1.2rem; }
@@ -953,6 +955,13 @@ main p a:is(:not([class]), .underline):hover {
   min-width: 0;
   border-radius: 2px;
 }
+/* "Found" takes the flag's own colour, so a red flag found never reads as good news. */
+.flag-bar[data-color="red"] > .flag-key-yes {
+  background: var(--red);
+}
+.flag-bar[data-color="info"] > .flag-key-yes {
+  background: var(--muted);
+}
 .flag-key {
   display: inline-block;
   width: 0.8rem;
@@ -1042,13 +1051,16 @@ main p a:is(:not([class]), .underline):hover {
   position: sticky;
   top: 4.2rem;
   z-index: 10;
+  margin-top: 4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+/* The row scrolls inside the bar, so the bar can hold a fade that stays at its right edge. */
+.project-tabs-scroll {
   display: flex;
   gap: 1.75rem;
   overflow-x: auto;
-  margin-top: 4rem;
   padding: 1rem 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
   scrollbar-width: none;
   white-space: nowrap;
 }
@@ -1077,12 +1089,15 @@ main p a:is(:not([class]), .underline):hover {
     position: static;
   }
   .ledger-row {
-    padding: 2.5rem 0;
+    padding: 1.5rem 1.1rem; /* the rows are cards now: keep an inner margin so text never touches the edge */
   }
 }
 @media (max-width: 640px) {
   .project-tabs {
-    top: 7.2rem;
+    top: 3.875rem; /* flush under the one-row phone header (62px), so nothing scrolls through a gap above it */
+    /* Full width on phones, so card edges and shadows never show beside it. */
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
   }
   .project-tabs .nav-link {
     display: inline-flex;
@@ -1173,6 +1188,13 @@ main p a:is(:not([class]), .underline):hover {
   border-color: var(--ink);
   background: var(--core);
   color: var(--ink);
+}
+/* The lit group answers too: it floods cream and lifts onto a lime shadow, like the site's buttons. */
+.nav-group-btn[data-current]:hover,
+.nav-group-btn[data-current][aria-expanded="true"] {
+  background: var(--text);
+  box-shadow: 3px 3px 0 var(--core);
+  translate: -1px -2px;
 }
 /* Only where the header has room: below 1100px the lit group alone marks where you are. */
 @media (max-width: 1099px) {
@@ -1355,8 +1377,16 @@ main p a:is(:not([class]), .underline):hover {
     font-size: 1rem;
   }
   /* Section tabs scroll sideways: the fade edge says there is more. */
-  .project-tabs {
-    mask-image: linear-gradient(to right, #000 85%, transparent);
+  /* The fade sits on top of the tabs, not a mask on the bar, so the bar's own background stays solid. */
+  .project-tabs::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 1px;
+    width: 3rem;
+    background: linear-gradient(to right, transparent, var(--bg));
+    pointer-events: none;
   }
 }
 
@@ -1546,7 +1576,7 @@ main p a:is(:not([class]), .underline):hover {
 
 /* Footer as the bottom of the core. */
 .site-footer {
-  margin-top: 8rem;
+  margin-top: 3.5rem;
   padding-bottom: 1.5rem; /* inside the footer, so no cream strip shows under it */
   background: #111014;
   color: var(--muted);
@@ -1895,7 +1925,7 @@ main p a:is(:not([class]), .underline):hover {
 }
 .show {
   view-timeline: --show block;
-  height: 150svh;
+  height: 125svh;
 }
 .show:last-child {
   height: auto;
@@ -1932,13 +1962,20 @@ main p a:is(:not([class]), .underline):hover {
   margin-left: -0.04em;
   text-wrap: balance;
 }
+/* Same lime sweep as every project name, sized for display type. */
 .show-name a {
   color: var(--text);
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat left bottom / 0 2px;
-  transition: background-size 420ms var(--ease);
+  margin-inline: -0.08em;
+  padding-inline: 0.08em;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(var(--core), var(--core)) no-repeat left center / 0% 100%;
+  transition: background-size 420ms var(--ease), color 240ms var(--ease);
 }
 .show-name a:hover {
-  background-size: 100% 2px;
+  background-size: 100% 100%;
+  color: #111014;
 }
 .show-meta {
   margin-top: -0.5rem;
@@ -2395,7 +2432,7 @@ a.person-link:hover {
 /* List and inline body links: a 24px+ hit area without moving the text (padding on an inline box doesn't change line height). */
 .log-row a,
 main p a:is(:not([class]), .underline) {
-  padding-block: 3px;
+  padding-block: 4px; /* 16px text + 8px = a 24px target */
 }
 
 /* The pill holds one short reading and never wraps; anything longer sits on a plain line under it. */
@@ -2459,7 +2496,7 @@ main p a:is(:not([class]), .underline) {
 .depth-rule {
   position: relative;
   overflow: hidden;
-  background: repeating-linear-gradient(90deg, transparent 0 26px, rgb(17 16 20 / 0.18) 26px 28px), var(--bg);
+  background: repeating-linear-gradient(90deg, transparent 0 26px, rgb(255 247 232 / 0.18) 26px 28px), var(--bg);
 }
 .depth-rule::after {
   content: "";
@@ -2542,18 +2579,21 @@ body:has(.tunnel) .site-header::after {
   translate: 0 -3px;
 }
 
-/* Project names: a lime highlighter sweeps under the name (the tunnel's lime), so a hover is more than a colour swap.
-   The text stays ink for contrast. */
+/* Project names: a lime block sweeps across the whole name (the tunnel's lime) and the text turns ink on it,
+   so a hover is more than a colour swap and the name stays readable on the dark ground. */
 .project-link,
 .thumb-row > div > a:first-child {
-  background: linear-gradient(var(--core), var(--core)) no-repeat left 78% / 0% 45%; /* the link box is taller than its text */
-  transition: background-size 320ms var(--ease), translate 220ms var(--ease);
+  margin-inline: -0.2em;
+  padding-inline: 0.2em;
+  border-radius: 4px;
+  background: linear-gradient(var(--core), var(--core)) no-repeat left center / 0% 100%;
+  transition: background-size 320ms var(--ease), color 200ms var(--ease), translate 220ms var(--ease);
 }
 .project-link:hover,
 .thumb-row > div > a:first-child:hover,
 .log-row:hover .changes-line .project-link {
-  background-size: 100% 45%;
-  color: var(--text);
+  background-size: 100% 100%;
+  color: #111014;
 }
 .project-link::after {
   display: none;
@@ -2579,7 +2619,7 @@ body:has(.tunnel) .site-header::after {
   display: grid;
   grid-template-rows: repeat(10, auto); /* name, meta, 5 coverage areas, numbers, flags heading, flags */
   grid-auto-flow: column;
-  grid-auto-columns: 100%;
+  grid-auto-columns: 86%; /* the next card's edge peeks in, so "swipe sideways" is visible */
   column-gap: clamp(1.25rem, 3vw, 2.5rem);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -2612,19 +2652,19 @@ body:has(.tunnel) .site-header::after {
   appearance: none;
   min-height: 2.75rem;
   padding: 0.5rem 2.5rem 0.5rem 1rem;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 999px;
   background: var(--card)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111014' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23FFF7E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     no-repeat right 1rem center;
-  box-shadow: 3px 3px 0 #111014;
+  box-shadow: 3px 3px 0 var(--edge);
   font-weight: 600;
   cursor: pointer;
   transition: translate 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .compare-form .field:hover {
   translate: -1px -1px;
-  box-shadow: 4px 4px 0 #111014;
+  box-shadow: 4px 4px 0 var(--edge);
 }
 .radar-more > summary {
   margin-top: 1.5rem;
@@ -2654,14 +2694,16 @@ body:has(.tunnel) .site-header::after {
 main p a:is(:not([class]), .underline),
 .show-claim figcaption a,
 .layer-end a {
-  background: linear-gradient(var(--core), var(--core)) no-repeat left 90% / 0% 40%;
-  transition: background-size 320ms var(--ease), text-underline-offset 200ms var(--ease), text-decoration-thickness 200ms var(--ease);
+  border-radius: 3px;
+  background: linear-gradient(var(--core), var(--core)) no-repeat left center / 0% 100%;
+  transition: background-size 320ms var(--ease), color 200ms var(--ease), text-underline-offset 200ms var(--ease), text-decoration-thickness 200ms var(--ease);
 }
+/* Full-height lime with ink text: a half-height band under cream text left the lower letters unreadable. */
 main p a:is(:not([class]), .underline):hover,
 .show-claim figcaption a:hover,
 .layer-end a:hover {
-  background-size: 100% 40%;
-  color: var(--text);
+  background-size: 100% 100%;
+  color: #111014;
 }
 @media (prefers-reduced-motion: reduce) {
   main p a:is(:not([class]), .underline),
@@ -2716,16 +2758,17 @@ main p a:is(:not([class]), .underline):hover,
 .bore-caption {
   justify-self: start;
   padding: 0.25rem 0.6rem;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 999px;
   background: var(--card);
-  color: #111014;
+  color: var(--text);
   font: 700 0.75rem/1.35 var(--font-mono);
 }
 .bore-caption b {
   padding: 0 0.3rem;
   border-radius: 4px;
   background: var(--core);
+  color: var(--ink);
 }
 .bore-tunnel {
   position: relative;
@@ -2762,7 +2805,7 @@ main p a:is(:not([class]), .underline):hover,
 }
 /* Lighting: the screens the caption names keep full colour and a lime rim; the rest sink into the dark. */
 .bore-tunnel[data-lighting] .bore-tunnel-slot:not([data-lit]) img {
-  filter: grayscale(1) brightness(0.45);
+  filter: grayscale(0.7) brightness(0.7); /* dimmed, not dead: the lit screens still lead */
 }
 .bore-tunnel[data-lighting] .bore-tunnel-slot[data-lit] {
   border-color: var(--core);
@@ -2835,8 +2878,13 @@ main p a:is(:not([class]), .underline):hover,
   .bore-tunnel {
     display: none;
   }
-  .bore-figure {
+  .bore-figure:not(.fund-flow) {
     display: none;
+  }
+  /* The fund's flow is text, not images, and it is the page's explanation, so phones keep it, full width. */
+  .fund-flow {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }
 
@@ -2899,7 +2947,7 @@ main p a:is(:not([class]), .underline):hover,
   left: 0;
   width: 2px;
   border-radius: 1px;
-  background: rgb(17 16 20 / 0.25);
+  background: rgb(255 247 232 / 0.25);
 }
 .depth-rail-ticks li {
   flex: 1;
@@ -2918,13 +2966,13 @@ main p a:is(:not([class]), .underline):hover,
   width: 10px;
   height: 2px;
   translate: 0 -50%;
-  background: rgb(17 16 20 / 0.45);
+  background: rgb(255 247 232 / 0.45);
   transition: width 200ms var(--ease), background-color 200ms var(--ease);
 }
 .depth-rail-ticks a:hover::before,
 .depth-rail-ticks a:focus-visible::before {
   width: 18px;
-  background: #111014;
+  background: var(--text);
 }
 /* Hovering a tick names it, like hovering a screen in the tunnel. */
 .depth-rail-ticks a:hover::after,
@@ -2935,10 +2983,10 @@ main p a:is(:not([class]), .underline):hover,
   left: 1.5rem;
   translate: 0 -50%;
   padding: 0.15rem 0.45rem;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 999px;
   background: var(--card);
-  color: #111014;
+  color: var(--text);
   font: 700 0.72rem/1.3 var(--font-mono);
   white-space: nowrap;
 }
@@ -2946,7 +2994,7 @@ main p a:is(:not([class]), .underline):hover,
   left: -6px;
   width: 14px;
   height: 14px;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 50%;
   background: var(--core);
 }
@@ -2983,10 +3031,10 @@ main p a:is(:not([class]), .underline):hover,
   max-height: 60vh;
   overflow-y: auto;
   padding: 0.4rem;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 4px 4px 0 #111014;
+  box-shadow: 4px 4px 0 var(--edge);
 }
 .depth-rail-pill a {
   display: block;
@@ -3069,10 +3117,10 @@ main p a:is(:not([class]), .underline):hover,
     align-self: flex-start;
     margin-bottom: 1.25rem;
     padding: 0.4rem 0.9rem;
-    border: 2px solid #111014;
+    border: 2px solid var(--edge);
     border-radius: 999px;
     background: var(--card);
-    box-shadow: 3px 3px 0 #111014;
+    box-shadow: 3px 3px 0 var(--edge);
     font-weight: 700;
     text-decoration: none;
   }
@@ -3082,10 +3130,10 @@ main p a:is(:not([class]), .underline):hover,
 .compare-shared {
   margin-bottom: 2rem;
   padding: 0.9rem 1.1rem;
-  border: 2px solid #111014;
+  border: 2px solid var(--edge);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 3px 3px 0 #111014;
+  box-shadow: 3px 3px 0 var(--edge);
 }
 
 /* People's fund headline value */
@@ -3101,6 +3149,108 @@ main p a:is(:not([class]), .underline):hover,
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--pink);
+}
+
+/* Fund page figure: where a fee goes, as a column of stops joined by lime rule chips, the fund's value in the middle. */
+.fund-flow ol {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.25rem 1.4rem 1.4rem;
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
+  list-style: none;
+}
+.fund-flow li:not(.fund-flow-step) {
+  display: grid;
+  gap: 0.1rem;
+}
+.fund-flow-label {
+  font-weight: 700;
+}
+.fund-flow-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.fund-flow-step {
+  position: relative;
+  margin-left: 0.6rem;
+  padding: 0.15rem 0.65rem 0.15rem 1.4rem;
+  border-radius: 999px;
+  background: var(--core);
+  color: #111014;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.fund-flow-step::before {
+  content: "↓";
+  position: absolute;
+  left: 0.5rem;
+}
+.fund-flow-fund {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--pink);
+  border-radius: 12px;
+}
+.fund-flow-fund .fund-value > .tabular {
+  font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem);
+}
+
+/* How it works: three rules, each led by its number. */
+.fund-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fund-steps > li {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  line-height: 1.5;
+}
+.fund-step-figure {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--core);
+}
+
+/* Your share: the score as a sum you can read at a glance. */
+.fund-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.fund-formula > span {
+  padding: 0.45rem 0.85rem;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  font-weight: 600;
+}
+.fund-formula > i {
+  color: var(--core);
+  font-size: 1.4rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.fund-paid {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 /* Past the last ring: empty frames with a cream hairline, lit by the same falloff, so the tunnel never ends. */
@@ -3160,4 +3310,221 @@ main p a:is(:not([class]), .underline):hover,
   .site-header .nav-link[aria-current="page"] {
     color: var(--ink);
   }
+}
+
+/* Discover search: a pill field beside the view switch. */
+.wall-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.wall-search-input {
+  width: min(22rem, 100%);
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  transition: border-color 200ms var(--ease), translate 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.wall-search-input::placeholder {
+  color: var(--muted);
+}
+.wall-search-input:hover,
+.wall-search-input:focus {
+  border-color: var(--edge);
+  translate: 0 -1px;
+  box-shadow: 3px 3px 0 var(--core);
+  outline: none;
+}
+.wall-search-count {
+  min-width: 4.5rem;
+  color: var(--muted);
+  font: 600 0.85rem/1 var(--font-mono);
+}
+.wall-empty {
+  margin-block: 3rem;
+  font-size: 1.15rem;
+}
+
+/* Suggest a project: copy on the left, the form on the right. */
+.suggest {
+  display: grid;
+  gap: 2rem;
+  margin-top: 5rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
+  scroll-margin-top: 6rem;
+}
+@media (min-width: 900px) {
+  .suggest {
+    grid-template-columns: 1fr 1.4fr;
+  }
+}
+.suggest-copy {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+.suggest-form {
+  display: grid;
+  gap: 1rem;
+}
+.suggest-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.suggest-field {
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+}
+.suggest-field:focus {
+  border-color: var(--core);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(200 255 46 / 0.25);
+}
+.suggest-note {
+  display: none;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: var(--core);
+  color: var(--ink);
+  font-weight: 700;
+}
+.suggest-note-error {
+  background: var(--red);
+}
+.suggest:has(#suggest-sent:target) #suggest-sent,
+.suggest:has(#suggest-error:target) #suggest-error {
+  display: block;
+}
+
+/* People: search plus one filter at a time. */
+.people-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.people-count {
+  margin-left: 0.25rem;
+  font: 600 0.8rem/1 var(--font-mono);
+  opacity: 0.75;
+}
+.people-tools .wall-toggle { flex-wrap: wrap; }
+
+/* Compare: each project sits on its own calm card; metric rows get hairlines so the eye can follow them across. */
+.compare-col {
+  padding: 1.25rem 1.25rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-top: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.compare-col .section-title {
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  line-height: 1.15;
+}
+.compare-col > dl:not(:nth-child(3)) > div {
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.compare-col > dl:not(:nth-child(3)) > div:last-child {
+  border-bottom: 0;
+}
+.compare-col > dl dt {
+  font-size: 0.8125rem;
+}
+.compare-col > h3 {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.compare-col ul.space-y-1 > li {
+  line-height: 1.45;
+}
+/* In a compare card the coverage reason drops under its bars, so it reads as a sentence, not a narrow column. */
+.compare-col > dl:nth-child(3) > div {
+  grid-template-columns: 5rem 1fr;
+}
+.compare-col > dl:nth-child(3) > div > dd:nth-child(3) {
+  grid-column: 1 / -1;
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Wallet page: the address form sits under the head as a pill, like the site's other inputs. */
+.wallet-form-row {
+  margin: 0 0 1.5rem;
+}
+.wallet-form-row .field {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border-radius: 999px;
+  text-overflow: ellipsis;
+}
+/* Empty watchlist: Dig, one clear line, and the three newest raises ready to star. */
+.watch-empty .stratum-head img {
+  width: 7rem;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+.watch-start {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.watch-start > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.watch-start > li > a {
+  justify-self: start;
+}
+.watch-start > li > span {
+  grid-column: 1;
+}
+.watch-start > li > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+/* Each tracked token is an inner card on the layer, like the Fund page's rules. */
+.wallet-token {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+/* In a track record the name stays inline, so a long name wraps with its role instead of leaving "· founder" alone on a line. */
+.project-link.project-link-inline {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }

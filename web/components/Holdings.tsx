@@ -17,7 +17,7 @@ export function HoldingsTotal({ items }: { items: Holding[] }) {
         {priced.length ? usd(total) : <Unknown />}
       </span>{" "}
       <span className="text-muted">
-        across {count(priced.length)} of {count(items.length)} holdings with a
+        across {count(priced.length)} of {count(items.length)} {items.length === 1 ? "holding" : "holdings"} with a
         market price
       </span>
     </p>
@@ -123,10 +123,7 @@ export function FundRewards({
           </dd>
           <dt className="text-muted">Paid back to you</dt>
           <dd className="tabular">
-            {usd(r.paidUsd)}{" "}
-            <span className="text-muted">
-              of a lifetime limit of {usd(r.limitUsd)} (half the fees you paid)
-            </span>
+            {usd(r.paidUsd)}
           </dd>
         </dl>
       )}

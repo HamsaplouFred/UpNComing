@@ -8,8 +8,6 @@ import { solBalance, tokenBalances } from "@/lib/solana";
 
 export const PRICES_URL = "https://api.dexscreener.com/tokens/v1/solana/";
 export const NATIVE = "native"; // native SOL, priced as wrapped SOL
-// Matches PAYOUT_CAP in collectors/fund.py: lifetime payouts never exceed half the fees paid.
-export const PAYOUT_CAP = 0.5;
 
 export type Price = { usd: number; symbol: string };
 export type Holding = { mint: string; amount: number; symbol: string | null; usd: number | null };
@@ -69,7 +67,7 @@ export async function holdings(owner: string, first: Set<string> = new Set()): P
 }
 
 export type Payout = { round: string; valueUsd: number; tokens: Record<string, number>; sentAt: string | null };
-export type Rewards = { swaps: number; feesUsd: number; unpricedSwaps: number; paidUsd: number; limitUsd: number; payouts: Payout[] };
+export type Rewards = { swaps: number; feesUsd: number; unpricedSwaps: number; paidUsd: number; payouts: Payout[] };
 
 /** A wallet's people's-fund record: swaps it made through us and payouts it received. */
 export async function walletRewards(wallet: string): Promise<Rewards> {
@@ -90,7 +88,6 @@ export async function walletRewards(wallet: string): Promise<Rewards> {
     feesUsd,
     unpricedSwaps: num(s?.unpriced) ?? 0,
     paidUsd: payouts.reduce((t, p) => t + p.valueUsd, 0),
-    limitUsd: feesUsd * PAYOUT_CAP,
     payouts,
   };
 }

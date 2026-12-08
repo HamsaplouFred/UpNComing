@@ -1,10 +1,11 @@
 """The people's fund: who bought through our swap, what the fund buys, and who gets paid what.
 
 Rules (SPEC.md §1 "Buying and the people's fund"):
-  - FUND_SHARE of our swap fees go to the fund; each month it buys the tracked tokens held by the
-    most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
-  - Each month PAYOUT_SHARE of every token the fund holds is paid out, in those tokens, to wallets
-    that bought through us and still hold. Score = fee × share still held × min(days held / 30, 1).
+  - FUND_SHARE of our swap fees go to the fund; every BUY_EVERY_DAYS it buys the tracked tokens held
+    by the most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
+  - Every PAYOUT_EVERY_DAYS, PAYOUT_SHARE of every token the fund holds is paid out, in those
+    tokens, to wallets that bought through us and still hold.
+    Score = fee × share still held × min(days held / 30, 1).
   - Lifetime payouts to a wallet never exceed PAYOUT_CAP of the fees it paid, so farming payouts by
     paying fees always loses money.
 
@@ -17,7 +18,7 @@ from __future__ import annotations
 import logging
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
@@ -31,7 +32,9 @@ from collectors.sources.solana import Rpc
 
 logger = logging.getLogger("collectors.fund")
 
-FUND_SHARE = 0.30  # of our swap fees
+FUND_SHARE = 0.40  # of our swap fees
+BUY_EVERY_DAYS = 3
+PAYOUT_EVERY_DAYS = 7
 PAYOUT_SHARE = 0.50  # of each fund holding, per round
 PAYOUT_CAP = 0.50  # lifetime payouts ÷ lifetime fees, per wallet. Must stay below 1.
 TOKEN_CAP = 0.20  # most of one round's buy budget that goes to a single token
@@ -277,7 +280,8 @@ def sync_swaps(session: Session, http: Http, rpc: Rpc, settings: Settings) -> in
 def plan_round(
     session: Session, http: Http, rpc: Rpc, settings: Settings, now: datetime | None = None
 ) -> dict[str, Any]:
-    """This round's buy list and payout list, as JSON for the owner to act on and then record."""
+    """This run's buy list (fees of the last BUY_EVERY_DAYS) and, once a week, the payout list,
+    as JSON for the owner to act on and then record."""
     now = now or datetime.now(UTC)
     if not settings.fund_wallet:
         raise ValueError("set FUND_WALLET to plan a round")
@@ -287,8 +291,11 @@ def plan_round(
     def aware(dt: datetime) -> datetime:
         return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
-    since = aware(last) if last else None
-    period_fees = sum(r.fee_usd or 0 for r in rows if since is None or aware(r.at) > since)
+    # shortcut: the buy window is the last BUY_EVERY_DAYS, not "since the last buy" (buys aren't
+    # recorded); run the plan every 3 days, or add a fund_buys table if runs get skipped.
+    since = now - timedelta(days=BUY_EVERY_DAYS)
+    period_fees = sum(r.fee_usd or 0 for r in rows if since < aware(r.at) <= now)
+    payouts_due = last is None or now - aware(last) >= timedelta(days=PAYOUT_EVERY_DAYS)
     buys = [Buy(r.wallet, r.mint, r.amount, r.fee_usd or 0, aware(r.at)) for r in rows]
     balances = {(w, m): token_balance(rpc, w, m) for w, m in {(b.wallet, b.mint) for b in buys}}
     holders: dict[str, int] = defaultdict(int)
@@ -307,14 +314,17 @@ def plan_round(
     prices = prices_usd(http, list(holdings))
     budget = period_fees * FUND_SHARE
     return {
-        "round": now.strftime("%Y-%m"),
+        "round": now.strftime("%G-W%V"),
         "planned_at": now.isoformat(),
         "period_fees_usd": round(period_fees, 2),
         "move_to_fund_usd": round(budget, 2),
         "buy": buy_plan(budget, dict(holders)),
         "holders": dict(holders),
         "fund_holdings": holdings,
-        "payouts": payout_plan(holdings, prices, scores(buys, balances, now), lifetime, paid),
+        "payouts_due": payouts_due,
+        "payouts": payout_plan(holdings, prices, scores(buys, balances, now), lifetime, paid)
+        if payouts_due
+        else {},
     }
 
 

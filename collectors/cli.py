@@ -15,7 +15,7 @@ daily [--no-summaries]                      seed, all collectors, scores, summar
 freshness [--max-age-hours N]               exit 1 if the newest evidence is too old
 adapter <metadao|star> [--fixture F]        list what an adapter sees (fixture = offline JSON)
 fund sync                                   record buys through our swap (FUND_FEE_TOKEN_ACCOUNTS)
-fund plan [--out F]                         this round's fund buys and payouts as JSON (FUND_WALLET)
+fund plan [--out F]                         3-day fund buys + weekly payouts as JSON (FUND_WALLET)
 fund record <plan.json>                     store a round's payouts once you have sent them
 """
 

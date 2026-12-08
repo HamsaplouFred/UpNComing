@@ -6,6 +6,7 @@ import type { ChangeRow } from "@/lib/changes";
 import { ago } from "@/lib/format";
 import type { ProjectSummaryRow } from "@/lib/types";
 import { ProjectsTable } from "./ProjectsTable";
+import { WatchButton } from "./WatchButton";
 import { useWatchlist } from "./watchlist";
 
 /** The projects starred in this browser, and what changed on them. The list lives only in this browser. */
@@ -17,13 +18,29 @@ export function WatchlistView({ rows, changes, nowIso }: { rows: ProjectSummaryR
 
   if (watched.length === 0)
     return (
-      <div className="stratum-body empty-dig">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-        <img src="/brand/dig-peek.svg" alt="" aria-hidden width={112} height={112} className="dig-peek" />
-        <p className="text-sm text-muted">
-        Nothing watched yet. Press ☆ on any project in <Link href="/discover">Discover</Link> or on its page to add it here.
-        </p>
-      </div>
+      <section className="stratum watch-empty" aria-labelledby="watch-start">
+        <div className="stratum-head">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+          <img src="/brand/dig-peek.svg" alt="" aria-hidden width={128} height={128} />
+          <h2 id="watch-start" className="section-title">
+            Nothing watched yet
+          </h2>
+          <p className="stratum-note">
+            Press ☆ on any project in <Link href="/discover">Discover</Link> or on its page, or start with one of the newest raises.
+          </p>
+        </div>
+        <ul className="stratum-body watch-start">
+          {rows.slice(0, 3).map((r) => (
+            <li key={r.slug}>
+              <Link href={`/p/${r.slug}`} className="project-link text-lg font-semibold">
+                {r.name}
+              </Link>
+              <span className="text-sm text-muted">{r.ticker ? `$${r.ticker} · ${r.launchpad}` : r.launchpad}</span>
+              <WatchButton slug={r.slug} name={r.name} withLabel />
+            </li>
+          ))}
+        </ul>
+      </section>
     );
 
   return (

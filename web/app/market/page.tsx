@@ -30,6 +30,8 @@ export default async function MarketPage() {
   const raised = raises.filter((r) => r.raisedUsd !== null);
   const totalRaised = raised.reduce((s, r) => s + (r.raisedUsd ?? 0), 0);
   const withMarket = projects.filter((p) => !p.noPool).length;
+  const raiseSlugs = new Set(raises.map((r) => r.slug));
+  const noRaise = projects.filter((p) => !raiseSlugs.has(p.slug)).length;
   const byPad = Object.entries(
     projects.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.launchpad]: (acc[p.launchpad] ?? 0) + 1 }), {}),
   );
@@ -60,13 +62,13 @@ export default async function MarketPage() {
 
       <dl className={`grid gap-5 sm:grid-cols-2 ${live > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         <Stat label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
-        <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} raises have a known amount`} />
+        <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} recorded raises have a known amount${noRaise > 0 ? `; ${noRaise} of ${n} projects launched without one` : ""}`} />
         <Stat label="Trading on a DEX" value={`${withMarket} of ${n}`} sub="a pool was found" />
         {live > 0 && <Stat label="Raising now" value={String(live)} sub="live or upcoming" />}
       </dl>
 
       <p className="mt-20 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <span><span className="flag-key flag-key-yes" aria-hidden /> Found</span>
+        <span><span className="flag-key flag-key-yes" aria-hidden /> Found (red for red flags)</span>
         <span><span className="flag-key flag-key-no" aria-hidden /> Checked, clear</span>
         <span><span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown</span>
       </p>
@@ -96,7 +98,7 @@ export default async function MarketPage() {
                     <span>
                       <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {name}
                     </span>
-                    <span className="flag-bar" role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
+                    <span className="flag-bar" data-color={color} role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
                       <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
                       <span className="flag-key-no" style={{ flexGrow: s.no }} />
                       <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />

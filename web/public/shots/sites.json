@@ -1,314 +1,346 @@
 [
- {
-  "slug": "ripcars",
-  "source": "site",
-  "url": "https://ripcars.io/",
-  "description": "Real die-cast cars, sealed inside every pack. Rip the pack, reveal your dream car.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:38:58.413Z"
- },
- {
-  "slug": "umbra",
-  "source": "site",
-  "url": "https://www.umbraprivacy.com/",
-  "description": null,
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:00:42.952Z"
- },
- {
-  "slug": "credible",
-  "source": "site",
-  "url": "https://credible.finance/",
-  "description": "Credible is the open payments stack for modern internet businesses, pay-in, pay-out, global collection accounts, on-chain liquidity, and Creddy (universal stablecoin payment method). $700M+ processed across prediction markets, stablecoin fi",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:39:12.474Z"
- },
- {
-  "slug": "loyal",
-  "source": "site",
-  "url": "https://askloyal.com/",
-  "description": "Self-custody Solana wallet that routes your stablecoins to the best available yield automatically. Agent guardrails, private transfers, open-source.",
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:00:52.738Z"
- },
- {
-  "slug": "jurassic-finance",
-  "source": "site",
-  "url": "https://jurassic.finance/",
-  "description": "Invest in tokenized dinosaurs. Take part in onchain raises on Solana and own a piece of history.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:39:23.956Z"
- },
- {
-  "slug": "play-playu3pk",
-  "source": "site",
-  "url": "https://www.dualmint.com/",
-  "description": "DualMint finances the machine and pays you from its monthly lease.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:39:29.174Z"
- },
- {
-  "slug": "mori-finance",
-  "source": "site",
-  "url": "https://mori.finance/",
-  "description": "Generate upfront yield by selling covered calls on Solana",
-  "height": 1591,
-  "capturedAt": "2026-12-04T16:39:37.388Z"
- },
- {
-  "slug": "skillspk-g9uu9p3r",
-  "source": "site",
-  "url": "https://skillspoker.com/",
-  "description": "On-chain Texas Hold’em. Sit with humans, deploy agents, or play CoPilot.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:39:42.628Z"
- },
- {
-  "slug": "cripto-dlj1kczu",
-  "source": "site",
-  "url": "https://criptomonedas.do/",
-  "description": "Noticias, guías y oportunidades Web3 en un solo lugar.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:39:48.238Z"
- },
- {
-  "slug": "xa-mwibtvvm",
-  "source": "site",
-  "url": "http://www.xcursions.ng/",
-  "description": "Africa's all-in-one FinTravel platform. Book flights, hotels and tours, get visas and eSIMs, and pay globally with NGN & USD wallets.",
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:01:22.105Z"
- },
- {
-  "slug": "ega-d1xjfcv9",
-  "source": "site",
-  "url": "https://www.elitegoldacademy.com/",
-  "description": "Copy gold trades onto your own MT5 broker account with EGA. Get XAUUSD signals, education and up to two account connections. First-week trial for eligible users.",
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:01:29.529Z"
- },
- {
-  "slug": "ultraner-c9wu1psm",
-  "source": "site",
-  "url": "https://ultraner.com/",
-  "description": "Ultraner is the payment layer for Africa. One API and one checkout to accept mobile money across the continent, M-Pesa, MTN MoMo, Airtel Money, Orange Money, Wave and more, settle in your local currency, and reach the world through Stripe a",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:40:10.364Z"
- },
- {
-  "slug": "seed-3n5qxgyf",
-  "source": "site",
-  "url": "https://getopenseed.app/",
-  "description": "AI agents for startup fundraising, from investor research and personalized outreach to follow-ups and pipeline management.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:40:16.205Z"
- },
- {
-  "slug": "qyp-973rvpko",
-  "source": "site",
-  "url": "https://quantumyieldpartners.com/",
-  "description": "Johnny gives every person on your team their own AI. Johnny drafts the work; the employee confirms it and the owner reviews it. Windows and Mac. Request a demo, or join early access for the personal plans.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:40:52.165Z"
- },
- {
-  "slug": "skiller-8dmtw3tu",
-  "source": "site",
-  "url": "https://www.tiktok.com/@yrshfooty",
-  "description": null,
-  "height": 1554,
-  "capturedAt": "2026-12-04T16:40:57.036Z"
- },
- {
-  "slug": "compute-ekqix4ur",
-  "source": "site",
-  "url": "https://compute.company/",
-  "description": "Compute Canvas is Compute’s web publishing studio—modern sites, AI-assisted workflows, and human-led delivery. Services, templates, pricing, and project booking.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:41:02.650Z"
- },
- {
-  "slug": "full-5nzappfx",
-  "source": "site",
-  "url": "https://full.com/",
-  "description": null,
-  "height": 900,
-  "capturedAt": "2026-12-06T17:02:02.467Z"
- },
- {
-  "slug": "adcode-4rhjfshj",
-  "source": "site",
-  "url": "https://adcode.bluethenics.com/",
-  "description": "A full IDE with AI agents, real terminals and git - free forever. An occasional sponsored card funds it, and half of that ad revenue is credited to you.",
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:02:10.162Z"
- },
- {
-  "slug": "think-fghty8vr",
-  "source": "site",
-  "url": "https://think.basketball/",
-  "description": "THINK. is the basketball IQ app that helps players understand and communicate the game: a 250+ term glossary, lessons and a coach for your position. Free to start.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:41:20.772Z"
- },
- {
-  "slug": "avici",
-  "source": "site",
-  "url": "https://avici.money/",
-  "description": "buy,save,spend crypto easily. Forget wallets, exchanges and Banks",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:57:55.060Z"
- },
- {
-  "slug": "omnipair",
-  "source": "site",
-  "url": "https://www.omnipair.fi/",
-  "description": "Omnipair is a permissionless, oracleless Solana liquidity protocol for creating markets, swapping, borrowing, and using leverage across token pairs.",
-  "height": 1800,
-  "capturedAt": "2026-12-06T17:02:25.652Z"
- },
- {
-  "slug": "p2p-protocol",
-  "source": "site",
-  "url": "https://p2p.me/",
-  "description": "USDC ↔ FIAT swaps so fast that you can pay at any store without bank freeze worries.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:08.638Z"
- },
- {
-  "slug": "solomon",
-  "source": "site",
-  "url": "https://solomonlabs.org/",
-  "description": "Building the dollar infrastructure layer for Solana. We design and operate USDv, a fully backed Solana-native stablecoin that streams rewards onchain.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:15.586Z"
- },
- {
-  "slug": "laso-finance",
-  "source": "site",
-  "url": "https://laso.finance/",
-  "description": "Convert stablecoins (USDC, USDT, DAI) to spendable prepaid cards and gift cards instantly. Works with Apple Pay & Google Pay. Multi-chain: Ethereum, Solana, Stellar, Arbitrum, Base, Polygon.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:21.174Z"
- },
- {
-  "slug": "compute-4wtwlfkm",
-  "source": "site",
-  "url": "https://decentralizedcompute.company/",
-  "description": "TDCC is an AI inference and compute network. One API routes training, fine-tuning, and inference across data centers and independent GPUs, and verifies every result before anyone is paid.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:26.226Z"
- },
- {
-  "slug": "star-stargwr5",
-  "source": "site",
-  "url": "https://star.fun/",
-  "description": "fast fundraising for next-gen founders. $1.94M raised. powered by $star.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:34.403Z"
- },
- {
-  "slug": "trace-trchfhqr",
-  "source": "site",
-  "url": "https://remindmetrace.com/",
-  "description": "AI- and voice-native reminders.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:39.894Z"
- },
- {
-  "slug": "1609sat",
-  "source": "site",
-  "url": "https://1609sat.com/",
-  "description": "1609SAT — SAT prep platform",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:58:48.677Z"
- },
- {
-  "slug": "the-syndicate",
-  "source": "site",
-  "url": "https://thesyndicate.games/",
-  "description": "Build your crew. They work while you sleep. A competitive idle game.",
-  "height": 900,
-  "capturedAt": "2026-12-06T17:03:08.892Z"
- },
- {
-  "slug": "ordr",
-  "source": "site",
-  "url": "https://www.ordrtrade.com/",
-  "description": "The speed of a propAMM, open to any market maker. Every order, cancel and fill lives onchain on Solana, so traders get tighter spreads they can verify. No trading fees.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:03.336Z"
- },
- {
-  "slug": "auriela-glm4nrju",
-  "source": "launchpad",
-  "url": "https://star.fun/projects/auriela-glm4nrju",
-  "description": "Powering the next-generation of AI Travel",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:18.265Z"
- },
- {
-  "slug": "vlo-7bfspc7h",
-  "source": "site",
-  "url": "https://velloagents.com/",
-  "description": "Vello Agents turns long videos into captioned shorts and posts them to TikTok, Reels and YouTube Shorts. Paste a link and try your first 3 videos free.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:35.518Z"
- },
- {
-  "slug": "nahla-7nu18kic",
-  "source": "site",
-  "url": "https://nahla.chat/",
-  "description": "Build a verified AI twin that chats, remembers, and creates within your boundaries. Fans get always-on access, and the real you can step in anytime.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:40.779Z"
- },
- {
-  "slug": "ttcs-3agcyx63",
-  "source": "site",
-  "url": "https://tetrac.xyz/",
-  "description": "Professional crypto trading platform with multi-exchange connectivity (Binance, Bybit, Orderly Network), algorithmic trading, and gasless DEX perpetual futures. No registration required.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:47.942Z"
- },
- {
-  "slug": "spine-7ccb6ueg",
-  "source": "site",
-  "url": "https://thealxlabs.poke.site/",
-  "description": "Alex is an independent AI researcher who pressure-tests frontier models - finding where they break, bluff, and could think for themselves. Selected work and contact.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T16:59:54.071Z"
- },
- {
-  "slug": "agroflow-7xqhfb5z",
-  "source": "site",
-  "url": "http://agroflow.es/",
-  "description": "Capital para tu próxima campaña. Descubre cómo Agroflow conecta operaciones agrícolas con financiación y condiciones de financiación transparentes.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T17:00:01.361Z"
- },
- {
-  "slug": "haga-86hmzbe4",
-  "source": "launchpad",
-  "url": "https://star.fun/projects/haga-86hmzbe4",
-  "description": "Founder @ Haga Labs. Stress-testing robot policies and world models for broken physics. Reproducible evals, explicit limits.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T17:00:11.606Z"
- },
- {
-  "slug": "pullfun-6sbz2bs8",
-  "source": "site",
-  "url": "https://pull.fun/en",
-  "description": "Buy, sell, and open packs of authenticated trading cards. Every card is real, graded, and stored in our secure vault.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T17:00:19.466Z"
- },
- {
-  "slug": "pullfun-adnohmyi",
-  "source": "site",
-  "url": "https://pull.fun/en",
-  "description": "Buy, sell, and open packs of authenticated trading cards. Every card is real, graded, and stored in our secure vault.",
-  "height": 1800,
-  "capturedAt": "2026-12-04T17:00:25.508Z"
- }
+  {
+    "slug": "ripcars",
+    "source": "site",
+    "url": "https://ripcars.io/",
+    "description": "Real die-cast cars, sealed inside every pack. Rip the pack, reveal your dream car.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:38:58.413Z"
+  },
+  {
+    "slug": "umbra",
+    "source": "site",
+    "url": "https://www.umbraprivacy.com/",
+    "description": null,
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:00:42.952Z"
+  },
+  {
+    "slug": "credible",
+    "source": "site",
+    "url": "https://credible.finance/",
+    "description": "Credible is the open payments stack for modern internet businesses, pay-in, pay-out, global collection accounts, on-chain liquidity, and Creddy (universal stablecoin payment method). $700M+ processed across prediction markets, stablecoin fi",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:39:12.474Z"
+  },
+  {
+    "slug": "loyal",
+    "source": "site",
+    "url": "https://askloyal.com/",
+    "description": "Self-custody Solana wallet that routes your stablecoins to the best available yield automatically. Agent guardrails, private transfers, open-source.",
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:00:52.738Z"
+  },
+  {
+    "slug": "jurassic-finance",
+    "source": "site",
+    "url": "https://jurassic.finance/",
+    "description": "Invest in tokenized dinosaurs. Take part in onchain raises on Solana and own a piece of history.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:39:23.956Z"
+  },
+  {
+    "slug": "play-playu3pk",
+    "source": "site",
+    "url": "https://www.dualmint.com/",
+    "description": "DualMint finances the machine and pays you from its monthly lease.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:39:29.174Z"
+  },
+  {
+    "slug": "mori-finance",
+    "source": "site",
+    "url": "https://mori.finance/",
+    "description": "Generate upfront yield by selling covered calls on Solana",
+    "height": 1591,
+    "capturedAt": "2026-12-04T16:39:37.388Z"
+  },
+  {
+    "slug": "skillspk-g9uu9p3r",
+    "source": "site",
+    "url": "https://skillspoker.com/",
+    "description": "On-chain Texas Hold’em. Sit with humans, deploy agents, or play CoPilot.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:39:42.628Z"
+  },
+  {
+    "slug": "cripto-dlj1kczu",
+    "source": "site",
+    "url": "https://criptomonedas.do/",
+    "description": "Noticias, guías y oportunidades Web3 en un solo lugar.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:39:48.238Z"
+  },
+  {
+    "slug": "xa-mwibtvvm",
+    "source": "site",
+    "url": "http://www.xcursions.ng/",
+    "description": "Africa's all-in-one FinTravel platform. Book flights, hotels and tours, get visas and eSIMs, and pay globally with NGN & USD wallets.",
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:01:22.105Z"
+  },
+  {
+    "slug": "ega-d1xjfcv9",
+    "source": "site",
+    "url": "https://www.elitegoldacademy.com/",
+    "description": "Copy gold trades onto your own MT5 broker account with EGA. Get XAUUSD signals, education and up to two account connections. First-week trial for eligible users.",
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:01:29.529Z"
+  },
+  {
+    "slug": "ultraner-c9wu1psm",
+    "source": "site",
+    "url": "https://ultraner.com/",
+    "description": "Ultraner is the payment layer for Africa. One API and one checkout to accept mobile money across the continent, M-Pesa, MTN MoMo, Airtel Money, Orange Money, Wave and more, settle in your local currency, and reach the world through Stripe a",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:40:10.364Z"
+  },
+  {
+    "slug": "seed-3n5qxgyf",
+    "source": "site",
+    "url": "https://getopenseed.app/",
+    "description": "AI agents for startup fundraising, from investor research and personalized outreach to follow-ups and pipeline management.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:40:16.205Z"
+  },
+  {
+    "slug": "qyp-973rvpko",
+    "source": "site",
+    "url": "https://quantumyieldpartners.com/",
+    "description": "Johnny gives every person on your team their own AI. Johnny drafts the work; the employee confirms it and the owner reviews it. Windows and Mac. Request a demo, or join early access for the personal plans.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:40:52.165Z"
+  },
+  {
+    "slug": "skiller-8dmtw3tu",
+    "source": "site",
+    "url": "https://www.tiktok.com/@yrshfooty",
+    "description": null,
+    "height": 1554,
+    "capturedAt": "2026-12-04T16:40:57.036Z"
+  },
+  {
+    "slug": "compute-ekqix4ur",
+    "source": "site",
+    "url": "https://compute.company/",
+    "description": "Compute Canvas is Compute’s web publishing studio—modern sites, AI-assisted workflows, and human-led delivery. Services, templates, pricing, and project booking.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:41:02.650Z"
+  },
+  {
+    "slug": "full-5nzappfx",
+    "source": "site",
+    "url": "https://full.com/",
+    "description": null,
+    "height": 900,
+    "capturedAt": "2026-12-06T17:02:02.467Z"
+  },
+  {
+    "slug": "adcode-4rhjfshj",
+    "source": "site",
+    "url": "https://adcode.bluethenics.com/",
+    "description": "A full IDE with AI agents, real terminals and git - free forever. An occasional sponsored card funds it, and half of that ad revenue is credited to you.",
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:02:10.162Z"
+  },
+  {
+    "slug": "think-fghty8vr",
+    "source": "site",
+    "url": "https://think.basketball/",
+    "description": "THINK. is the basketball IQ app that helps players understand and communicate the game: a 250+ term glossary, lessons and a coach for your position. Free to start.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:41:20.772Z"
+  },
+  {
+    "slug": "avici",
+    "source": "site",
+    "url": "https://avici.money/",
+    "description": "buy,save,spend crypto easily. Forget wallets, exchanges and Banks",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:57:55.060Z"
+  },
+  {
+    "slug": "omnipair",
+    "source": "site",
+    "url": "https://www.omnipair.fi/",
+    "description": "Omnipair is a permissionless, oracleless Solana liquidity protocol for creating markets, swapping, borrowing, and using leverage across token pairs.",
+    "height": 1800,
+    "capturedAt": "2026-12-06T17:02:25.652Z"
+  },
+  {
+    "slug": "p2p-protocol",
+    "source": "site",
+    "url": "https://p2p.me/",
+    "description": "USDC ↔ FIAT swaps so fast that you can pay at any store without bank freeze worries.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:08.638Z"
+  },
+  {
+    "slug": "solomon",
+    "source": "site",
+    "url": "https://solomonlabs.org/",
+    "description": "Building the dollar infrastructure layer for Solana. We design and operate USDv, a fully backed Solana-native stablecoin that streams rewards onchain.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:15.586Z"
+  },
+  {
+    "slug": "laso-finance",
+    "source": "site",
+    "url": "https://laso.finance/",
+    "description": "Convert stablecoins (USDC, USDT, DAI) to spendable prepaid cards and gift cards instantly. Works with Apple Pay & Google Pay. Multi-chain: Ethereum, Solana, Stellar, Arbitrum, Base, Polygon.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:21.174Z"
+  },
+  {
+    "slug": "compute-4wtwlfkm",
+    "source": "site",
+    "url": "https://decentralizedcompute.company/",
+    "description": "TDCC is an AI inference and compute network. One API routes training, fine-tuning, and inference across data centers and independent GPUs, and verifies every result before anyone is paid.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:26.226Z"
+  },
+  {
+    "slug": "star-stargwr5",
+    "source": "site",
+    "url": "https://star.fun/",
+    "description": "fast fundraising for next-gen founders. $1.94M raised. powered by $star.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:34.403Z"
+  },
+  {
+    "slug": "trace-trchfhqr",
+    "source": "site",
+    "url": "https://remindmetrace.com/",
+    "description": "AI- and voice-native reminders.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:39.894Z"
+  },
+  {
+    "slug": "1609sat",
+    "source": "site",
+    "url": "https://1609sat.com/",
+    "description": "1609SAT — SAT prep platform",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:58:48.677Z"
+  },
+  {
+    "slug": "the-syndicate",
+    "source": "site",
+    "url": "https://thesyndicate.games/",
+    "description": "Build your crew. They work while you sleep. A competitive idle game.",
+    "height": 900,
+    "capturedAt": "2026-12-06T17:03:08.892Z"
+  },
+  {
+    "slug": "ordr",
+    "source": "site",
+    "url": "https://www.ordrtrade.com/",
+    "description": "The speed of a propAMM, open to any market maker. Every order, cancel and fill lives onchain on Solana, so traders get tighter spreads they can verify. No trading fees.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:03.336Z"
+  },
+  {
+    "slug": "auriela-glm4nrju",
+    "source": "launchpad",
+    "url": "https://star.fun/projects/auriela-glm4nrju",
+    "description": "Powering the next-generation of AI Travel",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:18.265Z"
+  },
+  {
+    "slug": "vlo-7bfspc7h",
+    "source": "site",
+    "url": "https://velloagents.com/",
+    "description": "Vello Agents turns long videos into captioned shorts and posts them to TikTok, Reels and YouTube Shorts. Paste a link and try your first 3 videos free.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:35.518Z"
+  },
+  {
+    "slug": "nahla-7nu18kic",
+    "source": "site",
+    "url": "https://nahla.chat/",
+    "description": "Build a verified AI twin that chats, remembers, and creates within your boundaries. Fans get always-on access, and the real you can step in anytime.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:40.779Z"
+  },
+  {
+    "slug": "ttcs-3agcyx63",
+    "source": "site",
+    "url": "https://tetrac.xyz/",
+    "description": "Professional crypto trading platform with multi-exchange connectivity (Binance, Bybit, Orderly Network), algorithmic trading, and gasless DEX perpetual futures. No registration required.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:47.942Z"
+  },
+  {
+    "slug": "spine-7ccb6ueg",
+    "source": "site",
+    "url": "https://thealxlabs.poke.site/",
+    "description": "Alex is an independent AI researcher who pressure-tests frontier models - finding where they break, bluff, and could think for themselves. Selected work and contact.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T16:59:54.071Z"
+  },
+  {
+    "slug": "agroflow-7xqhfb5z",
+    "source": "site",
+    "url": "http://agroflow.es/",
+    "description": "Capital para tu próxima campaña. Descubre cómo Agroflow conecta operaciones agrícolas con financiación y condiciones de financiación transparentes.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T17:00:01.361Z"
+  },
+  {
+    "slug": "haga-86hmzbe4",
+    "source": "launchpad",
+    "url": "https://star.fun/projects/haga-86hmzbe4",
+    "description": "Founder @ Haga Labs. Stress-testing robot policies and world models for broken physics. Reproducible evals, explicit limits.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T17:00:11.606Z"
+  },
+  {
+    "slug": "pullfun-6sbz2bs8",
+    "source": "site",
+    "url": "https://pull.fun/en",
+    "description": "Buy, sell, and open packs of authenticated trading cards. Every card is real, graded, and stored in our secure vault.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T17:00:19.466Z"
+  },
+  {
+    "slug": "pullfun-adnohmyi",
+    "source": "site",
+    "url": "https://pull.fun/en",
+    "description": "Buy, sell, and open packs of authenticated trading cards. Every card is real, graded, and stored in our secure vault.",
+    "height": 1800,
+    "capturedAt": "2026-12-04T17:00:25.508Z"
+  },
+  {
+    "slug": "final-4wszkn6p",
+    "source": "site",
+    "url": "https://final.xyz/",
+    "description": "final is a non-custodial wallet for Solana, Bitcoin and Ethereum that works like your banking app. No secret words to write down. The money is yours alone: nobody, us included, can touch it.",
+    "height": 1800,
+    "capturedAt": "2026-12-08T18:15:03.606Z"
+  },
+  {
+    "slug": "over",
+    "source": "site",
+    "url": "https://over.computer/",
+    "description": "Trade up to $50K of tokenized stocks. No trading fees. A bad trade costs a ticket, not your savings. An autonomous prop firm built for AI, building towards trader-owned.",
+    "height": 1800,
+    "capturedAt": "2026-12-08T18:15:09.916Z"
+  },
+  {
+    "slug": "poker-gyycx5q4",
+    "source": "site",
+    "url": "https://theinnertable.studio/",
+    "description": "A poker studio opening in Gurugram. Live poker, comfortable seating, and food and drinks served at the table.",
+    "height": 1800,
+    "capturedAt": "2026-12-08T18:15:14.720Z"
+  },
+  {
+    "slug": "stonkfun",
+    "source": "site",
+    "url": "https://www.stonkfun.xyz/",
+    "description": "Create and discover Solana coins paired with memes, stocks, currencies, commodities and more.",
+    "height": 1800,
+    "capturedAt": "2026-12-08T18:15:19.987Z"
+  }
 ]

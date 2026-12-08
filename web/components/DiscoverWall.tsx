@@ -7,6 +7,13 @@ import { raised as raisedText, date, host, isFresh, monthYear, usd } from "@/lib
 import { BoreHead } from "./BoreHead";
 import { DepthRail } from "./DepthRail";
 import { ProjectsTable } from "./ProjectsTable";
+import { SuggestProject } from "./SuggestProject";
+
+/** Name or ticker contains the search ("$sol" finds ticker SOL). */
+function matches(name: string, ticker: string | null, q: string) {
+  const t = q.replace(/^\$/, "");
+  return name.toLowerCase().includes(q) || (ticker ?? "").toLowerCase().includes(t);
+}
 
 export type WallProject = {
   slug: string;
@@ -156,14 +163,18 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
 /** Discover: one pinned section per raise, newest first. While a section is pinned, the project's own site scrolls inside its frame. */
 export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject[]; rows: ProjectSummaryRow[]; nowIso: string }) {
   const [view, setView] = useState<"showcase" | "table">("showcase");
+  const [search, setSearch] = useState("");
+  const q = search.trim().toLowerCase();
+  const shown = q ? projects.filter((p) => matches(p.name, p.ticker, q)) : projects;
+  const shownRows = q ? rows.filter((r) => matches(r.name, r.ticker, q)) : rows;
   const dated = projects.map((p) => p.raiseDate).filter((d): d is string => Boolean(d)).sort();
   const layers = useMemo(
     () =>
-      projects.map((p) => {
+      shown.map((p) => {
         const when = monthYear(p.raiseDate) ?? "No date";
         return { id: `raise-${p.slug}`, chip: when, label: `${p.name}, ${when}` };
       }),
-    [projects],
+    [shown],
   );
 
   return (
@@ -178,6 +189,25 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
           ["Order", "raise date"],
         ]}
       >
+        <div role="search" className="wall-search">
+          <label htmlFor="wall-q" className="sr-only">
+            Search raises by name or ticker
+          </label>
+          <input
+            id="wall-q"
+            aria-label="Search raises by name or ticker"
+            type="search"
+            className="wall-search-input"
+            placeholder="Name or $ticker"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <p className="wall-search-count" aria-live="polite">
+            {q ? `${shown.length} of ${projects.length}` : ""}
+          </p>
+        </div>
         <div className="wall-toggle" role="group" aria-label="View">
           <button type="button" aria-pressed={view === "showcase"} onClick={() => setView("showcase")}>
             Showcase
@@ -188,15 +218,19 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
         </div>
       </BoreHead>
 
-      {view === "table" ? (
+      {q && shown.length === 0 ? (
+        <p className="wall-empty">
+          No raise we track matches &ldquo;{search.trim()}&rdquo;. <a href="#suggest">Suggest it below</a> and we&apos;ll look into it.
+        </p>
+      ) : view === "table" ? (
         <div className="page-enter">
-          <ProjectsTable rows={rows} nowIso={nowIso} />
+          <ProjectsTable rows={shownRows} nowIso={nowIso} />
         </div>
       ) : (
         <>
           <ol className="show-list">
-            {projects.map((p, i) => (
-              <Showcase key={p.slug} p={p} i={i} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
+            {shown.map((p) => (
+              <Showcase key={p.slug} p={p} i={projects.indexOf(p)} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
             ))}
           </ol>
           <DepthRail layers={layers} label="Jump to a raise" />
@@ -211,6 +245,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
           </div>
         </>
       )}
+      <SuggestProject />
     </div>
   );
 }

@@ -28,7 +28,8 @@ export function date(iso: string | null | undefined): string {
   if (!iso) return "Unknown";
   const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return "Unknown";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  // Fixed month names (see MONTHS): browsers print "Sept" where Node prints "Sep", which breaks hydration.
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /** "3 hours ago", relative to `now` (server render time). */
@@ -82,4 +83,19 @@ export function monthYear(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? null : `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** The collector keeps the first 280 characters of a post (collectors/sources/x.py).
+ *  Drop t.co short links and end a cut post on a whole word with an ellipsis. */
+export function postText(text: string, cutAt = 280): string {
+  const clean = text.replace(/https?:\/\/t\.co\/\S*/g, "").replace(/\s+/g, " ").trim();
+  if (text.length < cutAt) return clean;
+  const space = clean.lastIndexOf(" ");
+  return `${space > 0 ? clean.slice(0, space) : clean}…`;
+}
+
+/** An evidence key as words: "social.x_profile" → "X profile". */
+export function factName(key: string): string {
+  const words = (key.split(".").pop() ?? key).replace(/_/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

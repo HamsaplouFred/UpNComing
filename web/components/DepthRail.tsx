@@ -25,15 +25,20 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
-    // The rail only shows while some layer is on screen, so it never sits over the header or the footer.
+    // The rail shows while a layer is on screen. Below 1400px it is a pill in the bottom corner, so there it waits
+    // until a layer reaches the upper part of the screen and never sits on the first card's top edge.
+    const pill = matchMedia("(max-width: 1399px)").matches;
     const onScreen = new Set<Element>();
-    const presence = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) onScreen.add(e.target);
-        else onScreen.delete(e.target);
-      }
-      setLive(onScreen.size > 0);
-    });
+    const presence = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) onScreen.add(e.target);
+          else onScreen.delete(e.target);
+        }
+        setLive(onScreen.size > 0);
+      },
+      { rootMargin: pill ? "0px 0px -40% 0px" : "0px" },
+    );
     for (const el of els) {
       reading.observe(el);
       presence.observe(el);

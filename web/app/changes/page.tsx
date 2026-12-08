@@ -7,7 +7,7 @@ import { LayerEnd } from "@/components/LayerEnd";
 import { ProjectThumb } from "@/components/ProjectThumb";
 import { Source } from "@/components/ui";
 import { groupChanges, recentChanges, type ChangeGroup as Group } from "@/lib/changes";
-import { ago, date } from "@/lib/format";
+import { ago, date, factName } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "What changed",
@@ -42,8 +42,8 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
           {g.rows.map((r) => (
             <li key={r.id}>
               <span className={r.changed ? "text-accent" : "text-muted"}>{r.changed ? "Changed" : "First record"}</span>
-              <a href={`/p/${r.slug}#ev-${r.id}`} className="font-mono text-text">
-                {r.key}
+              <a href={`/p/${r.slug}#ev-${r.id}`} className="text-text">
+                {factName(r.key)}
               </a>
               <span className="text-muted">{r.kind}</span>
               <Source url={r.sourceUrl} checkedAt={r.at} now={now} />

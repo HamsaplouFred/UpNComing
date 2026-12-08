@@ -98,7 +98,7 @@ export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null
             aria-describedby="buy-status"
           />
         </label>
-        <button type="submit" className="btn-ghost" disabled={busy} aria-busy={busy}>
+        <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
           <span>{label ?? `Buy ${symbol}`}</span>
         </button>
       </div>
@@ -139,7 +139,7 @@ export function BuyNote() {
       {REFERRAL && (
         <>
           {" "}
-          We charge {FEE_BPS / 100}%, and 30% of what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back
+          We charge {FEE_BPS / 100}%, and 40% of what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back
           to buyers who hold.
         </>
       )}{" "}

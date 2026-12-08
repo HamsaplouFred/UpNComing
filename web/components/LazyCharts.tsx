@@ -16,3 +16,7 @@ export const RunwayChart = dynamic(() => import("./Charts").then((m) => m.Runway
   ssr: false,
   loading: placeholder("h-40"),
 });
+export const ProfitChart = dynamic(() => import("./Charts").then((m) => m.ProfitChart), {
+  ssr: false,
+  loading: placeholder("h-52"),
+});
