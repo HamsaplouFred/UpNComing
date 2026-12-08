@@ -1,29 +1,26 @@
 ---
 # gstack: design-md-format=spec
 name: UpNComing
-description: Dig palette (cream, ink, cobalt, acid lime, hot pink) around the Degen Dig mascot. The tunnel drills from today to the oldest raise; every page below it reads as a core sample, time running downward, every fact a dated layer.
+description: Dig night palette (ink ground, cream text, acid lime, cobalt, hot pink; matches the brand banner, retheme 2026-12-08) around the Degen Dig mascot. The tunnel drills from today to the oldest raise; every page below it reads as a core sample, time running downward, every fact a dated layer.
 colors:
-  ground: "#FFF7E8"
-  surface: "#F7EDDA"
-  surface-2: "#EFE3CC"
-  border: "#E2D5BC"
-  text: "#111014"
-  text-muted: "#4A4552"
-  card: "#FFFDF7"
-  accent: "#2448E0"
+  ground: "#111014"
+  surface: "#1B1A20"
+  surface-2: "#25232B"
+  border: "#33303A"
+  text: "#FFF7E8"
+  text-muted: "#B3AEB9"
+  card: "#1B1A20"
+  edge: "#FFF7E8"
+  accent: "#C8FF2E"
+  cobalt: "#6F8BFF"
+  pink: "#FF4FA3"
   core: "#C8FF2E"
   label: "#FFF7E8"
   on-label: "#111014"
-  night: "#111014"
-  night-accent: "#C8FF2E"
-  brand-pink: "#FF4FA3"
-  brand-cobalt: "#2F5BFF"
-  red: "#A8232A"
-  green: "#18683F"
-  grey: "#5C5650"
-  red-on-night: "#FF8F7D"
-  green-on-night: "#86D6A0"
-  bar-empty: "#EBDFC8"
+  red: "#FF8F7D"
+  green: "#86D6A0"
+  grey: "#ABA6B0"
+  bar-empty: "#2A2830"
 typography:
   display:
     fontFamily: Bricolage Grotesque

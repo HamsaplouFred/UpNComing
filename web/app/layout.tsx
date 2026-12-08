@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="site-frame site-header-row">
             <Link href="/" className="wordmark no-underline" aria-label="UpNComing, back to the tunnel">
               {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo; next/image needs a loader on Workers */}
-              <img src="/brand/upncoming-horizontal.svg" alt="UpNComing" width={194} height={36} className="wordmark-logo" />
+              <img src="/brand/upncoming-horizontal-on-dark.svg" alt="UpNComing" width={194} height={36} className="wordmark-logo" />
             </Link>
             <nav aria-label="Main">
               <NavLinks groups={NAV} />

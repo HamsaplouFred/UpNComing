@@ -1,35 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Dig palette (DESIGN.md, brand/logo/dig/kit): cream pages, ink text, deep-cobalt links,
-     acid lime for the tunnel core and dark-band accents. Flags use the deep variants that read on cream. */
-  --bg: #fff7e8;
-  --surface: #f7edda;
-  --surface-2: #efe3cc;
-  --border: #e2d5bc;
-  --line-strong: #8a8170;
-  --text: #111014;
-  --muted: #4a4552; /* darker than before: grey text was hard to read on cream */
-  --accent: #2448e0; /* Dig cobalt, deepened for text: 6.4:1 on cream, 5.4:1 on surface-2 */
+  /* Dig night (DESIGN.md, brand/logo/dig/kit, the banner): ink ground, cream text, acid lime links and core,
+     cobalt and pink as section accents. Flags use the light variants that read on ink. */
+  --bg: #111014;
+  --surface: #1b1a20;
+  --surface-2: #25232b;
+  --border: #33303a;
+  --line-strong: #6b6676;
+  --text: #fff7e8;
+  --muted: #b3aeb9; /* 8.9:1 on ink */
+  --accent: #c8ff2e;
+  --cobalt: #6f8bff; /* brand cobalt lifted for text on ink */
+  --pink: #ff4fa3;
   --core: #c8ff2e;
   --label: #fff7e8;
   --on-label: #111014;
-  --red: #a8232a; /* 5.2:1 on paper */
-  --green: #18683f; /* 5.4:1 on paper */
-  --grey: #5c5650;
+  --red: #ff8f7d;
+  --green: #86d6a0;
+  --grey: #aba6b0;
   --red-on-label: #b3262d;
   --green-on-label: #1f7a4b;
   --grey-on-label: #5c5650;
-  --bar-empty: #ebdfc8;
-  --bar-no: #b8ad98;
+  --bar-empty: #2a2830;
+  --bar-no: #4a4652;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Sticker system (Dig's own outline): paper cards, a full ink outline, a hard offset shadow. */
-  --card: #fffdf7;
+  /* Sticker system: ink cards with Dig's cream outline (as on the mascot) and a hard offset shadow. */
+  --card: #1b1a20;
   --ink: #111014;
-  --outline: 2px solid var(--ink);
-  --lift: 4px 4px 0 var(--ink);
+  --edge: #fff7e8;
+  --outline: 2px solid var(--edge);
+  --lift: 4px 4px 0 var(--edge);
   --r-card: 20px;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* The tunnel and the footer band keep the night: the original dark tokens, scoped. */
@@ -1153,13 +1156,14 @@ main p a:is(:not([class]), .underline):hover {
 }
 .nav-group-btn:hover,
 .nav-group-btn[aria-expanded="true"] {
-  border-color: var(--ink);
+  border-color: var(--edge);
   background: var(--card);
   translate: 0 -1px;
 }
 .nav-group-btn[data-current] {
   border-color: var(--ink);
   background: var(--core);
+  color: var(--ink);
 }
 /* Only where the header has room: below 1100px the lit group alone marks where you are. */
 @media (max-width: 1099px) {
@@ -3073,4 +3077,19 @@ main p a:is(:not([class]), .underline):hover,
   border-radius: 16px;
   background: var(--card);
   box-shadow: 3px 3px 0 #111014;
+}
+
+/* People's fund headline value */
+.fund-value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.fund-value > .tabular {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--pink);
 }

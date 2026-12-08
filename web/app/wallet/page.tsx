@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoreHead } from "@/components/BoreHead";
+import { SignedInBag } from "@/components/SignedInBag";
 import { WalletForm } from "@/components/WalletForm";
 import { projectsByMint } from "@/lib/data";
 
@@ -14,6 +15,7 @@ export default async function WalletPage() {
   const tokens = (await projectsByMint()).size;
   return (
     <div>
+      <SignedInBag />
       <BoreHead
         title="Check my bag"
         lede="Paste any Solana wallet address. We match what it holds against every startup token we track and show the evidence for each one."

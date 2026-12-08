@@ -3,7 +3,7 @@ import { HoldingsTable, HoldingsTotal } from "@/components/Holdings";
 import { Source, Unknown } from "@/components/ui";
 import { FUND_WALLET } from "@/lib/fees";
 import { count, date, shortAddress, usd } from "@/lib/format";
-import { fundTotals, holdings } from "@/lib/holdings";
+import { fundTotals, holdings, type Holding } from "@/lib/holdings";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/fund" },
@@ -21,6 +21,20 @@ async function fundNow() {
   return { balance, paid, readAt: new Date().toISOString() };
 }
 
+/** The fund's dollar value, large. Unpriced tokens are left out and counted, never taken as $0. */
+function FundValue({ items }: { items: Holding[] }) {
+  const priced = items.filter((h) => h.usd !== null);
+  const total = priced.reduce((t, h) => t + (h.usd ?? 0), 0);
+  return (
+    <p className="fund-value">
+      <span className="tabular">{items.length && !priced.length ? <Unknown /> : usd(total)}</span>
+      <span className="text-sm text-muted">
+        {items.length === priced.length ? "in the fund now" : `in the fund now, from ${count(priced.length)} of ${count(items.length)} holdings with a price`}
+      </span>
+    </p>
+  );
+}
+
 // The numbers here match collectors/fund.py. Change both together.
 export default async function FundPage() {
   const { balance, paid, readAt } = await fundNow();
@@ -36,6 +50,7 @@ export default async function FundPage() {
         <h2 id="now" className="section-title">
           The fund now
         </h2>
+        {balance && <FundValue items={balance.items} />}
         <h3 className="font-semibold">In the fund wallet</h3>
         {!FUND_WALLET ? (
           <Unknown>The fund wallet isn&apos;t set up on this site yet.</Unknown>
