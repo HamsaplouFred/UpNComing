@@ -21,7 +21,7 @@ export type TunnelProject = {
 // World units are CSS px. The tunnel is a cylinder along z; its floor (the core) is where the camera lands.
 const PER_RING = 8;
 const RADIUS = 560;
-const GAP = 14;
+const GAP = 24; // black seams between screens
 const TILE_H = 270;
 const SPACING = TILE_H + GAP;
 const PERSPECTIVE = 560; // must match .tunnel-view
@@ -95,6 +95,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const padRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
+  const voidRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLAnchorElement>(null);
@@ -139,13 +140,14 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const pad = padRef.current;
     const figure = figureRef.current;
     const depth = depthRef.current;
+    const voidEl = voidRef.current;
     const end = endRef.current;
     const mark = markRef.current;
     const time = timeRef.current;
     const skip = skipRef.current;
     const bottom = bottomRef.current;
     if (!skip || !bottom) return;
-    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end || !mark || !time) return;
+    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !voidEl || !end || !mark || !time) return;
     let introShown: boolean | null = null;
     // Reduced motion: the time rail is shown or hidden, never caught half-faded and unreadable.
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -176,6 +178,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       intro.style.visibility = nowShown ? "visible" : "hidden";
       mark.style.transform = `translateY(${fly * 100}%)`;
       core.style.opacity = String((1 - land) * (1 - 0.85 * clamp01((fly - 0.65) / 0.3))); // dims as the camera nears it, so the last screens stay visible
+      voidEl.style.opacity = String(1 - land);
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
@@ -225,7 +228,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       <div className="tunnel-stage">
         <div className="tunnel-view">
           <div ref={cameraRef} className="tunnel-camera">
-            {/* Floor: the cobalt core seen down the tunnel, then a small pool of light under Dig's hole. */}
+            {/* Floor: the dark far end seen down the tunnel, then a small pool of light under Dig's hole. */}
             <div ref={coreRef} className="tunnel-core" style={{ transform: `translateZ(${floor}px)` }} />
             <div ref={padRef} className="tunnel-pad" style={{ transform: `translateZ(${floor + 1}px)` }} />
             <div ref={figureRef} className="tunnel-figure" style={{ transform: `translate3d(0, 0, ${floor}px) rotateX(-90deg)` }}>
@@ -237,7 +240,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                 <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
                   <div
                     className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
-                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": (1 - r * 0.08).toFixed(2) } as React.CSSProperties}
+                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": (0.8 ** r).toFixed(2) } as React.CSSProperties}
                   >
                     {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
                       <div
@@ -258,6 +261,9 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
             </div>
           </div>
         </div>
+
+        {/* The vanishing point: the far rings sink into black, so the tunnel reads as endless. */}
+        <div ref={voidRef} className="tunnel-void" aria-hidden />
 
         {/* Flat layer over the scene: nothing in the tunnel can cut through it. */}
         <div ref={introRef} className="tunnel-intro">

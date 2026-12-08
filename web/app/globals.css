@@ -354,10 +354,14 @@ main p a:is(:not([class]), .underline):hover {
   height: calc(100svh - var(--header-h, 78px));
   overflow: hidden;
   contain: layout paint;
-  /* Night with Dig's cobalt in it: the walls glow at the seams instead of sitting in black. */
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 50%, rgb(47 91 255 / 0.55), transparent 70%),
-    radial-gradient(ellipse at 50% 50%, #18206a 0%, #0c0f38 55%, #070820 100%);
+  /* Black: the screens are the only light, and the seams between them read as depth. */
+  background: #000;
+}
+.tunnel-void {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, #000 0 5%, rgb(0 0 0 / 0.7) 12%, rgb(0 0 0 / 0.25) 22%, transparent 34%);
 }
 .tunnel-view {
   position: absolute;
@@ -412,9 +416,9 @@ main p a:is(:not([class]), .underline):hover {
   height: 100%;
   overflow: hidden;
   border-radius: 14px;
-  background: #0f1450; /* fogged screens fade into the cobalt, not into black */
+  background: #000; /* fogged screens fade into the black */
   backface-visibility: hidden;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
   transition:
     transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -466,7 +470,7 @@ main p a:is(:not([class]), .underline):hover {
   padding: 0.2rem 0.6rem;
   border: 2px solid #111014;
   border-radius: 999px;
-  background: #2f5bff;
+  background: #111014;
   color: #fff7e8;
   font-size: 0.75rem;
   font-weight: 700;
@@ -480,7 +484,7 @@ main p a:is(:not([class]), .underline):hover {
   line-height: 0.9;
   overflow-wrap: anywhere;
 }
-/* Floor. Down the tunnel it is the cobalt core; once landed, a small pool of light under the figure in a black void. */
+/* Floor. Down the tunnel it is the black far end; once landed, a small pool of light under the figure in a black void. */
 .tunnel-core,
 .tunnel-pad {
   position: absolute;
@@ -491,14 +495,14 @@ main p a:is(:not([class]), .underline):hover {
   width: 1120px; /* 2 x RADIUS: the core is the tunnel's floor */
   height: 1120px;
   margin: -560px;
-  background: radial-gradient(circle, #f6ffd9 0, #e2ff8c 12%, #c8ff2e 30%, rgb(200 255 46 / 0.35) 48%, rgb(47 91 255 / 0.25) 60%, transparent 70%); /* light at the end of the tunnel, not a ball */
+  background: #000; /* no light at the end: the dark keeps going */
 }
 .tunnel-pad {
   width: 420px;
   height: 420px;
   margin: -210px;
   opacity: 0;
-  background: radial-gradient(circle, #efffc4 0, #d4ff5c 24%, rgb(200 255 46 / 0.6) 40%, rgb(200 255 46 / 0.18) 54%, transparent 70%);
+  background: radial-gradient(circle, rgb(255 247 232 / 0.4) 0, rgb(255 247 232 / 0.16) 30%, rgb(255 247 232 / 0.05) 50%, transparent 70%);
 }
 .tunnel-figure {
   position: absolute;
@@ -2078,10 +2082,10 @@ main p a:is(:not([class]), .underline):hover {
   display: grid;
   place-items: center;
   height: 100%;
-  /* The tunnel's cobalt panel with lime lettering: a project with no screenshot still gets a designed screen. */
+  /* The tunnel's dark panel with lime lettering: a project with no screenshot still gets a designed screen. */
   background:
-    repeating-linear-gradient(0deg, transparent 0 22px, rgb(200 255 46 / 0.08) 22px 23px),
-    #1d2f8f;
+    repeating-linear-gradient(0deg, transparent 0 22px, rgb(255 247 232 / 0.06) 22px 23px),
+    #0a0a0c;
   color: var(--core);
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 6vw, 4.5rem);
@@ -2285,7 +2289,7 @@ a.person-link:hover {
 .thumb-none {
   display: grid;
   place-items: center;
-  background: #1d2f8f; /* the tunnel's cobalt panel for a project with no screenshot */
+  background: #0a0a0c; /* the tunnel's dark panel for a project with no screenshot */
   color: var(--core);
   font-weight: 800;
   font-family: var(--font-display);
@@ -2670,7 +2674,7 @@ main p a:is(:not([class]), .underline):hover,
   margin-bottom: 0.6rem;
   border: 2px solid #111014;
   border-radius: 12px;
-  background: #1d2f8f;
+  background: #0a0a0c;
 }
 .tunnel-bottom {
   font-size: 0.95rem;
@@ -2724,7 +2728,7 @@ main p a:is(:not([class]), .underline):hover,
   overflow: hidden;
   border: var(--outline);
   border-radius: var(--r-card);
-  background: radial-gradient(circle at 50% 50%, var(--core) 0 6%, #5b72f2 15%, #1d2f8f 36%, #0b1240 100%);
+  background: radial-gradient(circle at 50% 50%, #000 0 20%, #0a0a0c 60%, #16151a 100%); /* the home tunnel's dark far end */
   box-shadow: var(--lift);
   perspective: 240px;
   transform-style: preserve-3d;
@@ -2748,8 +2752,8 @@ main p a:is(:not([class]), .underline):hover,
   border: 1.5px solid #111014;
   border-radius: 6px;
   background:
-    repeating-linear-gradient(0deg, transparent 0 9px, rgb(200 255 46 / 0.12) 9px 10px),
-    #1d2f8f;
+    repeating-linear-gradient(0deg, transparent 0 9px, rgb(255 247 232 / 0.08) 9px 10px),
+    #0a0a0c;
 }
 /* Lighting: the screens the caption names keep full colour and a lime rim; the rest sink into the dark. */
 .bore-tunnel[data-lighting] .bore-tunnel-slot:not([data-lit]) img {
@@ -2780,7 +2784,7 @@ main p a:is(:not([class]), .underline):hover,
   overflow: hidden;
   border: 2px solid #111014;
   border-radius: 8px;
-  background: #1d2f8f;
+  background: #0a0a0c;
   box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.6);
 }
 .bore-facing-screen[data-at="left"] {
