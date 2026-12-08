@@ -33,6 +33,17 @@ const START = 220; // camera starts this far inside the mouth, so the walls fill
 const FLY = 0.58; // scroll share spent flying down the tunnel
 const LAND = 0.82; // scroll share at which the camera has landed
 const HAS_SHOT = new Set<string>(shots);
+const ECHO = 12; // empty frames past the last ring, so the tunnel keeps going into the dark
+const LIT = 420; // screens this close to the eye are at full light
+const FALLOFF = 1100; // then light halves roughly every 760px of depth
+const BLUR_MAX = 5; // px of zoom blur at full speed
+const BLUR_GAIN = 2.2; // px of blur per px/ms of scroll speed
+
+/** Light on a ring by its depth ahead of the eye: full up close, fading into the dark ahead. */
+function light(ringZ: number, eyeZ: number) {
+  const ahead = ringZ - eyeZ;
+  return ahead <= LIT ? 1 : Math.exp(-(ahead - LIT) / FALLOFF);
+}
 
 const PAGES = [
   { href: "/discover", label: "Discover", note: "Every raise, screen by screen" },
@@ -78,7 +89,6 @@ function Tile({ p, ring, show, phoneLater }: { p: TunnelProject; ring: number; s
       ) : (
         <span className="tunnel-ticker font-mono">{p.ticker ?? p.name}</span>
       )}
-      {p.launchpadSlug !== "independent" && <span className="tunnel-pad-chip">{p.launchpad}</span>}
       <span className="tunnel-label">
         <span className="truncate">{p.name}</span>
         {p.ticker && <span className="tunnel-tick font-mono">${p.ticker}</span>}
@@ -96,6 +106,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
   const voidRef = useRef<HTMLDivElement>(null);
+  const blurRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLAnchorElement>(null);
@@ -141,6 +152,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const figure = figureRef.current;
     const depth = depthRef.current;
     const voidEl = voidRef.current;
+    const blurEl = blurRef.current;
     const end = endRef.current;
     const mark = markRef.current;
     const time = timeRef.current;
@@ -154,8 +166,19 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     let frame = 0;
     let lastLabel = "";
     let open: boolean | null = null;
+    // Zoom blur follows scroll speed: it peaks while flying fast and settles back to sharp a few frames after you stop.
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    let speed = 0;
+    let blurShown = "";
 
-    // Only transform and opacity change, on a handful of elements, so scrolling never restyles the tiles.
+    // Light follows the camera: one custom property per ring, written only when it changes.
+    const spins = Array.from(el.querySelectorAll<HTMLElement>(".tunnel-spin"));
+    const lit = spins.map(() => "");
+    const echoes = el.querySelector<HTMLElement>(".tunnel-echoes");
+    let echoShown: boolean | null = null;
+
+    // Only transform, opacity and per-ring light change, so scrolling never restyles the tiles.
     const update = () => {
       frame = 0;
       const r = el.getBoundingClientRect();
@@ -169,8 +192,15 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       const py = lerp(0, STAND - PERSPECTIVE, land);
       const pz = lerp(-lerp(START, travel, fly), floor + EYE, land);
       camera.style.transform = `rotateX(${land * PITCH}deg) translate3d(0, ${-py}px, ${-pz}px)`;
+      const eyeZ = lerp(START, travel, fly) - PERSPECTIVE;
+      spins.forEach((s, i) => {
+        const v = light(i * SPACING, eyeZ).toFixed(2);
+        if (v !== lit[i]) s.style.setProperty("--fog", (lit[i] = v));
+      });
+      const echoOn = land < 0.02; // they sit under the floor, so they go as soon as the camera starts to land
+      if (echoes && echoOn !== echoShown) echoes.style.visibility = (echoShown = echoOn) ? "" : "hidden";
 
-      const introFade = clamp01(1 - p * 6);
+      const introFade = clamp01(1 - p * 14); // gone before the first ring passes, never a ghost over the screens
       intro.style.opacity = String(introFade);
       intro.style.transform = `translateY(${(1 - introFade) * -16}px)`;
       const nowShown = introFade > 0.05;
@@ -179,6 +209,21 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       mark.style.transform = `translateY(${fly * 100}%)`;
       core.style.opacity = String((1 - land) * (1 - 0.85 * clamp01((fly - 0.65) / 0.3))); // dims as the camera nears it, so the last screens stay visible
       voidEl.style.opacity = String(1 - land);
+      if (blurEl && !still) {
+        const now = performance.now();
+        const raw = Math.abs(window.scrollY - lastY) / Math.max(8, now - lastT);
+        lastY = window.scrollY;
+        lastT = now;
+        speed = Math.max(raw, speed * 0.86);
+        const b = Math.min(BLUR_MAX, speed * BLUR_GAIN) * (1 - land);
+        const q = b < 0.6 ? "0" : String(Math.round(b)); // whole-pixel steps, so the filter is rebuilt only a few times per fling
+        if (q !== blurShown) {
+          blurShown = q;
+          blurEl.style.setProperty("--blur", `${q}px`);
+          blurEl.style.display = q === "0" ? "none" : "";
+        }
+        if (q !== "0" && !frame) frame = requestAnimationFrame(update); // keep easing down after the last scroll event
+      }
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
@@ -190,7 +235,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       time.style.opacity = String(still ? Math.round(timeShow) : timeShow); // appears once the intro card has gone, so it never sits on it
       skip.style.opacity = String(1 - land);
       skip.style.visibility = land > 0.5 ? "hidden" : "visible";
-      end.style.opacity = String(clamp01(after * 2)); // fully opaque early, never a half-faded line over the screens
+      end.style.opacity = String(clamp01(after * 4)); // fully opaque early, never a half-faded line over the screens
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
       end.style.visibility = after > 0 ? "visible" : "hidden"; // gone, not just transparent, until the dig reaches it
       const nowOpen = after > 0.6;
@@ -210,6 +255,9 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    // Off screen, the spinning rings stop and the 3D layers drop out of compositing.
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-off", !e?.isIntersecting));
+    io.observe(el);
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -217,6 +265,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
+      io.disconnect();
     };
   }, [projects, rings, total, travel, floor, oldest]);
 
@@ -240,7 +289,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                 <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
                   <div
                     className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
-                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": (0.8 ** r).toFixed(2) } as React.CSSProperties}
+                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": light(r * SPACING, START - PERSPECTIVE).toFixed(2) } as React.CSSProperties}
                   >
                     {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
                       <div
@@ -258,12 +307,34 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                   </div>
                 </div>
               ))}
+              <div className="tunnel-echoes">
+                {Array.from({ length: ECHO }, (_, e) => (
+                  <div key={e} className="tunnel-ring" style={{ transform: `translateZ(${-(rings + e) * SPACING}px)` }}>
+                    {/* Static hairlines with a fixed brightness per ring: no fill, spin or per-frame fade, which cost half the frame rate on phones. */}
+                    <div className="tunnel-echo-ring" style={{ "--a": (0.5 * 0.86 ** e).toFixed(3) } as React.CSSProperties}>
+                      {Array.from({ length: PER_RING }, (_, i) => (
+                        <div
+                          key={i}
+                          className="tunnel-slot tunnel-echo"
+                          style={{
+                            width: tileW,
+                            height: TILE_H,
+                            transform: `rotateZ(${(360 / PER_RING) * i + ((rings + e) % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* The vanishing point: the far rings sink into black, so the tunnel reads as endless. */}
         <div ref={voidRef} className="tunnel-void" aria-hidden />
+        {/* Motion blur: the edges smear while you fly, the centre you are heading for stays sharp. */}
+        <div ref={blurRef} className="tunnel-blur" style={{ display: "none" }} aria-hidden />
 
         {/* Flat layer over the scene: nothing in the tunnel can cut through it. */}
         <div ref={introRef} className="tunnel-intro">

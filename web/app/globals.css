@@ -361,7 +361,9 @@ main p a:is(:not([class]), .underline):hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, #000 0 5%, rgb(0 0 0 / 0.7) 12%, rgb(0 0 0 / 0.25) 22%, transparent 34%);
+  background:
+    radial-gradient(circle at 50% 50%, #000 0 1.5%, rgb(0 0 0 / 0.6) 5%, transparent 13%),
+    radial-gradient(ellipse 75% 75% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%); /* lens vignette */
 }
 .tunnel-view {
   position: absolute;
@@ -372,7 +374,8 @@ main p a:is(:not([class]), .underline):hover {
 .tunnel-camera,
 .tunnel-camera > div,
 .tunnel-ring,
-.tunnel-spin {
+.tunnel-spin,
+.tunnel-echo-ring {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -477,8 +480,10 @@ main p a:is(:not([class]), .underline):hover {
 }
 .tunnel-ticker {
   display: block;
+  height: 100%;
   padding: 1.25rem;
-  color: var(--core);
+  background: #fff7e8; /* lit like a real screenshot, so a project with no site shot never reads as a hole */
+  color: #111014;
   font-size: 4rem;
   font-weight: 700;
   line-height: 0.9;
@@ -495,7 +500,7 @@ main p a:is(:not([class]), .underline):hover {
   width: 1120px; /* 2 x RADIUS: the core is the tunnel's floor */
   height: 1120px;
   margin: -560px;
-  background: #000; /* no light at the end: the dark keeps going */
+  background: none; /* the floor stays open while flying, so the echo frames read as more tunnel */
 }
 .tunnel-pad {
   width: 420px;
@@ -3096,4 +3101,63 @@ main p a:is(:not([class]), .underline):hover,
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--pink);
+}
+
+/* Past the last ring: empty frames with a cream hairline, lit by the same falloff, so the tunnel never ends. */
+.tunnel-echoes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.tunnel-echo {
+  border: 1px solid rgb(255 247 232 / var(--a, 0.3));
+  border-radius: 14px;
+}
+/* One sticker per screen: the ticker. The name joins it on hover. */
+.tunnel-label > .truncate:not(:only-child) {
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 200ms var(--ease), translate 200ms var(--ease);
+}
+.tunnel-tile:hover .tunnel-label > .truncate {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Zoom blur: a ring of frosted glass whose hole is the vanishing point. Shown only while moving fast. */
+.tunnel-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--blur, 0px));
+  backdrop-filter: blur(var(--blur, 0px));
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgb(0 0 0 / 0.6) 38%, #000 62%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgb(0 0 0 / 0.6) 38%, #000 62%);
+}
+.tunnel[data-off] .tunnel-spin {
+  animation-play-state: paused;
+}
+.tunnel[data-off] .tunnel-view {
+  visibility: hidden;
+}
+/* Phones: fewer empty frames past the last ring; the void swallows the rest anyway. */
+@media (max-width: 640px) {
+  .tunnel-echoes > :nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tunnel-blur {
+    display: none !important;
+  }
+}
+
+/* The lime pill under a header link needs ink text on the dark theme (desktop only: phones mark the page with an underline). */
+@media (min-width: 641px) {
+  .site-header .nav-link:hover,
+  .site-header .nav-link:focus-visible,
+  .site-header .nav-link[aria-current="page"] {
+    color: var(--ink);
+  }
 }
