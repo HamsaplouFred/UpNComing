@@ -16,7 +16,7 @@ concurrency:
 jobs:
   market:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # a full run took 15 min on 2026-12-08; 20 left too little headroom
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}

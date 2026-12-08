@@ -130,3 +130,22 @@ def test_x_lead_becomes_hidden_independent_project(session):
     solo = session.scalar(select(Project).where(Project.mint_address == real))
     assert solo is not None and solo.status == "discovered" and solo.slug in new
     assert len([s for s in new if s != "light-7zhbz4be"]) == 1  # copycat/thin/Base skipped
+
+
+def test_no_network_call_while_a_transaction_is_open(session):
+    """Neon kills transactions left idle during slow network calls (the hourly job timed out)."""
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    http = _http("x")
+    open_during: list[str] = []
+    for name in ("get", "post_json"):
+        real = getattr(http, name)
+
+        def spy(url, *a, _real=real, **kw):
+            if session.in_transaction():
+                open_during.append(url)
+            return _real(url, *a, **kw)
+
+        setattr(http, name, spy)
+    new, _ = discover(session, http=http)
+    assert new and open_during == []

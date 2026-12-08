@@ -143,19 +143,21 @@ def lead_mints(session: Session, http: Http) -> list[Found]:
     leads = session.scalars(
         select(Lead).order_by(Lead.signals.desc(), Lead.accounts.desc()).limit(LEADS_PER_RUN)
     ).all()
+    rows = [(lead.tickers, lead.label, lead.accounts) for lead in leads]
+    session.commit()  # no transaction left open during the DexScreener calls below
     out: list[Found] = []
-    for lead in leads:
-        ticker = lead.tickers[0].upper() if lead.tickers else None
-        query = ticker or lead.label
+    for tickers, label, accounts in rows:
+        ticker = tickers[0].upper() if tickers else None
+        query = ticker or label
         pairs = http.get(DEX_SEARCH.format(q=quote(query))).json().get("pairs") or []
 
         hits = sorted(
-            (p for p in pairs if _lead_match(p, ticker, lead.label)),
+            (p for p in pairs if _lead_match(p, ticker, label)),
             key=lambda p: (p.get("liquidity") or {}).get("usd") or 0,
         )
         if hits:
             best = hits[-1]
-            how = f"named by {lead.accounts} X accounts as {query}; matched on DexScreener by " + (
+            how = f"named by {accounts} X accounts as {query}; matched on DexScreener by " + (
                 "ticker" if ticker else "name"
             )
             out.append(Found("independent", best["baseToken"]["address"], best["url"], how))
@@ -189,8 +191,7 @@ def _x_handle(url: str | None) -> str | None:
     return handle[:64] or None
 
 
-def add_project(session: Session, http: Http, rpc: Rpc, f: Found) -> Project:
-    meta = token_details(http, rpc, f.mint)
+def add_project(session: Session, f: Found, meta: dict[str, Any]) -> Project:
     ticker = (meta.get("symbol") or "").upper()[:32] or None
     slug = star_slug(ticker or "new", f.mint)
     project = Project(
@@ -231,6 +232,7 @@ def discover(
     rpc = Rpc(http, rpc_url(settings or get_settings()) or PUBLIC_RPC)
     ensure_launchpads(session)  # the independent launchpad may not be seeded yet
     known = set(session.scalars(select(Project.mint_address)).all())
+    session.commit()  # Neon ends transactions left idle, so none stays open during network calls
     new: list[str] = []
     errors: list[str] = []
     sources = {
@@ -249,8 +251,9 @@ def discover(
                 continue
             known.add(f.mint)
             try:
+                meta = token_details(http, rpc, f.mint)  # network first, outside any transaction
                 with session.begin_nested():
-                    new.append(add_project(session, http, rpc, f).slug)
+                    new.append(add_project(session, f, meta).slug)
                 session.commit()
             except Exception as exc:
                 known.discard(f.mint)
