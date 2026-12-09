@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { fromBase64, toBase64 } from "@/lib/bytes";
-import { FEE_BPS, FEE_WALLET, FUND_SHARE, MAX_SOL, MIN_SOL, SOL_MINT } from "@/lib/fees";
+import { FEE_BPS, FEE_OWNER, FUND_SHARE, MAX_SOL, MIN_SOL, SOL_MINT } from "@/lib/fees";
 import { WalletPicker } from "./WalletButton";
 import { connect, signAndSend, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
 
 // The one "buy" on the site (CLAUDE.md): identical on every project with a pool, never ranked or worded as advice.
-// Our server builds the swap from Jupiter's route plus our fee transfers; the visitor's own wallet signs it; we send it.
+// Our server asks Jupiter for the swap with our fee inside it; the visitor's own wallet signs and sends it.
 
 const jupiterUrl = (mint: string) => `https://jup.ag/swap?sell=${SOL_MINT}&buy=${mint}`;
 const amountFmt = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
@@ -135,11 +135,11 @@ export function BuyNote() {
   return (
     <p className="mt-2 text-xs text-muted">
       Swaps run through Jupiter from your own wallet; UpNComing never holds your funds or keys.
-      {FEE_WALLET && FEE_BPS > 0 && (
+      {FEE_OWNER && FEE_BPS > 0 && (
         <>
           {" "}
-          We charge {FEE_BPS / 100}% of the SOL you pay, and {FUND_SHARE * 100}% of that goes straight to the{" "}
-          <Link href="/fund">people&apos;s fund</Link> in the same transaction, paid back to buyers who hold.
+          We charge {FEE_BPS / 100}% of the SOL you pay, taken by Jupiter inside the swap, and {FUND_SHARE * 100}% of it is paid automatically every hour to
+          the <Link href="/fund">people&apos;s fund</Link>, paid back to buyers who hold.
         </>
       )}{" "}
       Not advice.

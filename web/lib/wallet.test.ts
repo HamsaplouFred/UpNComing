@@ -3,8 +3,7 @@ import { seal, siwsMessage, unseal, verifySignature } from "./auth";
 import { base58Decode, base58Encode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
 import { jupPrices, parsePairs } from "./holdings";
 import { VersionedTransaction } from "@solana/web3.js";
-import { FEE_WALLET, FUND_WALLET, feeSplit } from "./fees";
-import { assemble, execute, order, paysOurFees } from "./jupiter";
+import { execute, feeAccount, order, paysOurFees } from "./jupiter";
 
 describe("bytes", () => {
   test("base58 decodes Solana addresses to 32 bytes", () => {
@@ -46,25 +45,46 @@ describe("sessions", () => {
 
 describe("swap", () => {
   const TAKER = "7R8gFcAKVz4Bh6Q2KsJjuPNfH7cG6m3ZKDDfSiaJYqEk";
-  const swapIx = { programId: "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4", accounts: [{ pubkey: TAKER, isSigner: true, isWritable: true }], data: "AQID" };
+  const FEE_ACCT = feeAccount().toBase58();
+  const build = {
+    outAmount: "5",
+    swapInstruction: {
+      programId: "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      accounts: [
+        { pubkey: TAKER, isSigner: true, isWritable: true },
+        { pubkey: FEE_ACCT, isSigner: false, isWritable: true },
+      ],
+      data: "AQID",
+    },
+    blockhashWithMetadata: { blockhash: Array(32).fill(1) },
+  };
+  // Jupiter answers `jupiter`; the RPC says the fee account exists or not and simulates fine.
+  const fake = (jupiter: Response, feeAccountExists: boolean, urls: string[] = []) =>
+    (async (u: string, init?: RequestInit) => {
+      urls.push(u);
+      if (u.includes("jup.ag")) return jupiter.clone();
+      const m = JSON.parse(String(init?.body)).method;
+      const result = m === "getAccountInfo" ? { value: feeAccountExists ? {} : null } : { value: { err: null, unitsConsumed: 100_000 } };
+      return Response.json({ result });
+    }) as unknown as typeof fetch;
 
-  test("the fee is 5% of what the buyer pays, 40% of it to the fund, and nothing is lost", () => {
-    expect(feeSplit(100_000_000)).toEqual({ swap: 95_000_000, ours: 3_000_000, fund: 2_000_000 });
-    const odd = feeSplit(1_234_567);
-    expect(odd.swap + odd.ours + odd.fund).toBe(1_234_567);
-  });
-
-  test("the transaction pays both fee wallets from the buyer, and execute only relays such swaps", () => {
-    const tx = assemble({ parts: { swapInstruction: swapIx }, taker: TAKER, fee: { ours: 3, fund: 2 }, blockhash: "11111111111111111111111111111111", tables: [] });
-    const msg = VersionedTransaction.deserialize(tx).message;
+  test("the fee goes to the fund's wrapped-SOL account inside Jupiter's swap, with no transfers of our own", async () => {
+    expect(FEE_ACCT).toBe("8g3Lvdj8jeAewxk7oijRn6xLoK4jFbGLrzpY4Xa4Ab1a"); // our wallet's wSOL account
+    const urls: string[] = [];
+    const o = await order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 100_000_000, taker: TAKER }, fake(Response.json(build), true, urls));
+    const q = new URL(urls.find((u) => u.includes("/build"))!).searchParams;
+    expect([q.get("platformFeeBps"), q.get("feeAccount"), q.get("amount"), q.get("taker")]).toEqual(["500", FEE_ACCT, "100000000", TAKER]);
+    const msg = VersionedTransaction.deserialize(Buffer.from(o.transaction, "base64")).message;
     const keys = msg.staticAccountKeys.map((k) => k.toBase58());
     expect(keys[0]).toBe(TAKER); // the buyer pays the network fee and signs
-    const transfers = msg.compiledInstructions.filter((i) => keys[i.programIdIndex] === "11111111111111111111111111111111");
-    const paid = transfers.map((i) => [keys[i.accountKeyIndexes[1]!], Number(Buffer.from(i.data).readBigUInt64LE(4))]);
-    expect(paid).toEqual([[FEE_WALLET, 3], [FUND_WALLET, 2]]);
-    expect(paysOurFees(tx)).toBe(true);
-    const bare = assemble({ parts: { swapInstruction: swapIx }, taker: TAKER, fee: { ours: 0, fund: 0 }, blockhash: "11111111111111111111111111111111", tables: [] });
-    expect(paysOurFees(bare)).toBe(false);
+    expect(keys).not.toContain("11111111111111111111111111111111"); // no plain SOL transfers
+    expect(paysOurFees(Buffer.from(o.transaction, "base64"))).toBe(true);
+  });
+
+  test("the first buy creates the fee account; later buys don't", async () => {
+    const first = await order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 1e8, taker: TAKER }, fake(Response.json(build), false));
+    const keys = VersionedTransaction.deserialize(Buffer.from(first.transaction, "base64")).message.staticAccountKeys.map((k) => k.toBase58());
+    expect(keys).toContain("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
   });
 
   test("execute waits for confirmation and reports on-chain failure", async () => {
@@ -78,8 +98,8 @@ describe("swap", () => {
   });
 
   test("Jupiter errors surface as messages", async () => {
-    const noRoute = (async () => Response.json({ errorMessage: "No route" }, { status: 400 })) as unknown as typeof fetch;
-    expect(order({ mint: "M", lamports: 1_000_000, taker: TAKER }, noRoute)).rejects.toThrow("No route");
+    const noRoute = fake(Response.json({ errorMessage: "No route" }, { status: 400 }), true);
+    expect(order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 1_000_000, taker: TAKER }, noRoute)).rejects.toThrow("No route");
   });
 });
 

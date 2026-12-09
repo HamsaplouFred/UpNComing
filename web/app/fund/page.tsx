@@ -101,7 +101,7 @@ export default async function FundPage() {
         lede={
           <>
             Buy any covered token that already trades, through a Jupiter swap on its project page. We take a {FEE_BPS / 100}% fee, and{" "}
-            {FEE_SHARE}% of it goes straight into this fund, in the same transaction. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
+            {FEE_SHARE}% of it goes into this fund. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
             the people who kept them.
           </>
         }
@@ -170,7 +170,7 @@ export default async function FundPage() {
         <ol className="stratum-body fund-steps">
           <li>
             <b className="fund-step-figure">{FEE_SHARE}%</b>
-            <span>of every swap fee goes straight into the fund, in the swap itself. Nobody has to move it.</span>
+            <span>of every swap fee goes into the fund. Jupiter collects the fee inside the swap, and every hour the fund&apos;s share is paid into it automatically.</span>
           </li>
           <li>
             <b className="fund-step-figure">{BUY_DAYS} days</b>

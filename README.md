@@ -188,11 +188,11 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
      set `SITE_URL` (the public URL) under `vars` in `wrangler.jsonc`;
    - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too; it builds in UTC and then loads every page with `scripts/smoke.sh`, failing on errors or raw dates).
    The domain is set in `wrangler.jsonc` ("routes"); the zone must be on the same Cloudflare account.
-5. **Buying and the people's fund (optional):** set `NEXT_PUBLIC_FEE_WALLET` and
-   `NEXT_PUBLIC_FUND_WALLET` in `web/.env.production` (and optionally `NEXT_PUBLIC_FEE_BPS`, default
-   500 = 5%). Each Buy pays the fee in the swap itself: 60% to the fee wallet, 40% to the fund. Both
-   wallets need some SOL already (at least ~0.001) or a small fee transfer fails for rent. Without
-   `NEXT_PUBLIC_FEE_WALLET` no fee is shown. Then:
+5. **Buying and the people's fund (optional):** set `NEXT_PUBLIC_FUND_WALLET` in `web/.env.production`
+   and `NEXT_PUBLIC_FEE_OWNER` (our wallet; optionally `NEXT_PUBLIC_FEE_BPS`, default 500 = 5%).
+   Jupiter takes the fee inside each swap into that wallet's wrapped-SOL account (the first buy creates
+   it). Store that wallet's private key as the `FEE_WALLET_KEY` GitHub secret and keep only ~0.01 SOL
+   in it: the hourly sweep pays 60% to our personal wallet and 40% to the fund. Then:
    - put `FUND_WALLET` in `.github/workflows/market.yml` (the hourly `fund sync` reads buys from it)
      and in your local `.env` for `cli fund plan`;
    - every 3 days: `cli fund plan --out round.json` and send its buys from the fund wallet yourself;

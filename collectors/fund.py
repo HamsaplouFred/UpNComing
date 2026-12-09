@@ -1,7 +1,8 @@
 """The people's fund: who bought through our swap, what the fund buys, and who gets paid what.
 
 Rules (SPEC.md §1 "Buying and the people's fund"):
-  - FUND_SHARE of our swap fees go to the fund (paid in the swap transaction itself);
+  - FUND_SHARE of our swap fees go to the fund (Jupiter pays the whole fee into the fee wallet's
+    wrapped-SOL account; the hourly sweep, web/scripts/sweep.ts, pays the fund its share);
     every BUY_EVERY_DAYS it buys the tracked tokens held
     by the most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
   - Every PAYOUT_EVERY_DAYS, PAYOUT_SHARE of every token the fund holds is paid out, in those
@@ -341,7 +342,7 @@ def plan_round(
         "round": now.strftime("%G-W%V"),
         "planned_at": now.isoformat(),
         "period_fees_usd": round(period_fees, 2),
-        # Already in the fund: each swap pays FUND_SHARE of its fee there itself.
+        # The fund's share of the period's fees; the hourly sweep has already paid it in.
         "fund_budget_usd": round(budget, 2),
         "buy": buy_plan(budget, dict(holders)),
         "holders": dict(holders),
