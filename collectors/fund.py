@@ -2,7 +2,8 @@
 
 Rules (SPEC.md §1 "Buying and the people's fund"):
   - FUND_SHARE of our swap fees go to the fund (Jupiter pays the whole fee into the fee wallet's
-    wrapped-SOL account; the fee-sweep Worker, web/workers/sweep.ts, pays every 5 minutes the fund its share);
+    wrapped-SOL account; every 5 minutes the fee-sweep Worker, web/workers/sweep.ts, pays the
+    fund its share);
     every BUY_EVERY_DAYS it buys the tracked tokens held
     by the most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
   - Every PAYOUT_EVERY_DAYS, PAYOUT_SHARE of every token the fund holds is paid out, in those

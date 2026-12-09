@@ -7,7 +7,7 @@ import { runSweep } from "../lib/sweep";
 
 type Env = { FEE_WALLET_KEY?: string };
 
-export default {
+const worker = {
   async scheduled(_event: unknown, env: Env): Promise<void> {
     if (!env.FEE_WALLET_KEY) {
       console.log("FEE_WALLET_KEY not set: skipping the fee sweep");
@@ -17,3 +17,5 @@ export default {
     console.log(await runSweep(env.FEE_WALLET_KEY));
   },
 };
+
+export default worker;
