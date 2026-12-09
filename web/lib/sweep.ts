@@ -81,8 +81,11 @@ export function feeWalletKey(raw: string): Keypair {
 export async function runSweep(rawKey: string): Promise<string> {
   const key = feeWalletKey(rawKey);
   const account = wsolAccount(FEE_WALLET).toBase58();
-  // A missing account (no fees since the last sweep closed and reopened it) reads as 0.
-  const bal = await rpc<{ value: { amount: string } }>("getTokenAccountBalance", [account]).catch(() => null);
+  // A missing account (no fee has opened it yet) reads as 0; any other RPC failure must surface, not read as 0.
+  const bal = await rpc<{ value: { amount: string } }>("getTokenAccountBalance", [account]).catch((e: unknown) => {
+    if (e instanceof Error && /could not find account/i.test(e.message)) return null;
+    throw e;
+  });
   const lamports = Number(bal?.value.amount ?? 0);
   if (lamports < MIN_SWEEP_LAMPORTS) return `${lamports} lamports of wSOL fees in ${account}, under ${MIN_SWEEP_LAMPORTS}: nothing to sweep`;
   const { value } = await rpc<{ value: { blockhash: string } }>("getLatestBlockhash", [{ commitment: "confirmed" }]);

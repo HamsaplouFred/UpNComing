@@ -9,5 +9,6 @@
   "workers_dev": false,
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
-  // Secrets (set with `bunx wrangler secret put NAME -c wrangler.sweep.jsonc`): FEE_WALLET_KEY, HELIUS_API_KEY.
+  // Secrets (set with `bunx wrangler secret put NAME -c wrangler.sweep.jsonc`): FEE_WALLET_KEY, and HELIUS_API_KEY,
+  // which is required: the public Solana RPC refuses Cloudflare Workers (HTTP 403).
 }

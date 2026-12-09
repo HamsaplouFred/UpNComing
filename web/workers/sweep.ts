@@ -1,7 +1,8 @@
 /**
  * The fee-sweep Worker: every 5 minutes, pays the fee wallet's wSOL fees 60% to our personal wallet and 40% to the
  * people's fund (lib/sweep.ts). Config: wrangler.sweep.jsonc. Deploy: bun run deploy:sweep.
- * Secrets (bunx wrangler secret put NAME -c wrangler.sweep.jsonc): FEE_WALLET_KEY, and optionally HELIUS_API_KEY.
+ * Secrets (bunx wrangler secret put NAME -c wrangler.sweep.jsonc): FEE_WALLET_KEY and HELIUS_API_KEY (required: the
+ * public Solana RPC refuses Workers with HTTP 403).
  */
 import { runSweep } from "../lib/sweep";
 

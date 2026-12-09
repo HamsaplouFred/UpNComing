@@ -193,7 +193,8 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
    Jupiter takes the fee inside each swap into that wallet's wrapped-SOL account (the first buy creates
    it). The `fee-sweep` Worker pays 60% to our personal wallet and 40% to the fund every 5 minutes:
    in `web/`, `bunx wrangler secret put FEE_WALLET_KEY -c wrangler.sweep.jsonc` (that wallet's private
-   key; keep only ~0.01 SOL in it), then `bun run deploy:sweep`. Then:
+   key; keep only ~0.01 SOL in it) and the same for `HELIUS_API_KEY` (the public RPC refuses
+   Workers), then `bun run deploy:sweep`. Then:
    - put `FUND_WALLET` in `.github/workflows/market.yml` (the hourly `fund sync` reads buys from it)
      and in your local `.env` for `cli fund plan`;
    - every 3 days: `cli fund plan --out round.json` and send its buys from the fund wallet yourself;
