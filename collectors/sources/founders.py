@@ -99,6 +99,12 @@ def commits_to_project(
 
 
 def _find_github(ctx: Context, project: Project, person: Person, headers: dict) -> None:
+    if person.x_handle:  # same login on GitHub, and that profile names the same X handle
+        own = ctx.http.get(f"{API}/users/{quote(person.x_handle)}", headers=headers,
+                           raise_errors=False)  # fmt: skip
+        if own.ok and (own.json().get("twitter_username") or "").lower() == person.x_handle.lower():
+            person.github_username = own.json()["login"]
+            return
     q = quote(f'"{person.display_name}" in:name type:user')
     found = ctx.http.get(f"{API}/search/users?q={q}&per_page={CANDIDATES}", headers=headers,
                          raise_errors=False)  # fmt: skip

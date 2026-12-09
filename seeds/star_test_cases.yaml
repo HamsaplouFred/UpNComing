@@ -85,7 +85,7 @@
   deployer_wallet: 2nPxoXkEDAY4FJAwxDUSGBu4wMj4nzP8Zz9feonGdSj7
   repos: []
   team:
-    - {display_name: Bill Lee, role: founder, x_handle: billtlee, source_url: https://star.fun/projects/play-playu3pk}
+    - {display_name: Bill Lee, role: founder, x_handle: billtlee, github_username: billtlee, source_url: https://star.fun/projects/play-playu3pk}
   notes: Real-world-asset revenue-share token (claims to be backed by 200 claw machines in Shenzhen, with monthly USDC payouts targeting 12–15% a year). Out of scope for the utility-first launch; keep as an "other" example. Its yield claims can't be checked onchain.
 
 - slug: skillspk-g9uu9p3r
@@ -102,7 +102,7 @@
   deployer_wallet: 2g3o3rRZYe5ASYUHrryypQKKp86UECHRHxoE26Pwa8oj
   repos: []
   team:
-    - {display_name: "Sandy Corsillo", role: "founder", x_handle: infinitedusky, source_url: https://star.fun/projects/skillspk-g9uu9p3r}
+    - {display_name: "Sandy Corsillo", role: "founder", x_handle: infinitedusky, github_username: infinitedusky, source_url: https://star.fun/projects/skillspk-g9uu9p3r}
   notes: Pitch is "Poker, rebuilt for the age of AI agents" (gambling-adjacent, so categorised as other).
 
 - slug: auriela-glm4nrju
@@ -183,6 +183,7 @@
   mint_address: MWibtVvMXrY5HCaM5a6LPuHQHtDCGEPtiLYpcULstar
   website_url: http://www.xcursions.ng
   x_handle: xcursionsdotng
+  github_owner: xcursions  # matched 2026-12-09: its frontend-app repo's homepage is xcursions.ng
   category: utility
   launch_date: 2026-09-07
   launchpad_verified: false

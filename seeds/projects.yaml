@@ -123,6 +123,7 @@
   mint_address: P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta
   website_url: https://p2p.me/
   x_handle: P2Pdotme
+  github_owner: p2pdotme  # matched 2026-12-09: repos are the P2P.me app and "TypeScript SDK for P2P.me"
   category: utility
   launch_date: 2026-04-01
   repos: []
@@ -168,7 +169,7 @@
   github_owner: loyal-labs
   repos: []
   team:
-    - {display_name: "Chris Cherniakov", role: "co-founder", x_handle: candyflipline, source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); product and development lead; background in applied math, computer science and AI research."}
+    - {display_name: "Chris Cherniakov", role: "co-founder", x_handle: candyflipline, github_username: candyflipline, source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); product and development lead; background in applied math, computer science and AI research."}
     - {display_name: "Rodion Aleksandrov", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); marketing and BD lead; background in physics and technical operations."}
     - {display_name: "Basil Tiselko", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); AI and research lead; background in computational neuroscience, physics and network science."}
     - {display_name: "Vasiliy Kondyrev", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); community, legal and operations lead; background in philosophy, graph theory, crypto investing and partnerships."}
@@ -206,7 +207,7 @@
   launch_date: 2026-09-22
   repos: []
   team:
-    - {display_name: "Bill Lee", role: founder, x_handle: billtlee, source_url: https://star.fun/projects/play-playu3pk}
+    - {display_name: "Bill Lee", role: founder, x_handle: billtlee, github_username: billtlee, source_url: https://star.fun/projects/play-playu3pk}
   notes: "Yield claims can't be verified onchain. Real-world-asset product, not software."
 
 - slug: laso-finance

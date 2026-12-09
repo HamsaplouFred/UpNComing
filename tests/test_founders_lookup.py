@@ -44,3 +44,24 @@ def test_project_github_owner_found_only_when_the_profile_points_back():
     get = lambda path: http.get(f"{API}{path}", raise_errors=False)  # noqa: E731
     assert find_owner(get, project) == "umbra-labs"
     assert find_owner(get, Project(name="Umbra", website_url="https://other.xyz")) is None
+
+
+def test_person_github_found_when_it_names_the_same_x_handle():
+    from collectors.config import Settings
+    from collectors.models import Person
+    from collectors.sources.base import Context
+    from collectors.sources.founders import API, _find_github
+    from tests.fakes import FakeHttp
+
+    http = FakeHttp()
+    http.add_get(f"{API}/users/sandy", 200, {"login": "sandy", "twitter_username": "Sandy"})
+    http.add_get(f"{API}/users/bob", 200, {"login": "bob", "twitter_username": "someone_else"})
+    http.add_get(f'{API}/search/users?q=%22Bob%20Ross%22%20in%3Aname%20type%3Auser&per_page=3',
+                 200, {"items": []})  # fmt: skip
+    ctx = Context(session=None, http=http, settings=Settings())  # type: ignore[arg-type]
+    sandy = Person(display_name="Sandy C", x_handle="sandy")
+    bob = Person(display_name="Bob Ross", x_handle="bob")
+    _find_github(ctx, P, sandy, {})
+    _find_github(ctx, P, bob, {})
+    assert sandy.github_username == "sandy"
+    assert bob.github_username is None  # same login, different person
