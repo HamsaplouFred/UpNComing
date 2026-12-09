@@ -23,13 +23,23 @@ async function fundNow() {
   return { balance, paid, readAt: new Date().toISOString() };
 }
 
-/** The fund's dollar value, large. Unpriced tokens are left out and counted, never taken as $0. */
+const amount = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4 });
+
+/** The fund's dollar value, large, with what it holds (SOL first) underneath. Unpriced tokens are left out of the
+ * dollar total and counted, never taken as $0. */
 function FundValue({ items }: { items: Holding[] }) {
   const priced = items.filter((h) => h.usd !== null);
   const total = priced.reduce((t, h) => t + (h.usd ?? 0), 0);
+  const held = items.slice(0, 3).map((h) => `${amount.format(h.amount)} ${h.symbol ?? shortAddress(h.mint)}`);
   return (
     <p className="fund-value">
       <span className="tabular">{items.length && !priced.length ? <Unknown /> : usd(total)}</span>
+      {held.length > 0 && (
+        <span className="fund-value-held">
+          {held.join(" · ")}
+          {items.length > held.length && ` + ${count(items.length - held.length)} more`}
+        </span>
+      )}
       <span className="text-sm text-muted">
         {items.length === priced.length ? "in the fund now" : `in the fund now, from ${count(priced.length)} of ${count(items.length)} holdings with a price`}
       </span>
@@ -43,7 +53,7 @@ const FEE_SHARE = 40;
 const BUY_DAYS = 3;
 const PAY_DAYS = 7;
 const TOKEN_CAP = 20;
-const HOLD_DAYS = 30;
+const HOLD_DAYS = 7;
 
 /** The rule as one picture: where a fee goes, step by step, with the fund's live value in the middle. */
 function FundFlow({ value }: { value: React.ReactNode }) {
@@ -189,15 +199,16 @@ export default async function FundPage() {
         </div>
         <div className="stratum-body space-y-3">
           <p>For each buy you made through us, your score adds:</p>
-          <p className="fund-formula" aria-label={`the fee you paid, times the part you still hold, times time held, full after ${HOLD_DAYS} days`}>
+          <p className="fund-formula" aria-label={`the fee you paid, times the part you still hold, times how long you've held it, up to ${HOLD_DAYS} days`}>
             <span>the fee you paid</span>
             <i aria-hidden>×</i>
             <span>the part you still hold</span>
             <i aria-hidden>×</i>
-            <span>time held, full after {HOLD_DAYS} days</span>
+            <span>how long you&apos;ve held it, up to {HOLD_DAYS} days</span>
           </p>
           <p className="text-sm text-muted">
-            Sold half, it counts half. Held {HOLD_DAYS / 2} days, it counts half. Selling everything drops that buy to zero.
+            Held a full week, a buy counts in full at the next payout; bought mid-week, it counts for the days held (3½ days
+            counts half). Sold half, it counts half. Selling everything drops that buy to zero.
           </p>
         </div>
       </section>

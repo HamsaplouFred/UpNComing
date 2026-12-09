@@ -6,7 +6,7 @@ Rules (SPEC.md §1 "Buying and the people's fund"):
     by the most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
   - Every PAYOUT_EVERY_DAYS, PAYOUT_SHARE of every token the fund holds is paid out, in those
     tokens, to wallets that bought through us and still hold.
-    Score = fee × share still held × min(days held / 30, 1).
+    Score = fee × share still held × min(days held / HOLD_DAYS, 1): full after one payout week.
   - Lifetime payouts to a wallet never exceed PAYOUT_CAP of the fees it paid, so farming payouts by
     paying fees always loses money.
 
@@ -39,7 +39,7 @@ PAYOUT_EVERY_DAYS = 7
 PAYOUT_SHARE = 0.50  # of each fund holding, per round
 PAYOUT_CAP = 0.50  # lifetime payouts ÷ lifetime fees, per wallet. Must stay below 1.
 TOKEN_CAP = 0.20  # most of one round's buy budget that goes to a single token
-HOLD_DAYS = 30
+HOLD_DAYS = 7  # matches PAYOUT_EVERY_DAYS: a buy counts in full after one week held
 USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 WSOL = "So11111111111111111111111111111111111111112"
 TOKEN_PROGRAMS = (

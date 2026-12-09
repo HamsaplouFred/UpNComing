@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { seal, siwsMessage, unseal, verifySignature } from "./auth";
 import { base58Decode, base58Encode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
-import { parsePairs } from "./holdings";
+import { jupPrices, parsePairs } from "./holdings";
 import { VersionedTransaction } from "@solana/web3.js";
 import { FEE_WALLET, FUND_WALLET, feeSplit } from "./fees";
 import { assemble, execute, order, paysOurFees } from "./jupiter";
@@ -84,6 +84,10 @@ describe("swap", () => {
 });
 
 describe("prices", () => {
+  test("Jupiter fallback keeps only real prices", async () => {
+    const fake = (async () => Response.json({ A: { usdPrice: 2 }, B: null, C: { usdPrice: 0 } })) as unknown as typeof fetch;
+    expect([...(await jupPrices(["A", "B", "C"], fake))]).toEqual([["A", 2]]);
+  });
   test("each token takes the price of its deepest pool; no price means absent, not 0", () => {
     const m = parsePairs([
       { baseToken: { address: "A", symbol: "AAA" }, priceUsd: "1", liquidity: { usd: 10 } },

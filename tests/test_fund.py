@@ -19,12 +19,12 @@ NOW = datetime(2026, 12, 31, tzinfo=UTC)
 OLD = NOW - timedelta(days=40)
 
 
-def test_score_counts_only_what_is_still_held_and_grows_over_30_days():
+def test_score_counts_only_what_is_still_held_and_is_full_after_one_payout_week():
     buys = [
         Buy("holder", "A", 100, 10.0, OLD),
         Buy("seller", "A", 100, 10.0, OLD),
         Buy("half", "A", 100, 10.0, OLD),
-        Buy("new", "A", 100, 10.0, NOW - timedelta(days=15)),
+        Buy("new", "A", 100, 10.0, NOW - timedelta(days=3.5)),
     ]
     bal = {("holder", "A"): 100, ("seller", "A"): 0, ("half", "A"): 50, ("new", "A"): 100}
     s = scores(buys, bal, NOW)
