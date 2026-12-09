@@ -8,7 +8,9 @@ export function usd(n: number | null | undefined, opts: { compact?: boolean } = 
       maximumFractionDigits: n >= 1e6 ? 1 : 0,
     }).format(n);
   }
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+  // Cents under $100, so small balances (a new fund, a small bag) never read as $0.
+  const digits = n !== 0 && Math.abs(n) < 100 ? 2 : 0;
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }
 
 // A raise amount as a fact: launchpads report $0 for raises that took no money, which is not the same as unknown.

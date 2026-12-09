@@ -1,21 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { seal, siwsMessage, unseal, verifySignature } from "./auth";
-import { base58Decode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
-import { parsePairs } from "./holdings";
-import { execute, order } from "./jupiter";
-
-const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-function base58Encode(bytes: Uint8Array): string {
-  let n = 0n;
-  for (const b of bytes) n = n * 256n + BigInt(b);
-  let s = "";
-  for (; n > 0n; n /= 58n) s = B58[Number(n % 58n)] + s;
-  for (const b of bytes) {
-    if (b !== 0) break;
-    s = "1" + s;
-  }
-  return s;
-}
+import { base58Decode, base58Encode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
+import { jupPrices, parsePairs } from "./holdings";
+import { VersionedTransaction } from "@solana/web3.js";
+import { execute, feeAccount, order, paysOurFees } from "./jupiter";
 
 describe("bytes", () => {
   test("base58 decodes Solana addresses to 32 bytes", () => {
@@ -56,33 +44,70 @@ describe("sessions", () => {
 });
 
 describe("swap", () => {
-  test("order asks Jupiter for SOL → token with our referral fee", async () => {
-    let url = "";
-    const fake = (async (u: string) => {
-      url = u;
-      return Response.json({ transaction: "AQID", requestId: "r1", inAmount: "100000000", outAmount: "5" });
+  const TAKER = "7R8gFcAKVz4Bh6Q2KsJjuPNfH7cG6m3ZKDDfSiaJYqEk";
+  const FEE_ACCT = feeAccount().toBase58();
+  const build = {
+    outAmount: "5",
+    swapInstruction: {
+      programId: "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      accounts: [
+        { pubkey: TAKER, isSigner: true, isWritable: true },
+        { pubkey: FEE_ACCT, isSigner: false, isWritable: true },
+      ],
+      data: "AQID",
+    },
+    blockhashWithMetadata: { blockhash: Array(32).fill(1) },
+  };
+  // Jupiter answers `jupiter`; the RPC says the fee account exists or not and simulates fine.
+  const fake = (jupiter: Response, feeAccountExists: boolean, urls: string[] = []) =>
+    (async (u: string, init?: RequestInit) => {
+      urls.push(u);
+      if (u.includes("jup.ag")) return jupiter.clone();
+      const m = JSON.parse(String(init?.body)).method;
+      const result = m === "getAccountInfo" ? { value: feeAccountExists ? {} : null } : { value: { err: null, unitsConsumed: 100_000 } };
+      return Response.json({ result });
     }) as unknown as typeof fetch;
-    const o = await order({ mint: "MINT", lamports: 100_000_000, taker: "TAKER" }, fake);
-    const q = new URL(url).searchParams;
-    expect(q.get("inputMint")).toBe("So11111111111111111111111111111111111111112");
-    expect(q.get("outputMint")).toBe("MINT");
-    expect(q.get("taker")).toBe("TAKER");
-    expect(q.get("amount")).toBe("100000000");
-    if (process.env.NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT) {
-      expect(q.get("referralAccount")).toBe(process.env.NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT);
-      expect(q.get("referralFee")).toBe("100");
-    }
-    expect(o.requestId).toBe("r1");
+
+  test("the fee goes to the fund's wrapped-SOL account inside Jupiter's swap, with no transfers of our own", async () => {
+    expect(FEE_ACCT).toBe("8g3Lvdj8jeAewxk7oijRn6xLoK4jFbGLrzpY4Xa4Ab1a"); // our wallet's wSOL account
+    const urls: string[] = [];
+    const o = await order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 100_000_000, taker: TAKER }, fake(Response.json(build), true, urls));
+    const q = new URL(urls.find((u) => u.includes("/build"))!).searchParams;
+    expect([q.get("platformFeeBps"), q.get("feeAccount"), q.get("amount"), q.get("taker")]).toEqual(["500", FEE_ACCT, "100000000", TAKER]);
+    const msg = VersionedTransaction.deserialize(Buffer.from(o.transaction, "base64")).message;
+    const keys = msg.staticAccountKeys.map((k) => k.toBase58());
+    expect(keys[0]).toBe(TAKER); // the buyer pays the network fee and signs
+    expect(keys).not.toContain("11111111111111111111111111111111"); // no plain SOL transfers
+    expect(paysOurFees(Buffer.from(o.transaction, "base64"))).toBe(true);
   });
+
+  test("the first buy creates the fee account; later buys don't", async () => {
+    const first = await order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 1e8, taker: TAKER }, fake(Response.json(build), false));
+    const keys = VersionedTransaction.deserialize(Buffer.from(first.transaction, "base64")).message.staticAccountKeys.map((k) => k.toBase58());
+    expect(keys).toContain("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+  });
+
+  test("execute waits for confirmation and reports on-chain failure", async () => {
+    const rpcFake = (status: unknown) =>
+      (async (_u: string, init: RequestInit) => {
+        const m = JSON.parse(String(init.body)).method;
+        return Response.json({ result: m === "sendTransaction" ? "SIG" : { value: [status] } });
+      }) as unknown as typeof fetch;
+    expect(await execute("AQID", rpcFake({ confirmationStatus: "confirmed", err: null }), 0)).toEqual({ ok: true, signature: "SIG", error: null });
+    expect((await execute("AQID", rpcFake({ confirmationStatus: "confirmed", err: { x: 1 } }), 0)).ok).toBe(false);
+  });
+
   test("Jupiter errors surface as messages", async () => {
-    const noRoute = (async () => Response.json({ transaction: null, errorMessage: "No route" })) as unknown as typeof fetch;
-    expect(order({ mint: "M", lamports: 1, taker: "T" }, noRoute)).rejects.toThrow("No route");
-    const down = (async () => new Response("{}", { status: 500 })) as unknown as typeof fetch;
-    expect(execute("AQID", "r1", down)).rejects.toThrow("Jupiter HTTP 500");
+    const noRoute = fake(Response.json({ errorMessage: "No route" }, { status: 400 }), true);
+    expect(order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 1_000_000, taker: TAKER }, noRoute)).rejects.toThrow("No route");
   });
 });
 
 describe("prices", () => {
+  test("Jupiter fallback keeps only real prices", async () => {
+    const fake = (async () => Response.json({ A: { usdPrice: 2 }, B: null, C: { usdPrice: 0 } })) as unknown as typeof fetch;
+    expect([...(await jupPrices(["A", "B", "C"], fake))]).toEqual([["A", 2]]);
+  });
   test("each token takes the price of its deepest pool; no price means absent, not 0", () => {
     const m = parsePairs([
       { baseToken: { address: "A", symbol: "AAA" }, priceUsd: "1", liquidity: { usd: 10 } },

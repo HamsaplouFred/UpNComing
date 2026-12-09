@@ -19,12 +19,12 @@ NOW = datetime(2026, 12, 31, tzinfo=UTC)
 OLD = NOW - timedelta(days=40)
 
 
-def test_score_counts_only_what_is_still_held_and_grows_over_30_days():
+def test_score_counts_only_what_is_still_held_and_is_full_after_one_payout_week():
     buys = [
         Buy("holder", "A", 100, 10.0, OLD),
         Buy("seller", "A", 100, 10.0, OLD),
         Buy("half", "A", 100, 10.0, OLD),
-        Buy("new", "A", 100, 10.0, NOW - timedelta(days=15)),
+        Buy("new", "A", 100, 10.0, NOW - timedelta(days=3.5)),
     ]
     bal = {("holder", "A"): 100, ("seller", "A"): 0, ("half", "A"): 50, ("new", "A"): 100}
     s = scores(buys, bal, NOW)
@@ -105,6 +105,17 @@ def test_parse_swap_reads_buyer_token_and_fee():
     assert parse_swap(_tx("MintA", 500, 0.0), FEE_ACCT, {"MintA"}) is None  # we earned no fee
 
 
+def test_parse_swap_reads_the_fee_paid_into_the_fund_wallet():
+    tx = _tx("MintA", 500, 0.0)
+    tx["meta"] |= {"preBalances": [10**9, 0, 0, 0], "postBalances": [0, 0, 2_000_000, 0]}
+    row = parse_swap(tx, FEE_ACCT, {"MintA"}, fund_wallet=True)
+    assert row and row["fee_mint"] == fund.WSOL
+    assert row["fee_amount"] == pytest.approx(0.005)  # the fund's 0.002 SOL is 40% of the fee
+    # the fund paying out from itself is not a buy
+    tx["transaction"]["message"]["accountKeys"][2]["signer"] = True
+    assert parse_swap(tx, FEE_ACCT, {"MintA"}, fund_wallet=True) is None
+
+
 def test_sync_plan_and_record_a_round(session):
     load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
     session.commit()
@@ -151,9 +162,9 @@ def test_sync_plan_and_record_a_round(session):
     assert (swap.wallet, swap.mint, swap.fee_usd) == (BUYER, mint, pytest.approx(20.0))
 
     buy_run = fund.plan_round(session, http, r, settings, now=OLD + timedelta(days=1))
-    assert buy_run["move_to_fund_usd"] == 8.0  # 40% of 20 USD of fees in the last 3 days
+    assert buy_run["fund_budget_usd"] == 8.0  # 40% of 20 USD of fees in the last 3 days
     plan = fund.plan_round(session, http, r, settings, now=NOW)
-    assert plan["move_to_fund_usd"] == 0.0  # that fee is older than 3 days
+    assert plan["fund_budget_usd"] == 0.0  # that fee is older than 3 days
     assert plan["round"] == "2026-W53" and plan["payouts_due"]
     assert plan["holders"] == {mint: 1}
     # fund holds 1000 tokens ($10); half ($5) is paid out, under the buyer's $10 limit

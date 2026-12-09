@@ -48,7 +48,8 @@ export function HoldingsTable({
             checkedAt={checkedAt}
           />
           , prices from DexScreener{" "}
-          <Source url="https://dexscreener.com/solana" checkedAt={checkedAt} />
+          <Source url="https://dexscreener.com/solana" checkedAt={checkedAt} /> or, when it has none, Jupiter{" "}
+          <Source url="https://jup.ag" checkedAt={checkedAt} />
         </caption>
         <thead>
           <tr className="text-left text-muted">

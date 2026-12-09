@@ -58,7 +58,7 @@ export async function tokenBalances(owner: string, fetcher: typeof fetch = fetch
   return parseBalances(results);
 }
 
-async function rpc<T>(method: string, params: unknown[], fetcher: typeof fetch = fetch): Promise<T> {
+export async function rpc<T>(method: string, params: unknown[], fetcher: typeof fetch = fetch): Promise<T> {
   const res = await fetcher(rpcUrl(), {
     method: "POST",
     headers: { "content-type": "application/json" },

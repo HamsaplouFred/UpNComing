@@ -44,6 +44,23 @@ export async function dexPrices(mints: string[], fetcher: typeof fetch = fetch):
   return parsePairs(pages.flat());
 }
 
+// Jupiter's price API: the fallback when DexScreener gives no price (it fails from the live Worker for
+// reasons we can't see; Jupiter is already reachable there for swaps).
+const JUP_PRICES_URL = () => (process.env.JUP_API_KEY ? "https://api.jup.ag/price/v3?ids=" : "https://lite-api.jup.ag/price/v3?ids=");
+
+export async function jupPrices(mints: string[], fetcher: typeof fetch = fetch): Promise<Map<string, number>> {
+  const list = [...new Set(mints)].slice(0, MAX_PRICED);
+  const headers: Record<string, string> = process.env.JUP_API_KEY ? { "x-api-key": process.env.JUP_API_KEY } : {};
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(list.length / 50) }, (_, i) => list.slice(i * 50, i * 50 + 50)).map(async (c) => {
+      const res = await fetcher(JUP_PRICES_URL() + c.join(","), { headers, next: { revalidate: 60 } } as RequestInit);
+      if (!res.ok) throw new Error(`Jupiter price HTTP ${res.status}`);
+      return (await res.json()) as Record<string, { usdPrice?: number } | null>;
+    }),
+  );
+  return new Map(pages.flatMap((pg) => Object.entries(pg).flatMap(([m, v]) => (v?.usdPrice && v.usdPrice > 0 ? [[m, v.usdPrice] as const] : []))));
+}
+
 /** Balances with values. `first` mints (covered tokens) are priced first and listed first. */
 export async function holdings(owner: string, first: Set<string> = new Set()): Promise<{ items: Holding[]; checkedAt: string; pricesOk: boolean }> {
   const [tokens, sol] = await Promise.all([tokenBalances(owner), solBalance(owner)]);
@@ -58,9 +75,19 @@ export async function holdings(owner: string, first: Set<string> = new Set()): P
   } catch {
     pricesOk = false;
   }
+  const missing = toPrice.filter((m) => !prices.has(m));
+  if (missing.length) {
+    try {
+      const jup = await jupPrices(missing);
+      prices = new Map([...prices, ...[...jup].map(([m, usd]) => [m, { usd, symbol: m === SOL_MINT ? "SOL" : "" }] as const)]);
+      pricesOk = true;
+    } catch {
+      // keep what DexScreener gave; unpriced holdings show Unknown, never $0
+    }
+  }
   const items = all.map((b) => {
     const p = prices.get(b.mint === NATIVE ? SOL_MINT : b.mint);
-    return { ...b, symbol: b.mint === NATIVE ? "SOL" : (p?.symbol ?? null), usd: p ? b.amount * p.usd : null };
+    return { ...b, symbol: b.mint === NATIVE ? "SOL" : p?.symbol || null, usd: p ? b.amount * p.usd : null };
   });
   items.sort((a, b) => order(a.mint) - order(b.mint) || (b.usd ?? -1) - (a.usd ?? -1));
   return { items, checkedAt, pricesOk };

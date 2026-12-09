@@ -37,6 +37,8 @@ describe("format", () => {
     expect(usd(1096878)).toBe("$1,096,878");
     expect(usd(1096878, { compact: true })).toBe("$1.1M");
     expect(usd(null)).toBe("Unknown");
+    expect(usd(0.241)).toBe("$0.24"); // small balances never read as $0
+    expect(usd(0)).toBe("$0");
     expect(raised(0)).toBe("Nothing raised");
     expect(raised(0.11)).toBe("Under $1");
     expect(raised(250000)).toBe("$250K");

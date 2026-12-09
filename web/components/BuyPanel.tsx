@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { fromBase64, toBase64 } from "@/lib/bytes";
-import { FEE_BPS, MAX_SOL, MIN_SOL, REFERRAL, SOL_MINT } from "@/lib/fees";
+import { FEE_BPS, FEE_OWNER, FUND_SHARE, MAX_SOL, MIN_SOL, SOL_MINT } from "@/lib/fees";
 import { WalletPicker } from "./WalletButton";
-import { connect, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
+import { connect, signAndSend, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
 
 // The one "buy" on the site (CLAUDE.md): identical on every project with a pool, never ranked or worded as advice.
-// Our server asks Jupiter for the swap with our referral fee; the visitor's own wallet signs it; Jupiter lands it.
+// Our server asks Jupiter for the swap with our fee inside it; the visitor's own wallet signs and sends it.
 
 const jupiterUrl = (mint: string) => `https://jup.ag/swap?sell=${SOL_MINT}&buy=${mint}`;
 const amountFmt = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
 
 type Phase = "idle" | "wallet" | "quoting" | "signing" | "sending" | "done" | "failed";
 type Result = { signature: string | null; received: string | null };
-type OrderReply = { transaction: string; requestId: string; outAmount: string; outDecimals: number; error?: string };
+type OrderReply = { transaction: string; outAmount: string; outDecimals: number; error?: string };
 
 async function call<T>(res: Promise<Response>): Promise<T> {
   const r = await res;
@@ -47,14 +47,13 @@ export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null
       const q = new URLSearchParams({ mint, taker, lamports: String(lamports) });
       const o = await call<OrderReply>(fetch(`/api/swap/order?${q}`));
       setPhase("signing");
-      const signed = await signTransaction(fromBase64(o.transaction));
+      const tx = fromBase64(o.transaction);
+      // Wallets that can send it themselves do (Phantom asks for this); we then only wait for it.
+      const sent = await signAndSend(tx);
+      const body = sent ? { signature: toBase64(sent) } : { signedTransaction: toBase64(await signTransaction(tx)) };
       setPhase("sending");
       const r = await call<{ signature: string | null; outAmount: string | null }>(
-        fetch("/api/swap/execute", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ signedTransaction: toBase64(signed), requestId: o.requestId }),
-        }),
+        fetch("/api/swap/execute", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
       );
       const raw = Number(r.outAmount ?? o.outAmount);
       setResult({ signature: r.signature, received: raw > 0 ? amountFmt.format(raw / 10 ** o.outDecimals) : null });
@@ -136,11 +135,11 @@ export function BuyNote() {
   return (
     <p className="mt-2 text-xs text-muted">
       Swaps run through Jupiter from your own wallet; UpNComing never holds your funds or keys.
-      {REFERRAL && (
+      {FEE_OWNER && FEE_BPS > 0 && (
         <>
           {" "}
-          We charge {FEE_BPS / 100}%, and 40% of what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back
-          to buyers who hold.
+          We charge {FEE_BPS / 100}% of the SOL you pay, taken by Jupiter inside the swap, and {FUND_SHARE * 100}% of it is paid automatically every hour to
+          the <Link href="/fund">people&apos;s fund</Link>, paid back to buyers who hold.
         </>
       )}{" "}
       Not advice.

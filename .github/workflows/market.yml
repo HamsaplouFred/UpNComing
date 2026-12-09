@@ -14,14 +14,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The fee sweep: pays the fee wallet's new wSOL fees 60% to our personal wallet, 40% to the fund
+  # (web/lib/sweep.ts). FEE_WALLET_KEY is the fee wallet's key; keep only gas money in that wallet.
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FEE_WALLET_KEY: ${{ secrets.FEE_WALLET_KEY }}
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.FEE_WALLET_KEY != ''  # skip quietly until the FEE_WALLET_KEY secret is set
+      - uses: oven-sh/setup-bun@v2
+        if: env.FEE_WALLET_KEY != ''
+      - run: bun install --frozen-lockfile && bun scripts/sweep.ts
+        if: env.FEE_WALLET_KEY != ''
+        working-directory: web
+
   market:
     runs-on: ubuntu-latest
     timeout-minutes: 30 # a full run took 15 min on 2026-12-08; 20 left too little headroom
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
-      # Our Jupiter referral fee accounts (SOL, USDC): public addresses, read by `fund sync`.
-      FUND_FEE_TOKEN_ACCOUNTS: CuAbsCNdTbY8GNSsbUHHmZxpuDogSHTubJWq3aRSohjt,23RikwRUj1ZzayBNM7DPtuy9q9xXzUXzCxyExRqj9GnU
+      # Fee accounts read by `fund sync` (public addresses): our wallet's wrapped-SOL account, which
+      # Jupiter pays each swap's whole fee into, then the old Jupiter referral accounts (SOL, USDC).
+      # FUND_WALLET is read too, for the two swaps of 2026-12-09 that paid it in plain SOL.
+      FUND_FEE_TOKEN_ACCOUNTS: 8g3Lvdj8jeAewxk7oijRn6xLoK4jFbGLrzpY4Xa4Ab1a,CuAbsCNdTbY8GNSsbUHHmZxpuDogSHTubJWq3aRSohjt,23RikwRUj1ZzayBNM7DPtuy9q9xXzUXzCxyExRqj9GnU
+      FUND_WALLET: AoPwnM8nFQyy2Ey9jU6TdVS5YjAcHSPsYF2hhQ3YtqXm
       HTTP_CACHE_TTL: "0"
     steps:
       - uses: actions/checkout@v4
