@@ -191,8 +191,9 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
 5. **Buying and the people's fund (optional):** set `NEXT_PUBLIC_FUND_WALLET` in `web/.env.production`
    and `NEXT_PUBLIC_FEE_OWNER` (our wallet; optionally `NEXT_PUBLIC_FEE_BPS`, default 500 = 5%).
    Jupiter takes the fee inside each swap into that wallet's wrapped-SOL account (the first buy creates
-   it). Store that wallet's private key as the `FEE_WALLET_KEY` GitHub secret and keep only ~0.01 SOL
-   in it: the hourly sweep pays 60% to our personal wallet and 40% to the fund. Then:
+   it). The `fee-sweep` Worker pays 60% to our personal wallet and 40% to the fund every 5 minutes:
+   in `web/`, `bunx wrangler secret put FEE_WALLET_KEY -c wrangler.sweep.jsonc` (that wallet's private
+   key; keep only ~0.01 SOL in it), then `bun run deploy:sweep`. Then:
    - put `FUND_WALLET` in `.github/workflows/market.yml` (the hourly `fund sync` reads buys from it)
      and in your local `.env` for `cli fund plan`;
    - every 3 days: `cli fund plan --out round.json` and send its buys from the fund wallet yourself;

@@ -138,7 +138,7 @@ export function BuyNote() {
       {FEE_OWNER && FEE_BPS > 0 && (
         <>
           {" "}
-          We charge {FEE_BPS / 100}% of the SOL you pay, taken by Jupiter inside the swap, and {FUND_SHARE * 100}% of it is paid automatically every hour to
+          We charge {FEE_BPS / 100}% of the SOL you pay, taken by Jupiter inside the swap, and {FUND_SHARE * 100}% of it is paid automatically every few minutes to
           the <Link href="/fund">people&apos;s fund</Link>, paid back to buyers who hold.
         </>
       )}{" "}

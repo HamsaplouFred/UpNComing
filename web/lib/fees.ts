@@ -6,7 +6,7 @@ export const FEE_BPS = Math.min(1000, Math.max(0, Number(process.env.NEXT_PUBLIC
 // The people's fund wallet (/fund reads its balance on-chain).
 export const FUND_WALLET = process.env.NEXT_PUBLIC_FUND_WALLET ?? "";
 // Who the fee goes to: the owner of the wrapped-SOL account Jupiter pays the fee into (our wallet in production).
-// The hourly sweep (lib/sweep.ts) then pays FUND_SHARE of it to the fund. Unset = the fund wallet.
+// The fee sweep (lib/sweep.ts, every 5 minutes) then pays FUND_SHARE of it to the fund. Unset = the fund wallet.
 export const FEE_OWNER = process.env.NEXT_PUBLIC_FEE_OWNER || FUND_WALLET;
 export const FUND_SHARE = 0.4; // keep in step with collectors/fund.py FUND_SHARE
 // Smallest and largest buy the panel accepts, in SOL.

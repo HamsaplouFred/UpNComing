@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The fee sweep (workers/sweep.ts), apart from the site so a site deploy never touches it.
+  "name": "fee-sweep",
+  "main": "workers/sweep.ts",
+  "compatibility_date": "2026-11-01",
+  // nodejs_compat: Buffer for @solana/web3.js, and secrets in process.env for lib/solana.ts (HELIUS_API_KEY).
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+  // Secrets (set with `bunx wrangler secret put NAME -c wrangler.sweep.jsonc`): FEE_WALLET_KEY, HELIUS_API_KEY.
+}

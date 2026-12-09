@@ -1,11 +1,14 @@
 /**
- * The hourly fee sweep (scripts/sweep.ts, run by .github/workflows/market.yml). Jupiter pays each swap fee as wrapped
+ * The fee sweep, run every 5 minutes by the fee-sweep Worker (workers/sweep.ts; by hand: scripts/sweep.ts). Jupiter pays each swap fee as wrapped
  * SOL into the fee wallet's wSOL account; one sweep transaction unwraps it all, sends FUND_SHARE to the people's fund
  * and the rest to our personal wallet, and reopens the wSOL account for the next fees. The destinations are fixed
  * here, not read from settings, so the fee wallet's key (the only secret) can't be pointed anywhere else by config.
  */
-import { ComputeBudgetProgram, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { base58Decode } from "@/lib/bytes";
 import { FUND_SHARE, SOL_MINT } from "@/lib/fees";
+import { execute } from "@/lib/jupiter";
+import { rpc } from "@/lib/solana";
 
 export const FEE_WALLET = "4bggahoQ8XM3eD79urk1sWvH1kX4Fk8MZJg5btjFcEjD"; // Jupiter pays fees here; its key sweeps
 export const PERSONAL_WALLET = "7R8gFcAKX278JhrN2B8fr2wwUU6zfJJDBN9hJPLGuRmW"; // gets 1 - FUND_SHARE
@@ -62,4 +65,31 @@ export function sweepTx(lamports: number, blockhash: string): Transaction {
     }),
   );
   return tx;
+}
+
+/** The fee wallet's key: Phantom's base58 export, or a JSON array of 64 bytes. */
+export function feeWalletKey(raw: string): Keypair {
+  const t = raw.trim();
+  const bytes = t.startsWith("[") ? Uint8Array.from(JSON.parse(t) as number[]) : base58Decode(t);
+  if (bytes.length !== 64) throw new Error(`expected a 64-byte key, got ${bytes.length} bytes`);
+  const key = Keypair.fromSecretKey(bytes);
+  if (key.publicKey.toBase58() !== FEE_WALLET) throw new Error(`that is the key of ${key.publicKey.toBase58()}, not the fee wallet ${FEE_WALLET}`);
+  return key;
+}
+
+/** One sweep: pays out the fee wallet's wSOL fees if there are at least MIN_SWEEP_LAMPORTS. Returns what it did; throws on failure. */
+export async function runSweep(rawKey: string): Promise<string> {
+  const key = feeWalletKey(rawKey);
+  const account = wsolAccount(FEE_WALLET).toBase58();
+  // A missing account (no fees since the last sweep closed and reopened it) reads as 0.
+  const bal = await rpc<{ value: { amount: string } }>("getTokenAccountBalance", [account]).catch(() => null);
+  const lamports = Number(bal?.value.amount ?? 0);
+  if (lamports < MIN_SWEEP_LAMPORTS) return `${lamports} lamports of wSOL fees in ${account}, under ${MIN_SWEEP_LAMPORTS}: nothing to sweep`;
+  const { value } = await rpc<{ value: { blockhash: string } }>("getLatestBlockhash", [{ commitment: "confirmed" }]);
+  const tx = sweepTx(lamports, value.blockhash);
+  tx.sign(key);
+  const r = await execute(tx.serialize().toString("base64"));
+  if (!r.ok) throw new Error(`sweep failed: ${r.error}${r.signature ? ` https://solscan.io/tx/${r.signature}` : ""}`);
+  const { personal, fund } = sweepSplit(lamports);
+  return `Swept ${lamports / 1e9} SOL of fees: ${personal / 1e9} to us, ${fund / 1e9} to the fund. https://solscan.io/tx/${r.signature}`;
 }

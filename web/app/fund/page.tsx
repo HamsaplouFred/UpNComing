@@ -170,7 +170,7 @@ export default async function FundPage() {
         <ol className="stratum-body fund-steps">
           <li>
             <b className="fund-step-figure">{FEE_SHARE}%</b>
-            <span>of every swap fee goes into the fund. Jupiter collects the fee inside the swap, and every hour the fund&apos;s share is paid into it automatically.</span>
+            <span>of every swap fee goes into the fund. Jupiter collects the fee inside the swap, and every 5 minutes the fund&apos;s share is paid into it automatically.</span>
           </li>
           <li>
             <b className="fund-step-figure">{BUY_DAYS} days</b>

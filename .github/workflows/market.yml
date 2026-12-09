@@ -14,23 +14,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The fee sweep: pays the fee wallet's new wSOL fees 60% to our personal wallet, 40% to the fund
-  # (web/lib/sweep.ts). FEE_WALLET_KEY is the fee wallet's key; keep only gas money in that wallet.
-  sweep:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      FEE_WALLET_KEY: ${{ secrets.FEE_WALLET_KEY }}
-      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        if: env.FEE_WALLET_KEY != ''  # skip quietly until the FEE_WALLET_KEY secret is set
-      - uses: oven-sh/setup-bun@v2
-        if: env.FEE_WALLET_KEY != ''
-      - run: bun install --frozen-lockfile && bun scripts/sweep.ts
-        if: env.FEE_WALLET_KEY != ''
-        working-directory: web
-
   market:
     runs-on: ubuntu-latest
     timeout-minutes: 30 # a full run took 15 min on 2026-12-08; 20 left too little headroom

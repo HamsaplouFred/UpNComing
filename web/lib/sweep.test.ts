@@ -20,3 +20,12 @@ describe("fee sweep", () => {
     expect(tx.feePayer?.toBase58()).toBe(FEE_WALLET);
   });
 });
+
+describe("fee wallet key", () => {
+  test("refuses a key that isn't the fee wallet's", async () => {
+    const { Keypair } = await import("@solana/web3.js");
+    const { feeWalletKey } = await import("@/lib/sweep");
+    expect(() => feeWalletKey(JSON.stringify(Array.from(Keypair.generate().secretKey)))).toThrow("not the fee wallet");
+    expect(() => feeWalletKey("[1,2]")).toThrow("64-byte");
+  });
+});
