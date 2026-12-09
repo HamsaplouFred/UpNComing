@@ -14,6 +14,7 @@ import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import quote
 
 from sqlalchemy import select
 
@@ -40,6 +41,26 @@ TEMPLATE_PHRASES = (
     "# turborepo starter",
 )
 _LAST_PAGE_RE = re.compile(r'[?&]page=(\d+)[^>]*>;\s*rel="last"')
+
+
+OWNER_CANDIDATES = 5  # search hits checked per name
+
+
+def find_owner(get: Callable[[str], Any], project: Project) -> str | None:
+    """A GitHub user or org for a project that has none on file, accepted only when its own profile
+    names the project's website or X handle: a name match alone is never enough."""
+    from collectors.sources.founders import points_to  # founders imports this module
+
+    for term in sorted({t for t in (project.name, project.x_handle) if t and len(t) >= 3}):
+        found = get(f"/search/users?q={quote(term)}&per_page={OWNER_CANDIDATES}")
+        for hit in (found.json().get("items") or [])[:OWNER_CANDIDATES] if found.ok else []:
+            acct = get(f"/users/{hit['login']}")
+            if acct.ok:
+                a = acct.json()
+                if points_to(project, a.get("bio"), a.get("blog"), a.get("company"),
+                             a.get("twitter_username")):  # fmt: skip
+                    return a["login"]
+    return None
 
 
 def gh_headers(token: str | None, raw: bool = False) -> dict[str, str]:
@@ -220,6 +241,23 @@ class GitHubCollector(Collector):
 
     def collect(self, ctx: Context, project: Project) -> None:
         owners, linked = self._owners_and_links(ctx, project)
+        has_repos = ctx.session.scalar(
+            select(Repo.id).where(Repo.project_id == project.id).limit(1)
+        )
+        if not owners and not linked and not has_repos:
+            found = find_owner(lambda path: self._get(ctx, path), project)
+            if found:
+                project.github_owner = found
+                owners.add(found)
+                ctx.record(
+                    project,
+                    kind="check",
+                    category="code",
+                    key="code.github_owner_found",
+                    value={"owner": found, "how": "its profile names the project's site or X"},
+                    source_url=f"https://github.com/{found}",
+                    collector=NAME,
+                )
         for owner, name in linked:
             self._ensure_repo(ctx, project, owner, name)
 
