@@ -1,23 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { seal, siwsMessage, unseal, verifySignature } from "./auth";
-import { base58Decode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
+import { base58Decode, base58Encode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
 import { parsePairs } from "./holdings";
 import { VersionedTransaction } from "@solana/web3.js";
 import { FEE_WALLET, FUND_WALLET, feeSplit } from "./fees";
 import { assemble, execute, order, paysOurFees } from "./jupiter";
-
-const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-function base58Encode(bytes: Uint8Array): string {
-  let n = 0n;
-  for (const b of bytes) n = n * 256n + BigInt(b);
-  let s = "";
-  for (; n > 0n; n /= 58n) s = B58[Number(n % 58n)] + s;
-  for (const b of bytes) {
-    if (b !== 0) break;
-    s = "1" + s;
-  }
-  return s;
-}
 
 describe("bytes", () => {
   test("base58 decodes Solana addresses to 32 bytes", () => {

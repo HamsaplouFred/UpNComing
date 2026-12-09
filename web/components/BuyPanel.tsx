@@ -5,7 +5,7 @@ import { useState } from "react";
 import { fromBase64, toBase64 } from "@/lib/bytes";
 import { FEE_BPS, FEE_WALLET, FUND_SHARE, MAX_SOL, MIN_SOL, SOL_MINT } from "@/lib/fees";
 import { WalletPicker } from "./WalletButton";
-import { connect, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
+import { connect, signAndSend, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
 
 // The one "buy" on the site (CLAUDE.md): identical on every project with a pool, never ranked or worded as advice.
 // Our server builds the swap from Jupiter's route plus our fee transfers; the visitor's own wallet signs it; we send it.
@@ -47,14 +47,13 @@ export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null
       const q = new URLSearchParams({ mint, taker, lamports: String(lamports) });
       const o = await call<OrderReply>(fetch(`/api/swap/order?${q}`));
       setPhase("signing");
-      const signed = await signTransaction(fromBase64(o.transaction));
+      const tx = fromBase64(o.transaction);
+      // Wallets that can send it themselves do (Phantom asks for this); we then only wait for it.
+      const sent = await signAndSend(tx);
+      const body = sent ? { signature: toBase64(sent) } : { signedTransaction: toBase64(await signTransaction(tx)) };
       setPhase("sending");
       const r = await call<{ signature: string | null; outAmount: string | null }>(
-        fetch("/api/swap/execute", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ signedTransaction: toBase64(signed) }),
-        }),
+        fetch("/api/swap/execute", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
       );
       const raw = Number(r.outAmount ?? o.outAmount);
       setResult({ signature: r.signature, received: raw > 0 ? amountFmt.format(raw / 10 ** o.outDecimals) : null });

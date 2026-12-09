@@ -138,13 +138,18 @@ export function paysOurFees(signed: Uint8Array): boolean {
 
 export type Executed = { ok: boolean; signature: string | null; error: string | null };
 
-/** Send a wallet-signed swap through our RPC and wait up to ~45 s for it to confirm. */
+/** Send a wallet-signed swap through our RPC and wait for it to confirm. */
 export async function execute(signedBase64: string, fetcher: typeof fetch = fetch, pollMs = 1500): Promise<Executed> {
   const signature = await rpc<string>(
     "sendTransaction",
     [signedBase64, { encoding: "base64", skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 }],
     fetcher,
   );
+  return confirm(signature, fetcher, pollMs);
+}
+
+/** Wait up to ~45 s for a sent swap to confirm. */
+export async function confirm(signature: string, fetcher: typeof fetch = fetch, pollMs = 1500): Promise<Executed> {
   for (let i = 0; i < 30; i++) {
     const r = await rpc<{ value: ({ confirmationStatus?: string; err: unknown } | null)[] }>(
       "getSignatureStatuses",

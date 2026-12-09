@@ -16,6 +16,10 @@ type Features = {
   "solana:signTransaction": {
     signTransaction(input: { account: Account; transaction: Uint8Array; chain?: string }): Promise<{ signedTransaction: Uint8Array }[]>;
   };
+  "solana:signAndSendTransaction"?: SignAndSend;
+};
+type SignAndSend = {
+  signAndSendTransaction(input: { account: Account; transaction: Uint8Array; chain: string }): Promise<{ signature: Uint8Array }[]>;
 };
 export type Wallet = { name: string; icon: string; chains: readonly string[]; accounts: readonly Account[]; features: Partial<Features> };
 
@@ -105,6 +109,18 @@ export async function signTransaction(transaction: Uint8Array): Promise<Uint8Arr
   const [out] = await wallet.features["solana:signTransaction"]!.signTransaction({ account, transaction, chain: "solana:mainnet" });
   if (!out) throw new Error("The wallet didn't sign.");
   return out.signedTransaction;
+}
+
+/** Let the wallet sign and send it itself, as Phantom asks dapps to (its safety check trusts this path
+ * more). Returns the signature, or null when the wallet can only sign. */
+export async function signAndSend(transaction: Uint8Array): Promise<Uint8Array | null> {
+  const { wallet, account } = state;
+  if (!wallet || !account) throw new Error("Connect a wallet first.");
+  const send = wallet.features["solana:signAndSendTransaction"];
+  if (!send) return null;
+  const [out] = await send.signAndSendTransaction({ account, transaction, chain: "solana:mainnet" });
+  if (!out) throw new Error("The wallet didn't send the swap.");
+  return out.signature;
 }
 
 /** Wallet errors are often objects with a message; a user saying no is the common case. */
