@@ -1,7 +1,8 @@
 """The people's fund: who bought through our swap, what the fund buys, and who gets paid what.
 
 Rules (SPEC.md §1 "Buying and the people's fund"):
-  - FUND_SHARE of our swap fees go to the fund; every BUY_EVERY_DAYS it buys the tracked tokens held
+  - FUND_SHARE of our swap fees go to the fund (paid in the swap transaction itself);
+    every BUY_EVERY_DAYS it buys the tracked tokens held
     by the most different wallets that bought through us, at most TOKEN_CAP of the budget per token.
   - Every PAYOUT_EVERY_DAYS, PAYOUT_SHARE of every token the fund holds is paid out, in those
     tokens, to wallets that bought through us and still hold.
@@ -167,13 +168,35 @@ def _account_delta(tx: dict[str, Any], account: str) -> tuple[str, float] | None
     return row["mint"], amt(post.get(i)) - amt(pre.get(i))
 
 
-def parse_swap(tx: dict[str, Any], fee_account: str, tracked: set[str]) -> dict[str, Any] | None:
-    """A buy of a tracked token that paid our fee, or None. The buyer is the first signer."""
+def _sol_delta(tx: dict[str, Any], account: str) -> float | None:
+    """Native SOL change of one wallet in a transaction."""
+    keys = [
+        k.get("pubkey") if isinstance(k, dict) else k
+        for k in tx["transaction"]["message"]["accountKeys"]
+    ]
+    if account not in keys:
+        return None
+    i, meta = keys.index(account), tx.get("meta") or {}
+    pre, post = meta.get("preBalances") or [], meta.get("postBalances") or []
+    return (post[i] - pre[i]) / 1e9 if i < len(pre) and i < len(post) else None
+
+
+def parse_swap(
+    tx: dict[str, Any], fee_account: str, tracked: set[str], fund_wallet: bool = False
+) -> dict[str, Any] | None:
+    """A buy of a tracked token that paid our fee, or None. The buyer is the first signer.
+    fee_account is a Jupiter referral token account (old swaps), or, with fund_wallet, the fund
+    wallet itself: since 2026-12-09 each swap sends FUND_SHARE of its fee there in plain SOL, so the
+    whole fee the buyer paid is that ÷ FUND_SHARE."""
     if (tx.get("meta") or {}).get("err"):
         return None
     keys = tx["transaction"]["message"]["accountKeys"]
     signers = [k["pubkey"] for k in keys if isinstance(k, dict) and k.get("signer")]
-    fee = _account_delta(tx, fee_account)
+    if fund_wallet:
+        got = _sol_delta(tx, fee_account)
+        fee = (WSOL, got / FUND_SHARE) if got and fee_account not in signers else None
+    else:
+        fee = _account_delta(tx, fee_account)
     if not signers or not fee or fee[1] <= 0:
         return None
     wallet = signers[0]
@@ -237,8 +260,9 @@ def _fee_accounts(settings: Settings) -> list[str]:
 
 
 def sync_swaps(session: Session, http: Http, rpc: Rpc, settings: Settings) -> int:
-    """Record new buys through our swap. Reads each fee account back to the newest known swap."""
-    accounts = _fee_accounts(settings)
+    """Record new buys through our swap. Reads each fee account, and the fund wallet, back to the
+    newest known swap."""
+    accounts = _fee_accounts(settings) + ([settings.fund_wallet] if settings.fund_wallet else [])
     if not accounts:
         return 0  # fund not set up yet: touch nothing, not even the swaps table
     tracked = set(
@@ -259,7 +283,7 @@ def sync_swaps(session: Session, http: Http, rpc: Rpc, settings: Settings) -> in
                 "getTransaction",
                 [s["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}],
             )
-            row = parse_swap(tx or {}, account, tracked)
+            row = parse_swap(tx or {}, account, tracked, account == settings.fund_wallet)
             if row:
                 at = datetime.fromtimestamp(
                     s.get("blockTime") or (tx or {}).get("blockTime") or 0, UTC
@@ -317,7 +341,8 @@ def plan_round(
         "round": now.strftime("%G-W%V"),
         "planned_at": now.isoformat(),
         "period_fees_usd": round(period_fees, 2),
-        "move_to_fund_usd": round(budget, 2),
+        # Already in the fund: each swap pays FUND_SHARE of its fee there itself.
+        "fund_budget_usd": round(budget, 2),
         "buy": buy_plan(budget, dict(holders)),
         "holders": dict(holders),
         "fund_holdings": holdings,

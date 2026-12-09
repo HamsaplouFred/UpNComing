@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { seal, siwsMessage, unseal, verifySignature } from "./auth";
 import { base58Decode, fromB64Url, fromBase64, toB64Url, toBase64 } from "./bytes";
 import { parsePairs } from "./holdings";
-import { execute, order } from "./jupiter";
+import { VersionedTransaction } from "@solana/web3.js";
+import { FEE_WALLET, FUND_WALLET, feeSplit } from "./fees";
+import { assemble, execute, order, paysOurFees } from "./jupiter";
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 function base58Encode(bytes: Uint8Array): string {
@@ -56,29 +58,41 @@ describe("sessions", () => {
 });
 
 describe("swap", () => {
-  test("order asks Jupiter for SOL → token with our referral fee", async () => {
-    let url = "";
-    const fake = (async (u: string) => {
-      url = u;
-      return Response.json({ transaction: "AQID", requestId: "r1", inAmount: "100000000", outAmount: "5" });
-    }) as unknown as typeof fetch;
-    const o = await order({ mint: "MINT", lamports: 100_000_000, taker: "TAKER" }, fake);
-    const q = new URL(url).searchParams;
-    expect(q.get("inputMint")).toBe("So11111111111111111111111111111111111111112");
-    expect(q.get("outputMint")).toBe("MINT");
-    expect(q.get("taker")).toBe("TAKER");
-    expect(q.get("amount")).toBe("100000000");
-    if (process.env.NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT) {
-      expect(q.get("referralAccount")).toBe(process.env.NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT);
-      expect(q.get("referralFee")).toBe("100");
-    }
-    expect(o.requestId).toBe("r1");
+  const TAKER = "7R8gFcAKVz4Bh6Q2KsJjuPNfH7cG6m3ZKDDfSiaJYqEk";
+  const swapIx = { programId: "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4", accounts: [{ pubkey: TAKER, isSigner: true, isWritable: true }], data: "AQID" };
+
+  test("the fee is 5% of what the buyer pays, 40% of it to the fund, and nothing is lost", () => {
+    expect(feeSplit(100_000_000)).toEqual({ swap: 95_000_000, ours: 3_000_000, fund: 2_000_000 });
+    const odd = feeSplit(1_234_567);
+    expect(odd.swap + odd.ours + odd.fund).toBe(1_234_567);
   });
+
+  test("the transaction pays both fee wallets from the buyer, and execute only relays such swaps", () => {
+    const tx = assemble({ parts: { swapInstruction: swapIx }, taker: TAKER, fee: { ours: 3, fund: 2 }, blockhash: "11111111111111111111111111111111", tables: [] });
+    const msg = VersionedTransaction.deserialize(tx).message;
+    const keys = msg.staticAccountKeys.map((k) => k.toBase58());
+    expect(keys[0]).toBe(TAKER); // the buyer pays the network fee and signs
+    const transfers = msg.compiledInstructions.filter((i) => keys[i.programIdIndex] === "11111111111111111111111111111111");
+    const paid = transfers.map((i) => [keys[i.accountKeyIndexes[1]!], Number(Buffer.from(i.data).readBigUInt64LE(4))]);
+    expect(paid).toEqual([[FEE_WALLET, 3], [FUND_WALLET, 2]]);
+    expect(paysOurFees(tx)).toBe(true);
+    const bare = assemble({ parts: { swapInstruction: swapIx }, taker: TAKER, fee: { ours: 0, fund: 0 }, blockhash: "11111111111111111111111111111111", tables: [] });
+    expect(paysOurFees(bare)).toBe(false);
+  });
+
+  test("execute waits for confirmation and reports on-chain failure", async () => {
+    const rpcFake = (status: unknown) =>
+      (async (_u: string, init: RequestInit) => {
+        const m = JSON.parse(String(init.body)).method;
+        return Response.json({ result: m === "sendTransaction" ? "SIG" : { value: [status] } });
+      }) as unknown as typeof fetch;
+    expect(await execute("AQID", rpcFake({ confirmationStatus: "confirmed", err: null }), 0)).toEqual({ ok: true, signature: "SIG", error: null });
+    expect((await execute("AQID", rpcFake({ confirmationStatus: "confirmed", err: { x: 1 } }), 0)).ok).toBe(false);
+  });
+
   test("Jupiter errors surface as messages", async () => {
-    const noRoute = (async () => Response.json({ transaction: null, errorMessage: "No route" })) as unknown as typeof fetch;
-    expect(order({ mint: "M", lamports: 1, taker: "T" }, noRoute)).rejects.toThrow("No route");
-    const down = (async () => new Response("{}", { status: 500 })) as unknown as typeof fetch;
-    expect(execute("AQID", "r1", down)).rejects.toThrow("Jupiter HTTP 500");
+    const noRoute = (async () => Response.json({ errorMessage: "No route" }, { status: 400 })) as unknown as typeof fetch;
+    expect(order({ mint: "M", lamports: 1_000_000, taker: TAKER }, noRoute)).rejects.toThrow("No route");
   });
 });
 

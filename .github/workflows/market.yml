@@ -20,8 +20,10 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
-      # Our Jupiter referral fee accounts (SOL, USDC): public addresses, read by `fund sync`.
+      # Old Jupiter referral fee accounts (SOL, USDC; swaps before 2026-12-09) and the fund wallet,
+      # which each swap now pays 40% of its fee into: public addresses, read by `fund sync`.
       FUND_FEE_TOKEN_ACCOUNTS: CuAbsCNdTbY8GNSsbUHHmZxpuDogSHTubJWq3aRSohjt,23RikwRUj1ZzayBNM7DPtuy9q9xXzUXzCxyExRqj9GnU
+      FUND_WALLET: AoPwnM8nFQyy2Ey9jU6TdVS5YjAcHSPsYF2hhQ3YtqXm
       HTTP_CACHE_TTL: "0"
     steps:
       - uses: actions/checkout@v4

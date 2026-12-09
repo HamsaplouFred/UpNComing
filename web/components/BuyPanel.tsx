@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { fromBase64, toBase64 } from "@/lib/bytes";
-import { FEE_BPS, MAX_SOL, MIN_SOL, REFERRAL, SOL_MINT } from "@/lib/fees";
+import { FEE_BPS, FEE_WALLET, FUND_SHARE, MAX_SOL, MIN_SOL, SOL_MINT } from "@/lib/fees";
 import { WalletPicker } from "./WalletButton";
 import { connect, signTransaction, useWallet, walletError, type Wallet } from "./wallet";
 
 // The one "buy" on the site (CLAUDE.md): identical on every project with a pool, never ranked or worded as advice.
-// Our server asks Jupiter for the swap with our referral fee; the visitor's own wallet signs it; Jupiter lands it.
+// Our server builds the swap from Jupiter's route plus our fee transfers; the visitor's own wallet signs it; we send it.
 
 const jupiterUrl = (mint: string) => `https://jup.ag/swap?sell=${SOL_MINT}&buy=${mint}`;
 const amountFmt = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
 
 type Phase = "idle" | "wallet" | "quoting" | "signing" | "sending" | "done" | "failed";
 type Result = { signature: string | null; received: string | null };
-type OrderReply = { transaction: string; requestId: string; outAmount: string; outDecimals: number; error?: string };
+type OrderReply = { transaction: string; outAmount: string; outDecimals: number; error?: string };
 
 async function call<T>(res: Promise<Response>): Promise<T> {
   const r = await res;
@@ -53,7 +53,7 @@ export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null
         fetch("/api/swap/execute", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ signedTransaction: toBase64(signed), requestId: o.requestId }),
+          body: JSON.stringify({ signedTransaction: toBase64(signed) }),
         }),
       );
       const raw = Number(r.outAmount ?? o.outAmount);
@@ -136,11 +136,11 @@ export function BuyNote() {
   return (
     <p className="mt-2 text-xs text-muted">
       Swaps run through Jupiter from your own wallet; UpNComing never holds your funds or keys.
-      {REFERRAL && (
+      {FEE_WALLET && FEE_BPS > 0 && (
         <>
           {" "}
-          We charge {FEE_BPS / 100}%, and 40% of what we earn goes to the <Link href="/fund">people&apos;s fund</Link>, paid back
-          to buyers who hold.
+          We charge {FEE_BPS / 100}% of the SOL you pay, and {FUND_SHARE * 100}% of that goes straight to the{" "}
+          <Link href="/fund">people&apos;s fund</Link> in the same transaction, paid back to buyers who hold.
         </>
       )}{" "}
       Not advice.

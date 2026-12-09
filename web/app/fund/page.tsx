@@ -3,7 +3,7 @@ import { BoreHead } from "@/components/BoreHead";
 import { LayerEnd } from "@/components/LayerEnd";
 import { HoldingsTable, HoldingsTotal } from "@/components/Holdings";
 import { Source, Unknown } from "@/components/ui";
-import { FUND_WALLET } from "@/lib/fees";
+import { FEE_BPS, FUND_WALLET } from "@/lib/fees";
 import { count, date, shortAddress, usd } from "@/lib/format";
 import { fundTotals, holdings, type Holding } from "@/lib/holdings";
 
@@ -52,7 +52,7 @@ function FundFlow({ value }: { value: React.ReactNode }) {
       <ol>
         <li>
           <span className="fund-flow-label">You buy through UpNComing</span>
-          <span className="fund-flow-note">we take a small swap fee</span>
+          <span className="fund-flow-note">we take a {FEE_BPS / 100}% swap fee</span>
         </li>
         <li className="fund-flow-step">{FEE_SHARE}% of fees</li>
         <li className="fund-flow-fund">
@@ -90,8 +90,8 @@ export default async function FundPage() {
         ]}
         lede={
           <>
-            Buy any covered token that already trades, through a Jupiter swap on its project page. We take a small fee, and{" "}
-            {FEE_SHARE}% of it goes into this fund. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
+            Buy any covered token that already trades, through a Jupiter swap on its project page. We take a {FEE_BPS / 100}% fee, and{" "}
+            {FEE_SHARE}% of it goes straight into this fund, in the same transaction. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
             the people who kept them.
           </>
         }
@@ -160,7 +160,7 @@ export default async function FundPage() {
         <ol className="stratum-body fund-steps">
           <li>
             <b className="fund-step-figure">{FEE_SHARE}%</b>
-            <span>of the swap fees we earn go into the fund.</span>
+            <span>of every swap fee goes straight into the fund, in the swap itself. Nobody has to move it.</span>
           </li>
           <li>
             <b className="fund-step-figure">{BUY_DAYS} days</b>

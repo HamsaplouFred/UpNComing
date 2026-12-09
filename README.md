@@ -188,14 +188,13 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
      set `SITE_URL` (the public URL) under `vars` in `wrangler.jsonc`;
    - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too; it builds in UTC and then loads every page with `scripts/smoke.sh`, failing on errors or raw dates).
    The domain is set in `wrangler.jsonc` ("routes"); the zone must be on the same Cloudflare account.
-5. **Buying and the people's fund (optional):** create a Jupiter referral account and referral
-   token accounts for SOL and USDC on Jupiter's Referral Dashboard. Then:
-   - build the site with `NEXT_PUBLIC_JUP_REFERRAL_ACCOUNT` (set in `web/.env.production`) (and optionally
-     `NEXT_PUBLIC_JUP_REFERRAL_FEE_BPS`, 50–255, default 100); without it the Buy button is a plain
-     Jupiter link and no fee is taken;
-   - put the referral token accounts in `FUND_FEE_TOKEN_ACCOUNTS` in `.github/workflows/market.yml`
-     so the hourly job records buys, and `FUND_WALLET` in your local `.env` for `cli fund plan`;
-   - live values: referral account and fee in `web/.env.production`, fee accounts in `market.yml`;
+5. **Buying and the people's fund (optional):** set `NEXT_PUBLIC_FEE_WALLET` and
+   `NEXT_PUBLIC_FUND_WALLET` in `web/.env.production` (and optionally `NEXT_PUBLIC_FEE_BPS`, default
+   500 = 5%). Each Buy pays the fee in the swap itself: 60% to the fee wallet, 40% to the fund. Both
+   wallets need some SOL already (at least ~0.001) or a small fee transfer fails for rent. Without
+   `NEXT_PUBLIC_FEE_WALLET` no fee is shown. Then:
+   - put `FUND_WALLET` in `.github/workflows/market.yml` (the hourly `fund sync` reads buys from it)
+     and in your local `.env` for `cli fund plan`;
    - every 3 days: `cli fund plan --out round.json` and send its buys from the fund wallet yourself;
      when it says `payouts_due` (weekly), send the payouts too, then `cli fund record round.json`. Rules: `SPEC.md` §1.
 6. **Check:** open `/api/health`. It returns 200 with `"status": "ok"` when the database is reachable
