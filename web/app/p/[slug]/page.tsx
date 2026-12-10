@@ -13,6 +13,7 @@ import { raised as raisedText, ago, count, date, host, postText, shortAddress, u
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { BuyNote, BuyPanel } from "@/components/BuyPanel";
 import { TOPIC_LABEL } from "@/lib/radar";
+import { shareOnXUrl } from "@/lib/share";
 import sites from "@/public/shots/sites.json";
 import shots from "@/public/tiles/manifest.json";
 
@@ -42,10 +43,7 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
       title: `${p.name}${ticker} evidence`,
       description,
       type: "article",
-      // A page-level openGraph replaces the site's, so projects with no screenshot fall back to the site image.
-      images: HAS_SHOT.has(p.slug)
-        ? [{ url: `/tiles/${p.slug}.jpg`, width: 960, height: 600, alt: `${p.name} website` }]
-        : [{ url: "/og.jpg", width: 1200, height: 750, alt: "UpNComing: Solana startups and the evidence behind them" }],
+      // The image comes from ./opengraph-image.tsx (the project's flags).
     },
   };
 }
@@ -100,7 +98,7 @@ function jsonPreview(value: Record<string, unknown>): string {
 
 // --- sections -------------------------------------------------------------------------------
 
-function Header({ p, now }: { p: ProjectDetail; now: Date }) {
+function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string }) {
   const links = [
     p.websiteUrl && { href: p.websiteUrl, label: host(p.websiteUrl) },
     p.appUrl && { href: p.appUrl, label: "App" },
@@ -145,6 +143,9 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
         </ul>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <WatchButton slug={p.slug} name={p.name} withLabel />
+          <a href={share} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            <span>Share on X</span>
+          </a>
           {tradable && p.mint && <BuyPanel mint={p.mint} ticker={p.ticker} />}
           {!tradable && raiseUrl && (
             <a href={raiseUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-ghost">
@@ -704,7 +705,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
 
   return (
     <article>
-      <Header p={p} now={now} />
+      <Header p={p} now={now} share={shareOnXUrl(p, red, green, unknown, process.env.SITE_URL || "http://localhost:3000")} />
       <section className="project-band dark" aria-label="At a glance">
         <div className="project-band-inner">
           {HAS_SHOT.has(p.slug) || HI_RES.has(p.slug) ? (

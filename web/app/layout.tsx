@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: "UpNComing: discover and invest in onchain startups", template: "%s · UpNComing" },
   description:
     "Discover, understand and fund early onchain startups on Solana. Team, code, product, token and treasury, with a source for every fact.",
-  openGraph: { siteName: "UpNComing", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 750, alt: "A tunnel of 40 Solana startup sites around a gold core" }] },
+  openGraph: { siteName: "UpNComing", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 750, alt: "UpNComing: Discover. Understand. Fund. A tunnel of real Solana startup sites" }] },
   twitter: { card: "summary_large_image" },
 };
 
