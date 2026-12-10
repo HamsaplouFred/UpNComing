@@ -5,7 +5,6 @@ import { topFlags } from "@/lib/embed";
 import { RULES } from "@/lib/rules";
 
 // The link preview for a shared project page: its flags in the Dig palette (DESIGN.md), so every share shows the evidence.
-// shortcut: uses next/og's built-in font, not Bricolage; bundle the TTF if the preview should match the site type.
 export const revalidate = 2700;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -14,6 +13,31 @@ export const alt = "The project's red and green flags on UpNComing";
 const C = { ground: "#111014", surface: "#1B1A20", border: "#33303A", text: "#FFF7E8", muted: "#B3AEB9", accent: "#C8FF2E", red: "#FF8F7D", green: "#86D6A0", grey: "#ABA6B0" };
 const COLOR = { red: C.red, green: C.green, info: C.grey } as const;
 const MAX = 3;
+
+// shortcut: Bricolage loads from Google Fonts at render (cached per worker); if Google is unreachable the image
+// falls back to next/og's built-in font. Bundle the TTFs if that fallback ever shows up in shared previews.
+type Font = { name: string; data: ArrayBuffer; weight: 400 | 800; style: "normal" };
+let fonts: Promise<Font[]> | null = null;
+
+async function loadFont(weight: 400 | 800): Promise<Font> {
+  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@${weight}`)).text();
+  const url = css.match(/src: url\((.+?)\) format\('truetype'\)/)?.[1];
+  if (!url) throw new Error(`Google Fonts sent no TTF for Bricolage ${weight}`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Bricolage ${weight} download failed: HTTP ${res.status}`);
+  return { name: "Bricolage", data: await res.arrayBuffer(), weight, style: "normal" };
+}
+
+async function bricolage(): Promise<Font[] | undefined> {
+  fonts ??= Promise.all([loadFont(400), loadFont(800)]);
+  try {
+    return await fonts;
+  } catch (error) {
+    fonts = null; // retry on the next render
+    console.error("og font load failed", error);
+    return undefined;
+  }
+}
 
 // Drawn, not typed: the built-in font has no ✕ ✓ glyphs. Colour is never the only signal, so each flag keeps an icon.
 function Icon({ kind, px = 26 }: { kind: "red" | "green" | "info" | "unknown"; px?: number }) {
@@ -38,6 +62,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const unknown = known.filter((f) => f.triggered === null).length;
   const top = topFlags(p.flags);
   const ticker = p.ticker ? `$${p.ticker.replace(/^\$/, "")}` : null;
+  const font = await bricolage();
   const counts = [
     { kind: "red" as const, n: red, label: "red" },
     { kind: "green" as const, n: green, label: "green" },
@@ -46,9 +71,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.ground, color: C.text, padding: "56px 64px" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.ground, color: C.text, padding: "56px 64px", fontFamily: font ? "Bricolage" : undefined }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26, color: C.muted }}>
-          <div style={{ display: "flex", color: C.text, fontSize: 30 }}>
+          <div style={{ display: "flex", color: C.text, fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
             UpNComing
             <svg width="20" height="20" viewBox="0 0 24 24" style={{ marginLeft: 4, marginTop: -8 }}>
               <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill={C.accent} />
@@ -57,7 +82,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ display: "flex" }}>{p.launchpad.slug === "independent" ? "Solana startup" : `${p.launchpad.name} raise`}</div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", marginTop: 36, columnGap: 24 }}>
-          <div style={{ display: "flex", fontSize: p.name.length > 22 ? 52 : p.name.length > 14 ? 66 : 84, letterSpacing: "-0.04em", lineHeight: 1 }}>{p.name}</div>
+          <div style={{ display: "flex", fontSize: p.name.length > 22 ? 52 : p.name.length > 14 ? 66 : 84, fontWeight: 800, letterSpacing: "-0.045em", lineHeight: 1 }}>{p.name}</div>
           {ticker && <div style={{ display: "flex", fontSize: 38, color: C.accent }}>{ticker}</div>}
         </div>
         <div style={{ display: "flex", gap: 40, marginTop: 32, fontSize: 34 }}>
@@ -84,6 +109,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: font },
   );
 }
