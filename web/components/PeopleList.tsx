@@ -40,6 +40,7 @@ export function PeopleList({ people }: { people: PersonGroup[] }) {
         <input
           id="people-q"
           type="search"
+          aria-label="Search people by name or project"
           className="wall-search-input"
           placeholder="Search a name or project"
           value={q}
@@ -73,8 +74,9 @@ export function PeopleList({ people }: { people: PersonGroup[] }) {
                 <Link href={`/people/${p.key}`} className="font-semibold">
                   {p.name}
                 </Link>
-                <NameStatus name={p.name} anonymous={p.anonymous} />
+                {/* The count stays with the name; the chip comes after, so on a phone it wraps whole instead of stranding "· 1 raise". */}
                 <span className="whitespace-nowrap text-muted text-sm">{"\u00a0· "}{p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
+                <NameStatus name={p.name} anonymous={p.anonymous} />
                 <TrackRecord projects={p.projects} />
               </div>
             </li>

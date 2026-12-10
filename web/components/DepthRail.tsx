@@ -64,7 +64,7 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
   }, []);
 
   const here = layers[current];
-  if (!here) return null;
+  if (!here || layers.length < 2) return null; // one stop is not a depth: "1 of 1" told the reader nothing
   const reading = `${here.chip} · ${current + 1} of ${layers.length}`;
 
   return (

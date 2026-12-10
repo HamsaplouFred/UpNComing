@@ -18,7 +18,11 @@ export function TrackRecord({ projects, exclude }: { projects: PersonProject[]; 
           ) : (
             <span className="font-medium">{p.name}</span>
           )}
-          <span className="whitespace-nowrap text-muted">{"\u00a0· "}{p.role}</span>
+          {/* Phones: the role gets its own line; glued to the name it dragged the name's last word down with it. */}
+          <span className="block text-muted md:inline md:whitespace-nowrap">
+            <span className="hidden md:inline">{"\u00a0· "}</span>
+            {p.role}
+          </span>
           {/* Phones: status, date and flags on a line of their own, with the flag count kept whole. */}
           <span className="block text-muted md:inline">
             <span className="hidden md:inline"> · </span>

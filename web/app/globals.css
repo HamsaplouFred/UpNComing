@@ -607,21 +607,24 @@ main p a:is(:not([class]), .underline):hover {
   padding: 0 1.2rem;
   border: 2px solid #111014;
   border-radius: 999px;
-  background: #c8ff2e;
+  /* Sticker hover: it lifts off its shadow while a cream fill floods up from the bottom, like the other primary buttons. */
+  background: linear-gradient(#fff7e8, #fff7e8) no-repeat bottom / 100% 0, #c8ff2e;
   color: #111014;
   font-weight: 800;
   box-shadow: 4px 4px 0 #ff4fa3;
-  transition: translate 220ms var(--ease), box-shadow 220ms var(--ease);
+  transition: translate 220ms var(--ease), box-shadow 220ms var(--ease), background-size 260ms var(--ease), color 200ms var(--ease);
 }
-.tunnel-btn:hover { translate: -2px -2px; box-shadow: 6px 6px 0 #ff4fa3; }
+.tunnel-btn:hover,
+.tunnel-btn:focus-visible { translate: -3px -3px; box-shadow: 7px 7px 0 #ff4fa3; background-size: 100% 100%, auto; }
 .tunnel-btn:active { translate: 3px 3px; box-shadow: 0 0 0 #ff4fa3; }
 .tunnel-btn-alt {
-  background: transparent;
+  background: linear-gradient(#fff7e8, #fff7e8) no-repeat bottom / 100% 0, transparent;
   color: #fff7e8;
   border-color: #fff7e8;
   box-shadow: 4px 4px 0 #fff7e8;
 }
-.tunnel-btn-alt:hover { box-shadow: 6px 6px 0 #fff7e8; }
+.tunnel-btn-alt:hover,
+.tunnel-btn-alt:focus-visible { box-shadow: 7px 7px 0 #c8ff2e; color: #111014; }
 .tunnel-btn-alt:active { box-shadow: 0 0 0 #fff7e8; }
 .tunnel-intro .tunnel-hint {
   color: var(--core);
@@ -1010,7 +1013,7 @@ main p a:is(:not([class]), .underline):hover {
 }
 /* Under the name, a band of night: the project's own site beside the four facts. */
 .project-band {
-  margin: clamp(2.5rem, 5vw, 4rem) calc(50% - 50vw) 0;
+  margin: clamp(1.5rem, 3vw, 2.5rem) calc(50% - 50vw) 0;
   padding: clamp(2rem, 5vw, 4rem) 0;
   background: #111014;
 }
@@ -1103,6 +1106,11 @@ main p a:is(:not([class]), .underline):hover {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* The row runs past the screen: fade its right edge so the cut reads as "scroll for more". */
+  .project-tabs-scroll {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    padding-right: 2rem;
   }
 }
 
@@ -1391,37 +1399,26 @@ main p a:is(:not([class]), .underline):hover {
 }
 
 /* Primary text links: the label settles 4px right and a gold depth tick draws in front of it. */
+/* Secondary links answer like inline links: the lime highlighter sweeps in behind the text, ink on lime. */
 .go {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+  padding-inline: 0.2em;
+  margin-inline: -0.2em;
+  border-radius: 4px;
   color: var(--accent);
   text-decoration: none !important;
+  background: linear-gradient(var(--core), var(--core)) no-repeat left center / 0% 100%;
+  transition: background-size 320ms var(--ease), color 200ms var(--ease);
 }
-.go::before {
-  content: "";
-  width: 0.7rem;
-  height: 1px;
-  margin-right: 0.4rem;
-  background: currentColor;
-  scale: 0 1;
-  transform-origin: left;
-  transition: scale 260ms var(--ease);
+.go:hover,
+.go:focus-visible {
+  background-size: 100% 100%;
+  color: #111014;
 }
-.go > span {
-  transition: translate 260ms var(--ease);
-}
-.go:hover::before {
-  scale: 1 1;
-}
-.go:hover > span {
-  translate: 2px 0;
-}
-.go:not(:has(> span)) {
-  transition: translate 260ms var(--ease);
-}
-.go:not(:has(> span)):hover {
-  translate: 4px 0;
+@media (prefers-reduced-motion: reduce) {
+  .go { transition: none; }
 }
 
 /* Bore head: wide title, readings, depth rule. */
@@ -1616,8 +1613,6 @@ main p a:is(:not([class]), .underline):hover {
   .depth-rule {
     animation: none;
   }
-  .go::before,
-  .go > span,
   .log-row,
   .log-row::before,
   .btn,
@@ -1828,6 +1823,10 @@ main p a:is(:not([class]), .underline):hover {
 .project-title {
   font-size: clamp(3rem, 1rem + 8vw, 10rem);
 }
+/* A long name at poster size took two 10rem lines and pushed the band below the fold. */
+.project-title[data-long] {
+  font-size: clamp(2.6rem, 0.8rem + 5.2vw, 6.25rem);
+}
 
 /* Home, under the tunnel: the statement on the left, readings and the way on at the right. */
 .home-statement {
@@ -1955,10 +1954,10 @@ main p a:is(:not([class]), .underline):hover {
 }
 .show-name {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5.25rem);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
+  font-weight: 800;
+  font-size: clamp(2.3rem, 1.1rem + 3.2vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
   margin-left: -0.04em;
   text-wrap: balance;
 }
@@ -2811,12 +2810,18 @@ main p a:is(:not([class]), .underline):hover,
   border-color: var(--core);
   box-shadow: 0 0 0 2px var(--core);
 }
+/* Radar's untracked leads: lit cobalt panels with a lime "?", as bright as the screens on other pages. */
+.bore-tunnel-slot:has(.bore-tunnel-label) {
+  border-color: #fff7e8;
+  background: radial-gradient(circle at 50% 40%, #2f5bff, #1a2a8a 75%);
+}
 .bore-tunnel-label {
   display: grid;
   place-items: center;
   height: 100%;
   color: var(--core);
-  font: 800 1.6rem/1 var(--font-display);
+  font: 800 2.2rem/1 var(--font-display);
+  text-shadow: 2px 2px 0 #111014;
 }
 /* Compare: the chosen screens turned toward each other, as if laid side by side on a desk. */
 .bore-facing {
@@ -3090,7 +3095,7 @@ main p a:is(:not([class]), .underline):hover,
   text-wrap: balance;
 }
 
-/* Home on phones: the intro card keeps the slogan, one line, one button and the scroll hint, so the tunnel shows. */
+/* Home on phones: the intro card keeps the slogan, what the site does, one button and the scroll hint, so the tunnel shows. */
 @media (max-width: 640px) {
   .tunnel-intro-more,
   .tunnel-intro .tunnel-btn-alt {

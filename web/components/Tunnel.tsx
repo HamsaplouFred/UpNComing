@@ -237,7 +237,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       skip.style.visibility = land > 0.5 ? "hidden" : "visible";
       end.style.opacity = String(clamp01(after * 4)); // fully opaque early, never a half-faded line over the screens
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
-      end.style.visibility = after > 0 ? "visible" : "hidden"; // gone, not just transparent, until the dig reaches it
+      end.style.display = after > 0 ? "" : "none"; // out of the page, not just transparent, until the dig reaches it
       const nowOpen = after > 0.6;
       if (nowOpen !== open) end.toggleAttribute("inert", !(open = nowOpen));
 
@@ -245,7 +245,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       const first = projects[ring * PER_RING];
       // At the bottom the rail agrees with the "oldest raise" card instead of naming the ring the eye stopped at.
       const label =
-        deep > 0.5 && oldest
+        (deep > 0 || land > 0) && oldest // from the oldest-raise card through the landing, the rail never names a younger month
           ? `${month(oldest.raiseDate)} · ${total} of ${total}`
           : first
             ? `${month(first.raiseDate)} · ${Math.min(total, (ring + 1) * PER_RING)} of ${total}`
@@ -341,15 +341,17 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
           <h1 id="tunnel-h" className="tunnel-slogan">
             <span>Discover.</span> <span>Understand.</span> <span>Fund.</span>
           </h1>
+          {/* Says plainly what the site is (Solana's request: help investors evaluate the teams behind early-stage startup tokens). */}
           <p>
-            {total} Solana startups, each screen a real raise.{" "}
-            <span className="tunnel-intro-more">Scroll to fly back in time: newest at the mouth, oldest at the core. </span>
-            <span className="if-hover">Hover a screen to stop its ring, click it for the evidence.</span>
-            <span className="if-touch">Tap a screen for the evidence.</span>
+            Discover {total} early-stage onchain startups raising on Solana. We do the checks for you: who the team is, what they
+            ship, and what the token and treasury hold.{" "}
+            <span className="tunnel-intro-more">Every fact links to its source, and anything we couldn&apos;t check says unknown. </span>
+            <span className="if-hover">Each screen is one startup&apos;s own website; click it to see what we found.</span>
+            <span className="if-touch">Each screen is one startup&apos;s own website; tap it to see what we found.</span>
           </p>
           <div className="tunnel-intro-actions">
             <Link href="/discover" className="tunnel-btn no-underline">
-              See them as a list <span aria-hidden>→</span>
+              Browse all {total} startups <span aria-hidden>→</span>
             </Link>
             <Link href="/methodology" className="tunnel-btn tunnel-btn-alt no-underline">
               How we check
@@ -382,7 +384,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
           List view
         </Link>
 
-        <div ref={endRef} className="tunnel-end" style={{ visibility: "hidden" }} inert>
+        <div ref={endRef} className="tunnel-end" style={{ display: "none" }} inert>
           <h2 className="leading-[1.05] tracking-[-0.03em] text-text">
             That was all {total}. <em>Dig into the evidence.</em>
           </h2>

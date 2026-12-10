@@ -142,12 +142,13 @@ function ThinPad({
     );
   return (
     <p className="mt-2">
-      Only {t.total} {t.total === 1 ? "raise is" : "raises are"} {r.age}+ days
-      old, too few for bars:{" "}
+      {/* Leads with this layer's own reading, so the three layers never print the same sentence. */}
       <span className="tabular">
         {t.alive} of {t.total}
-      </span>
-      {t.unknown > 0 ? ` (${t.unknown} unknown)` : ""}.
+      </span>{" "}
+      still {signal === "code" ? "building" : signal === "both" ? "trading and building" : "trading"}
+      {t.unknown > 0 ? ` (${t.unknown} unknown)` : ""}, but {t.total === 1 ? "only one raise is" : `only ${t.total} raises are`}{" "}
+      {r.age}+ days old, too few to draw bars.
     </p>
   );
 }

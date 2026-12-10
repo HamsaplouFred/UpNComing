@@ -119,7 +119,7 @@ function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string 
           </Link>
           <span aria-hidden>/</span> {p.launchpad.name}
         </p>
-        <h1 className="page-title project-title mt-5">{p.name}</h1>
+        <h1 className="page-title project-title mt-5" data-long={p.name.length > 14 || undefined}>{p.name}</h1>
         {p.ticker && <p className="mt-3 font-mono text-lg text-accent">${p.ticker}</p>}
         <p className="mt-5 text-muted">
           {p.category === "utility" ? "Utility" : "Other"} · launched {date(p.launchDate)} · checked {ago(lastChecked, now)}
@@ -363,7 +363,7 @@ function Build({ p, now }: { p: ProjectDetail; now: Date }) {
             return (
               <div key={r.key} className="rounded-lg border border-border p-2">
                 <p className="mb-1 text-sm">
-                  <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-mono">
+                  <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-block py-[3px] font-mono">
                     {name}
                   </a>
                   {Boolean(r.value.fork) && <span className="ml-2 text-xs text-red">fork of {String(r.value.parent ?? "another repo")}</span>}

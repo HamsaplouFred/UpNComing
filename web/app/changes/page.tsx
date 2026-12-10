@@ -42,7 +42,7 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
           {g.rows.map((r) => (
             <li key={r.id}>
               <span className={r.changed ? "text-accent" : "text-muted"}>{r.changed ? "Changed" : "First record"}</span>
-              <a href={`/p/${r.slug}#ev-${r.id}`} className="text-text">
+              <a href={`/p/${r.slug}#ev-${r.id}`} className="inline-block min-w-6 text-text">
                 {factName(r.key)}
               </a>
               <span className="text-muted">{r.kind}</span>
@@ -81,8 +81,8 @@ export default async function ChangesPage() {
         }
         lede={
           <>
-            The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had; the rest
-            are first records. Telegram alerts for the projects you watch are not live yet.
+            The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had
+            {changed < rows.length ? "; the rest are first records" : ""}. Telegram alerts for the projects you watch are not live yet.
           </>
         }
         readings={[
