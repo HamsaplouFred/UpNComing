@@ -63,3 +63,23 @@ def test_collect_obeys_robots_and_records_domain_age(session):
 def test_assets_and_placeholder_emails_ignored():
     page = '<a href="/guide-faq.css">x</a><a href="/team">t</a>'
     assert interesting_links("https://a.example/", page) == ["https://a.example/team"]
+
+
+def test_domain_age_not_looked_up_again_within_a_month(session):
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    umbra = session.scalar(select(Project).where(Project.slug == "umbra"))
+    umbra.website_url = "https://umbra.example/"
+    session.commit()
+    http = FakeHttp()
+    http.add_get("https://umbra.example/robots.txt", 404, "")
+    http.add_get("https://umbra.example/", 200, "<title>Umbra</title>")
+    http.add_get("https://rdap.org/domain/umbra.example", 200, {"events": []})
+    http.add_get(
+        "https://web.archive.org/cdx/search/cdx?url=umbra.example&limit=1&output=json&fl=timestamp",
+        200,
+        [["timestamp"]],
+    )
+    run(session, ["website"], ["umbra"], http=http)
+    run(session, ["website"], ["umbra"], http=http)
+    assert len([c for c in http.calls if "rdap.org" in c]) == 1

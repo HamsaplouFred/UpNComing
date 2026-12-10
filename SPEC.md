@@ -38,7 +38,7 @@ Ground rules:
 
 UpNComing is the aggregator where investors find and check **every early startup token on Solana**, not only MetaDAO and Star raises. That includes tokens from launchpads we have no adapter for and tokens launched with no launchpad at all (seed them with `launchpad: independent`). This follows Solana's Request for Startups, which asks for discovery and evidence about the teams behind early startup tokens and does not name any launchpad.
 
-- **How projects get in:** MetaDAO and Star tokens are found by their own discovery sources; any other Solana token is found from X leads (projects several accounts post about) matched on DexScreener, or seeded by hand in `seeds/projects.yaml`. Every discovered token stays hidden (status `discovered`) until an editor promotes it.
+- **How projects get in:** MetaDAO and Star tokens are found by their own discovery sources; any other Solana token is found from X leads (projects several accounts post about) matched on DexScreener, or seeded by hand in `seeds/projects.yaml`. Every discovered token starts hidden (status `discovered`); the daily job lists it by itself once the evidence passes the bar in `collectors/promote.py` (reachable website, unique ticker, and for X-lead tokens an X account plus a GitHub repo or a multi-page site). The rest wait for an editor.
 - **Other chains come later.** Keep new code chain-neutral where that costs nothing, but the site says and shows **nothing about other chains** until the owner decides to add them. Adding a chain later means a `chain` field on projects plus chain-specific token, wallet and price reads, which are Solana-only today.
 - Helping investors find projects is still **evidence, not advice**: no buy/sell language.
 

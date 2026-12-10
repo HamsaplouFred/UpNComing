@@ -9,12 +9,15 @@ public CDX API. Everything recorded is what the site itself says or a registry's
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
+from sqlalchemy import select
+
 from collectors.http import USER_AGENT, blocked_host
-from collectors.models import Project
+from collectors.models import Evidence, Project
 from collectors.sources.base import Collector, Context, Skip
 from collectors.sources.liveness import _TITLE_RE, visible_text
 
@@ -36,6 +39,9 @@ AUDITORS = (
     "ottersec", "osec.io", "zellic", "neodyme", "halborn", "certik", "sec3", "trailofbits",
     "kudelski", "offside", "accretion", "cantina", "code4rena", "sherlock", "immunefi", "veridise",
 )  # fmt: skip
+# Registration and first-archive dates don't change, and rdap.org takes ~20 s a lookup: with 90
+# projects that alone ran the daily job past its time limit on 10 Dec 2026.
+DOMAIN_RECHECK = timedelta(days=30)
 ASSET_EXTENSIONS = {"css", "js", "png", "jpg", "jpeg", "svg", "webp", "gif", "ico", "woff", "woff2"}
 _HREF_RE = re.compile(r"""href\s*=\s*["']([^"'#]+)""", re.I)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -90,6 +96,26 @@ def domain_age(ctx: Context, domain: str) -> dict[str, Any]:
     return out
 
 
+def domain_checked_recently(ctx: Context, project: Project, domain: str) -> bool:
+    """True when both lookups answered for this domain within DOMAIN_RECHECK."""
+    last = ctx.session.scalar(
+        select(Evidence)
+        .where(Evidence.project_id == project.id, Evidence.key == "product.domain")
+        .order_by(Evidence.last_checked_at.desc())
+        .limit(1)
+    )
+    if last is None:
+        return False
+    v, checked = last.value_json, last.last_checked_at
+    checked = checked if checked.tzinfo else checked.replace(tzinfo=UTC)
+    return (
+        v.get("domain") == domain
+        and v.get("rdap_lookup") == "ok"
+        and v.get("archive_lookup") == "ok"
+        and datetime.now(UTC) - checked < DOMAIN_RECHECK
+    )
+
+
 class WebsiteCollector(Collector):
     name = NAME
 
@@ -128,6 +154,8 @@ class WebsiteCollector(Collector):
             )  # fmt: skip
         # shortcut: last two labels, wrong for .co.uk-style suffixes; use a public-suffix list then
         domain = ".".join((urlparse(base).hostname or "").split(".")[-2:])
+        if domain_checked_recently(ctx, project, domain):
+            return
         ctx.record(
             project, kind="check", category="product", key="product.domain",
             value=domain_age(ctx, domain), source_url=f"https://rdap.org/domain/{domain}",

@@ -20,7 +20,7 @@ concurrency:
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120 # 95 min on 10 Dec 2026 with 91 projects, before domain lookups were cached
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       # The built-in token is enough for public-repo reads (1,000 requests/hour per repo);

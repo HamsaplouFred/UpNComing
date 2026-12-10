@@ -8,7 +8,8 @@
            ticker or name match with a real pool and a published website or X account
 
 A new token becomes a project with status "discovered": every collector gathers evidence on it, but
-the site lists only "active" projects, so nothing goes public until an editor promotes it.
+the site lists only "active" projects. The daily job lists the ones whose evidence passes
+collectors/promote.py; the rest wait for an editor.
 """
 
 from __future__ import annotations
