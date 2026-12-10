@@ -3,8 +3,9 @@
   hourly   market prices for every project, then flags and scores
   raises   only when a raise is live or upcoming: refresh raises from launchpads that allow it,
            market data for those projects, then flags and scores
-  daily    seed (so new seed entries appear) -> every evidence collector -> flags and scores ->
-           AI summaries (when an API key is configured)
+  daily    seed (so new seed entries appear) -> every evidence collector -> list discovered
+           projects that pass (collectors/promote.py) -> flags and scores -> AI summaries (when an
+           API key is configured)
   freshness  fail when the newest evidence is older than a limit (default 48 hours)
 
 A collector that fails for a few projects doesn't fail the job (sites go down, APIs hiccup). A job
@@ -225,8 +226,11 @@ def daily(
     session.commit()
     results = run(session, DAILY_COLLECTORS, None, http=http, settings=settings)
     failures = systemic_failures(results)
+    from collectors.promote import promote
+
+    listed = promote(session)  # before scoring, so new listings get flags and summaries this run
     n = score_all(session)
-    log(logger, "daily collectors and scoring done", scored=n)
+    log(logger, "daily collectors and scoring done", scored=n, listed=listed)
     if summaries and settings.anthropic_api_key:
         from collectors.ai.summarize import AnthropicLLM, summarize
 
