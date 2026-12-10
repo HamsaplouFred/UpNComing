@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getProject } from "@/lib/data";
 import { topFlags } from "@/lib/embed";
 import { RULES } from "@/lib/rules";
+import { CATEGORIES, type Coverage } from "@/lib/types";
+import { CATEGORY_LABEL } from "@/components/ui";
 
 // The link preview for a shared project page: its flags in the Dig palette (DESIGN.md), so every share shows the evidence.
 export const revalidate = 2700;
@@ -10,7 +12,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "The project's red and green flags on UpNComing";
 
-const C = { ground: "#111014", surface: "#1B1A20", border: "#33303A", text: "#FFF7E8", muted: "#B3AEB9", accent: "#C8FF2E", red: "#FF8F7D", green: "#86D6A0", grey: "#ABA6B0" };
+const C = { ground: "#111014", surface: "#1B1A20", border: "#33303A", empty: "#2A2830", text: "#FFF7E8", muted: "#B3AEB9", accent: "#C8FF2E", red: "#FF8F7D", green: "#86D6A0", grey: "#ABA6B0" };
 const COLOR = { red: C.red, green: C.green, info: C.grey } as const;
 const MAX = 3;
 
@@ -52,6 +54,32 @@ function Icon({ kind, px = 26 }: { kind: "red" | "green" | "info" | "unknown"; p
   );
 }
 
+// Same rules as the site's CoverageBars: two bars per area, the score written out, unknown dashed and never 0.
+function Bars({ coverage }: { coverage: Coverage | null }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width: 370, marginLeft: 48, flexShrink: 0 }}>
+      <div style={{ display: "flex", fontSize: 22, color: C.muted, paddingBottom: 10 }}>Evidence coverage</div>
+      {!coverage && <div style={{ display: "flex", fontSize: 24, color: C.grey, paddingTop: 12, borderTop: `1px solid ${C.border}` }}>? Not scored yet</div>}
+      {coverage &&
+        CATEGORIES.map((c) => {
+          const s = coverage.scores[c];
+          return (
+            <div key={c} style={{ display: "flex", alignItems: "center", fontSize: 22, padding: "6px 0", borderTop: `1px solid ${C.border}` }}>
+              <div style={{ display: "flex", width: 112 }}>{CATEGORY_LABEL[c]}</div>
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  style={{ display: "flex", width: 44, height: 14, marginRight: 6, flexShrink: 0, borderRadius: 3, ...(s === null ? { border: `2px dashed ${C.grey}` } : { background: i < s ? C.accent : C.empty }) }}
+                />
+              ))}
+              <div style={{ display: "flex", marginLeft: 10, color: C.muted, whiteSpace: "nowrap" }}>{s === null ? "? Unknown" : `${s}/2`}</div>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await getProject(slug);
@@ -71,7 +99,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.ground, color: C.text, padding: "56px 64px", fontFamily: font ? "Bricolage" : undefined }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.ground, color: C.text, padding: "48px 64px", fontFamily: font ? "Bricolage" : undefined }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26, color: C.muted }}>
           <div style={{ display: "flex", color: C.text, fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
             UpNComing
@@ -81,11 +109,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
           <div style={{ display: "flex" }}>{p.launchpad.slug === "independent" ? "Solana startup" : `${p.launchpad.name} raise`}</div>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", marginTop: 36, columnGap: 24 }}>
-          <div style={{ display: "flex", fontSize: p.name.length > 22 ? 52 : p.name.length > 14 ? 66 : 84, fontWeight: 800, letterSpacing: "-0.045em", lineHeight: 1 }}>{p.name}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", marginTop: 28, columnGap: 24 }}>
+          <div style={{ display: "flex", fontSize: p.name.length > 22 ? 52 : p.name.length > 14 ? 62 : 72, fontWeight: 800, letterSpacing: "-0.045em", lineHeight: 1 }}>{p.name}</div>
           {ticker && <div style={{ display: "flex", fontSize: 38, color: C.accent }}>{ticker}</div>}
         </div>
-        <div style={{ display: "flex", gap: 40, marginTop: 32, fontSize: 34 }}>
+        <div style={{ display: "flex", gap: 40, marginTop: 22, fontSize: 32 }}>
           {counts.map((c) => (
             <div key={c.label} style={{ display: "flex", alignItems: "center", gap: 10, color: c.kind === "unknown" ? C.grey : COLOR[c.kind] }}>
               <Icon kind={c.kind} px={30} />
@@ -93,15 +121,18 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 28, flexGrow: 1 }}>
+        <div style={{ display: "flex", marginTop: 18, flexGrow: 1 }}>
+        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, paddingTop: 34 }}>
           {top.length === 0 && <div style={{ display: "flex", fontSize: 28, color: C.muted, paddingTop: 14 }}>No flags or notes triggered yet.</div>}
           {top.slice(0, MAX).map((f) => (
-            <div key={f.ruleId} style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: f.color === "info" ? C.muted : C.text }}>
+            <div key={f.ruleId} style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: f.color === "info" ? C.muted : C.text }}>
               <Icon kind={f.color} />
               {RULES[f.ruleId]?.title ?? f.ruleId}
             </div>
           ))}
           {top.length > MAX && <div style={{ display: "flex", fontSize: 24, color: C.muted, paddingTop: 6, paddingBottom: 12 }}>{`+ ${top.length - MAX} more`}</div>}
+        </div>
+        <Bars coverage={p.coverage} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: C.muted }}>
           <div style={{ display: "flex" }}>Every fact with its source. Evidence, not advice.</div>
