@@ -185,7 +185,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       camera.style.transform = `rotateX(${land * PITCH}deg) translate3d(0, ${-py}px, ${-pz}px)`;
       const eyeZ = lerp(START, travel, fly) - PERSPECTIVE;
       spins.forEach((s, i) => {
-        const v = light(i * SPACING, eyeZ).toFixed(2);
+        const v = (Math.round(light(i * SPACING, eyeZ) * 25) / 25).toFixed(2); // 25 light levels, so a ring restyles a few times per flight, not every frame
         if (v !== lit[i]) s.style.setProperty("--fog", (lit[i] = v));
       });
       const echoOn = land < 0.02; // they sit under the floor, so they go as soon as the camera starts to land
@@ -203,8 +203,9 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
-      const deep = clamp01((fly - 0.82) / 0.12) * (1 - clamp01(land * 3));
-      bottom.style.opacity = String(clamp01(deep * 3)); // solid almost at once: a half-faded card over the glow looked muddy
+      // Fades over a long stretch of scroll: a short ramp made the card snap on and off in a frame or two on any flick, which read as a flash.
+      const deep = easeInOut(clamp01((fly - 0.76) / 0.18) * (1 - clamp01(land * 1.6)));
+      bottom.style.opacity = String(deep);
       bottom.style.display = deep > 0 ? "" : "none"; // out of the page, not just transparent, until the oldest raise is near
       bottom.style.transform = `translate(-50%, -50%) scale(${0.9 + deep * 0.1})`;
       const timeShow = (1 - introFade) * (1 - land);

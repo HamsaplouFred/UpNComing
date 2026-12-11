@@ -442,6 +442,8 @@ main p a:is(:not([class]), .underline):hover {
   object-fit: cover;
   object-position: top;
   opacity: var(--fog, 1);
+  /* Its own GPU layer: decoded once and scaled by the GPU as the screen flies toward you, instead of redrawn at every new size (that redraw dropped frames and blanked screens). */
+  will-change: transform;
 }
 /* Name and ticker ride on the screen as stickers, so no dark bar cuts across the site. */
 .tunnel-label {
