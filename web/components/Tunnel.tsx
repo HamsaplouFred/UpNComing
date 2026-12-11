@@ -33,11 +33,9 @@ const START = 220; // camera starts this far inside the mouth, so the walls fill
 const FLY = 0.58; // scroll share spent flying down the tunnel
 const LAND = 0.82; // scroll share at which the camera has landed
 const HAS_SHOT = new Set<string>(shots);
-const ECHO = 12; // empty frames past the last ring, so the tunnel keeps going into the dark
+const ECHO = 6; // empty frames past the last ring, so the tunnel keeps going into the dark (the rest were too faint to see, and cost draw time)
 const LIT = 420; // screens this close to the eye are at full light
 const FALLOFF = 1100; // then light halves roughly every 760px of depth
-const BLUR_MAX = 5; // px of zoom blur at full speed
-const BLUR_GAIN = 2.2; // px of blur per px/ms of scroll speed
 
 /** Light on a ring by its depth ahead of the eye: full up close, fading into the dark ahead. */
 function light(ringZ: number, eyeZ: number) {
@@ -106,7 +104,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
   const voidRef = useRef<HTMLDivElement>(null);
-  const blurRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLAnchorElement>(null);
@@ -152,7 +149,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const figure = figureRef.current;
     const depth = depthRef.current;
     const voidEl = voidRef.current;
-    const blurEl = blurRef.current;
     const end = endRef.current;
     const mark = markRef.current;
     const time = timeRef.current;
@@ -166,11 +162,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     let frame = 0;
     let lastLabel = "";
     let open: boolean | null = null;
-    // Zoom blur follows scroll speed: it peaks while flying fast and settles back to sharp a few frames after you stop.
-    let lastY = window.scrollY;
-    let lastT = performance.now();
-    let speed = 0;
-    let blurShown = "";
 
     // Light follows the camera: one custom property per ring, written only when it changes.
     const spins = Array.from(el.querySelectorAll<HTMLElement>(".tunnel-spin"));
@@ -209,21 +200,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       mark.style.transform = `translateY(${fly * 100}%)`;
       core.style.opacity = String((1 - land) * (1 - 0.85 * clamp01((fly - 0.65) / 0.3))); // dims as the camera nears it, so the last screens stay visible
       voidEl.style.opacity = String(1 - land);
-      if (blurEl && !still) {
-        const now = performance.now();
-        const raw = Math.abs(window.scrollY - lastY) / Math.max(8, now - lastT);
-        lastY = window.scrollY;
-        lastT = now;
-        speed = Math.max(raw, speed * 0.86);
-        const b = Math.min(BLUR_MAX, speed * BLUR_GAIN) * (1 - land);
-        const q = b < 0.6 ? "0" : String(Math.round(b)); // whole-pixel steps, so the filter is rebuilt only a few times per fling
-        if (q !== blurShown) {
-          blurShown = q;
-          blurEl.style.setProperty("--blur", `${q}px`);
-          blurEl.style.display = q === "0" ? "none" : "";
-        }
-        if (q !== "0" && !frame) frame = requestAnimationFrame(update); // keep easing down after the last scroll event
-      }
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
       figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
@@ -333,8 +309,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
 
         {/* The vanishing point: the far rings sink into black, so the tunnel reads as endless. */}
         <div ref={voidRef} className="tunnel-void" aria-hidden />
-        {/* Motion blur: the edges smear while you fly, the centre you are heading for stays sharp. */}
-        <div ref={blurRef} className="tunnel-blur" style={{ display: "none" }} aria-hidden />
 
         {/* Flat layer over the scene: nothing in the tunnel can cut through it. */}
         <div ref={introRef} className="tunnel-intro">

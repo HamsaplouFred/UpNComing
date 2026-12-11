@@ -3286,32 +3286,11 @@ main p a:is(:not([class]), .underline):hover,
   translate: 0 0;
 }
 
-/* Zoom blur: a ring of frosted glass whose hole is the vanishing point. Shown only while moving fast. */
-.tunnel-blur {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(var(--blur, 0px));
-  backdrop-filter: blur(var(--blur, 0px));
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgb(0 0 0 / 0.6) 38%, #000 62%);
-  mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgb(0 0 0 / 0.6) 38%, #000 62%);
-}
 .tunnel[data-off] .tunnel-spin {
   animation-play-state: paused;
 }
 .tunnel[data-off] .tunnel-view {
   visibility: hidden;
-}
-/* Phones: fewer empty frames past the last ring; the void swallows the rest anyway. */
-@media (max-width: 640px) {
-  .tunnel-echoes > :nth-child(n + 7) {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tunnel-blur {
-    display: none !important;
-  }
 }
 
 /* The lime pill under a header link needs ink text on the dark theme (desktop only: phones mark the page with an underline). */
