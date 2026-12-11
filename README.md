@@ -186,7 +186,7 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
    - `bunx wrangler r2 bucket create legwork-cache` (once; stores cached pages);
    - `bunx wrangler secret put DATABASE_URL` and `bunx wrangler secret put HELIUS_API_KEY`;
      set `SITE_URL` (the public URL) under `vars` in `wrangler.jsonc`;
-   - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too; it builds in UTC and then loads every page with `scripts/smoke.sh`, failing on errors or raw dates).
+   - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too; it builds in UTC and then loads every page with `scripts/smoke.sh`, failing on errors or raw dates). Between build and upload it deletes `.open-next/cache/__fetch`: every Neon query is a `fetch()` that Next caches there, some responses are several MB, and OpenNext's R2 upload Worker fails on those (Dec 2026). The pages' own cache still uploads, 4 files at a time (at 25, ~1 MB pages needed several retries); the queries simply run again when a page next refreshes.
    The domain is set in `wrangler.jsonc` ("routes"); the zone must be on the same Cloudflare account.
 5. **Buying and the people's fund (optional):** set `NEXT_PUBLIC_FUND_WALLET` in `web/.env.production`
    and `NEXT_PUBLIC_FEE_OWNER` (our wallet; optionally `NEXT_PUBLIC_FEE_BPS`, default 500 = 5%).

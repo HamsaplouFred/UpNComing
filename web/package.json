@@ -12,7 +12,7 @@
     "test": "bun test",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:sweep": "wrangler deploy -c wrangler.sweep.jsonc",
-    "deploy": "TZ=UTC SITE_URL=${SITE_URL:-https://upncoming.xyz} opennextjs-cloudflare build && opennextjs-cloudflare deploy && sh scripts/smoke.sh",
+    "deploy": "TZ=UTC SITE_URL=${SITE_URL:-https://upncoming.xyz} opennextjs-cloudflare build && rm -rf .open-next/cache/__fetch && opennextjs-cloudflare deploy --cacheChunkSize 4 && sh scripts/smoke.sh",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
