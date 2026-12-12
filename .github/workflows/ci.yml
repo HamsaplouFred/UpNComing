@@ -18,6 +18,8 @@ jobs:
       - run: pytest
       - name: web/lib/rules.ts matches the Python rules
         run: python scripts/export_rules.py && git diff --exit-code web/lib/rules.ts
+      - name: web/lib/aiRules.ts matches the Python AI rules
+        run: python scripts/export_ai_rules.py && git diff --exit-code web/lib/aiRules.ts
 
   # The same suite against Postgres, the production database.
   python-postgres:

@@ -18,7 +18,7 @@ export default async function WatchlistPage() {
     <div>
       <BoreHead
         title="Watchlist"
-        lede={<>The projects you starred and the values that changed on them, newest first. Your list is kept in this browser only; we store nothing about you.</>}
+        lede={<>The projects you starred and the values that changed on them, newest first. Signed out, your list stays in this browser. Sign in with a wallet to keep it on every device and get an alerts feed; then we store your wallet address and the projects you watch, nothing else.</>}
       />
       <WatchlistView rows={rank(rows)} changes={changes} nowIso={new Date().toISOString()} />
     </div>

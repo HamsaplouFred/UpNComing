@@ -87,33 +87,42 @@ export async function query<T extends Row = Row>(sql: string, params: unknown[] 
   }
 }
 
+/** Dates and booleans as each backend stores them: Postgres takes ISO and true/false; SQLite
+ * (as Python writes it) naive UTC text and 1/0. */
+export function param(v: unknown): unknown {
+  if (typeof v === "boolean") return isPostgres() ? v : Number(v);
+  if (!(v instanceof Date)) return v;
+  return isPostgres() ? v.toISOString() : v.toISOString().replace("T", " ").replace("Z", "");
+}
+
 /**
- * The one write the site does: a correction request. Postgres in production. Locally the SQLite
- * file is written back in place (fine for one developer; production uses Postgres).
+ * The site's few writes: corrections, saved watchlists, notes and the Ask log. Postgres in
+ * production. Locally the SQLite file is written back in place (fine for one developer).
  */
-export async function insertCorrection(
-  projectId: number | null,
-  contact: string,
-  message: string,
-): Promise<void> {
-  const now = new Date().toISOString();
-  const sql =
-    "INSERT INTO corrections (project_id, requester_contact, message, status, created_at) VALUES (?, ?, ?, 'open', ?)";
+export async function execute(sql: string, params: unknown[] = []): Promise<void> {
+  const values = params.map(param);
   if (isPostgres()) {
-    await pgQuery(sql, [projectId, contact, message, now]);
+    await pgQuery(sql, values);
     return;
   }
   const file = sqlitePath();
   const SQL = await sqlJsStatic();
   const db = new SQL.Database(fs.readFileSync(file));
   try {
-    db.run(sql, [projectId, contact, message, now.replace("T", " ").replace("Z", "")]);
+    db.run(sql, values as (string | number | null)[]);
     const tmp = `${file}.tmp-${process.pid}`;
     fs.writeFileSync(tmp, Buffer.from(db.export()));
     fs.renameSync(tmp, file);
   } finally {
     db.close();
   }
+}
+
+export async function insertCorrection(projectId: number | null, contact: string, message: string): Promise<void> {
+  await execute(
+    "INSERT INTO corrections (project_id, requester_contact, message, status, created_at) VALUES (?, ?, ?, 'open', ?)",
+    [projectId, contact, message, new Date()],
+  );
 }
 
 /** JSON columns: SQLite returns text, Postgres returns parsed values. */

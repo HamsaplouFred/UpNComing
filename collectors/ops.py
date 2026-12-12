@@ -229,6 +229,13 @@ def daily(
     from collectors.promote import promote
 
     listed = promote(session)  # before scoring, so new listings get flags and summaries this run
+    from collectors.category import classify
+    from collectors.seed import editor_categories
+
+    relabelled = classify(
+        session, editor_categories(seeds / "projects.yaml", seeds / "star_test_cases.yaml")
+    )
+    log(logger, "categories", changed=relabelled)
     n = score_all(session)
     log(logger, "daily collectors and scoring done", scored=n, listed=listed)
     if summaries and settings.anthropic_api_key:

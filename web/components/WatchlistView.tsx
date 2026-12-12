@@ -1,15 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ChangeRow } from "@/lib/changes";
 import { ago } from "@/lib/format";
 import type { ProjectSummaryRow } from "@/lib/types";
 import { ProjectsTable } from "./ProjectsTable";
 import { WatchButton } from "./WatchButton";
-import { useWatchlist } from "./watchlist";
+import { useAccount, useWatchlist } from "./watchlist";
 
-/** The projects starred in this browser, and what changed on them. The list lives only in this browser. */
+/** Alerts: a private feed of changes on the watched projects, for any feed reader. Needs sign-in,
+ * because the feed reads the saved list, not this browser's. */
+function Alerts() {
+  const account = useAccount();
+  const [copied, setCopied] = useState(false);
+  if (account === null) return null;
+  return (
+    <section className="stratum" aria-labelledby="watch-alerts">
+      <div className="stratum-head">
+        <h2 id="watch-alerts" className="section-title">
+          Alerts
+        </h2>
+        <p className="stratum-note">{account.wallet ? "Your private feed" : "Sign in to turn on"}</p>
+      </div>
+      <div className="stratum-body space-y-2 text-sm">
+        {account.wallet && account.feedUrl ? (
+          <>
+            <p>
+              Add this link to any feed reader (Feedly, Inoreader, Reeder, a Telegram or Discord RSS bot) to hear when a value changes on
+              a project you watch, or its research brief is rewritten. Keep it private: anyone with the link can read your list.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="feed-url" className="sr-only">
+                Your alerts feed link
+              </label>
+              <input id="feed-url" readOnly value={account.feedUrl} className="field feed-url" onFocus={(e) => e.currentTarget.select()} />
+              <button
+                type="button"
+                className="btn"
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(account.feedUrl!)
+                    .then(() => setCopied(true))
+                    .catch(() => setCopied(false))
+                }
+              >
+                {copied ? "Copied" : "Copy link"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p>
+            Sign in with a Solana wallet (top right) to save this list to your account, keep it on every device, and get a private
+            alerts feed of changes. Signing in only proves you own the wallet: it sends no transaction.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** The projects starred here (or saved to the signed-in wallet), and what changed on them. */
 export function WatchlistView({ rows, changes, nowIso }: { rows: ProjectSummaryRow[]; changes: ChangeRow[]; nowIso: string }) {
   const [list] = useWatchlist();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -45,6 +96,7 @@ export function WatchlistView({ rows, changes, nowIso }: { rows: ProjectSummaryR
 
   return (
     <>
+      <Alerts />
       <section className="stratum" aria-labelledby="watched-changes">
         <div className="stratum-head">
           <h2 id="watched-changes" className="section-title">

@@ -5,9 +5,10 @@ Missing handles are filled in, and only when the account itself points back to t
   - a name search on X or GitHub is accepted only for a profile whose bio, link or company names
     the project's X handle, website or GitHub owner (namesakes never match)
 
-For each person with a GitHub username: account age, top non-fork repos, their public activity
-across all of GitHub in the last 90 days, and whether they appear among the contributors of the
-project's repos (read from the GitHub collector's evidence).
+For each person with a GitHub username: account age, top non-fork repos, the organisations they
+publicly belong to (with each one's newest push, so earlier work shows as active or quiet), their
+public activity across all of GitHub in the last 90 days, and whether they appear among the
+contributors of the project's repos (read from the GitHub collector's evidence).
 """
 
 from __future__ import annotations
@@ -79,6 +80,23 @@ def top_repos(data: list[dict[str, Any]], n: int = 5) -> list[dict[str, Any]]:
         }
         for r in own[:n]
     ]
+
+
+ORGS_CHECKED = 5  # organisations per person; each costs one GitHub call
+
+
+def org_history(org: str, repos: list[dict[str, Any]]) -> dict[str, Any]:
+    """One organisation a person publicly belongs to: its newest pushed public repos. Whether it is
+    still active is worked out at display time from last_push, so the record doesn't age."""
+    own = [r for r in repos if not r.get("fork")]
+    pushes = [r["pushed_at"] for r in own if r.get("pushed_at")]
+    return {
+        "login": org,
+        "url": f"https://github.com/{org}",
+        "last_push": max(pushes, default=None),
+        "recent_repos": [r["full_name"] for r in own[:3]],
+        "repos_seen": len(own),
+    }
 
 
 def commits_to_project(
@@ -212,6 +230,22 @@ class FoundersCollector(Collector):
                     collector=NAME,
                     person_id=person.id,
                 )
+
+            orgs = ctx.http.get(f"{API}/users/{login}/orgs", headers=headers, raise_errors=False)
+            if orgs.ok:
+                history = []
+                for org in [o["login"] for o in orgs.json() if o.get("login")][:ORGS_CHECKED]:
+                    r = ctx.http.get(
+                        f"{API}/orgs/{org}/repos?per_page=10&sort=pushed&type=public",
+                        headers=headers,
+                        raise_errors=False,
+                    )
+                    history.append(org_history(org, r.json() if r.ok else []))
+                ctx.record(
+                    project, kind="check", category="team", key=f"team.github_orgs:{login}",
+                    value={"orgs": history}, source_url=source, collector=NAME,
+                    person_id=person.id,
+                )  # fmt: skip
 
             events = ctx.http.get(
                 f"{API}/users/{login}/events/public?per_page=100",

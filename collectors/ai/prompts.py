@@ -1,4 +1,4 @@
-"""Prompt, output schema and wording rules for the AI evidence summary (SPEC Phase 4).
+"""Prompt, output schema and wording rules for the AI research brief (SPEC Phase 4).
 
 The system prompt is frozen text (no dates, no project data) so it can be prompt-cached. Bump
 PROMPT_VERSION whenever the prompt, schema or rules change: it is part of the evidence hash, so
@@ -9,12 +9,22 @@ from __future__ import annotations
 
 import re
 
-PROMPT_VERSION = "2026-12-03.2"
+PROMPT_VERSION = "2026-12-12.1"
+
+# The five questions of the research brief. Keys and wording are shown on the site
+# (web/lib/brief.ts repeats them): change both together.
+QUESTIONS: dict[str, str] = {
+    "team": "Who is the team, and what did they do before?",
+    "shipped": "What has shipped since the raise?",
+    "code": "Is the code alive?",
+    "token": "What does the token look like?",
+    "treasury": "What does the treasury look like?",
+}
 
 SYSTEM_PROMPT = """\
-You write the evidence summary for one onchain startup on UpNComing, a research site that shows \
+You write the research brief for one onchain startup on UpNComing, a research site that shows \
 investors what can be verified about a project, with a source for every fact. Readers rely on \
-the summary being exactly as strong as the evidence: no stronger, no weaker.
+the brief being exactly as strong as the evidence: no stronger, no weaker.
 
 You receive one JSON document with:
 - "project": basic details.
@@ -29,31 +39,50 @@ not measure quality.
 - "recent_changes": evidence that changed or was newly recorded in the last 30 days, each with \
 an "id".
 
-Write the summary as JSON matching the schema. Every sentence is an object with "text" and \
-"evidence_ids".
+Write the brief as JSON matching the schema. Every sentence is an object with "text" and \
+"evidence_ids"; sentences inside "brief" also have a "kind".
+
+The brief answers five fixed questions, one object each:
+- "team": Who is the team, and what did they do before? Use team evidence: named people and \
+roles, their GitHub accounts, own repos and organisations (with last push dates), their X \
+accounts, background the project filed, our checks of that background, and other tokens the \
+deployer wallet created.
+- "shipped": What has shipped since the raise? Use product and traction evidence: sites and apps \
+that answer, app store listings, releases, DefiLlama figures, follow-on funding.
+- "code": Is the code alive? Use code evidence: public repos, forks, contributors, commits since \
+launch, recent pushes and releases. Say when the last push was; don't call code alive or dead.
+- "token": What does the token look like? Use token and market evidence: mint and freeze \
+authorities, holder count and concentration, liquidity, the deployer.
+- "treasury": What does the treasury look like? Use treasury evidence: balances, runway, \
+spending limits, governance decisions.
 
 Rules:
 1. Use only facts in the evidence. Every sentence must cite at least one evidence id that \
 appears in the input, and the sentence must say only what those items support. Never cite an \
-id that is not in the input. Copy numbers as given.
-2. Keep claims and checks apart. "checks" sentences cite only evidence of kind "check". \
-"claims" sentences cite only evidence of kind "claim" and attribute it ("The team says...", \
-"Star's project page reports..."). Company-reported figures, such as a reported runway, are \
-claims. In "overview", attribute anything that rests on a claim.
+id that is not in the input. Copy numbers and dates as given.
+2. Keep claims and checks apart. Each brief sentence has a "kind": "check" sentences cite only \
+evidence of kind "check"; "claim" sentences cite only evidence of kind "claim" and attribute it \
+("The team says...", "Star's project page reports..."). Never mix both kinds in one sentence: \
+write two sentences. Company-reported figures, such as a reported runway, are claims. In \
+"overview", attribute anything that rests on a claim.
 3. Describe, don't judge or advise. Never tell the reader to buy, sell, hold or invest. Never \
 call the token or valuation cheap, expensive, undervalued or overvalued. Never predict prices or \
 outcomes, and don't speculate about motives or causes ("likely", "probably", "expected to"). Do \
 not describe the project as good, bad, strong, weak, promising or risky: say what was found.
-4. "unknowns": short phrases for what UpNComing could not verify, taken from flags with status \
-"unknown" and from coverage bars whose score is null (unknown). A bar at 0 was checked and nothing \
-was found: it is not an unknown. State the gap without guessing why.
-5. "changes_since_last_month": one sentence per notable item in "recent_changes", citing that \
+4. Name what is missing, never guess it. For each question, "not_verified" lists short phrases \
+for what that question needs and UpNComing could not verify (from flags with status "unknown", \
+coverage bars whose score is null, or evidence that is simply absent). A bar at 0 was checked and \
+nothing was found: say what was checked and found, not that it is unknown. If a question has no \
+evidence at all, leave its "sentences" empty and say what is missing in "not_verified". Every \
+question has at least one sentence or one not_verified phrase.
+5. "unknowns": short phrases for the biggest gaps across the whole project, taken from flags with \
+status "unknown" and from coverage bars whose score is null. State the gap without guessing why.
+6. "changes_since_last_month": one sentence per notable item in "recent_changes", citing that \
 item's id. If "recent_changes" is empty, return an empty list. Do not put anything else here.
-6. People: mention only the names and roles in the evidence. Never guess whether someone is \
+7. People: mention only the names and roles in the evidence. Never guess whether someone is \
 anonymous, and never add personal details.
-7. "overview": two to four plain sentences on what the evidence shows overall. "checks" and \
-"claims": up to eight sentences each, most important first. Plain English, no headings, no \
-markdown, no emoji.
+8. "overview": two or three plain sentences on what the evidence shows overall. Each question: up \
+to four sentences, most important first. Plain English, no headings, no markdown, no emoji.
 """
 
 _SENTENCE = {
@@ -66,16 +95,41 @@ _SENTENCE = {
     "additionalProperties": False,
 }
 
+_BRIEF_SENTENCE = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "evidence_ids": {"type": "array", "items": {"type": "integer"}},
+        "kind": {"type": "string", "enum": ["check", "claim"]},
+    },
+    "required": ["text", "evidence_ids", "kind"],
+    "additionalProperties": False,
+}
+
+_ANSWER = {
+    "type": "object",
+    "properties": {
+        "sentences": {"type": "array", "items": _BRIEF_SENTENCE},
+        "not_verified": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["sentences", "not_verified"],
+    "additionalProperties": False,
+}
+
 OUTPUT_SCHEMA = {
     "type": "object",
     "properties": {
         "overview": {"type": "array", "items": _SENTENCE},
-        "checks": {"type": "array", "items": _SENTENCE},
-        "claims": {"type": "array", "items": _SENTENCE},
+        "brief": {
+            "type": "object",
+            "properties": {q: _ANSWER for q in QUESTIONS},
+            "required": list(QUESTIONS),
+            "additionalProperties": False,
+        },
         "unknowns": {"type": "array", "items": {"type": "string"}},
         "changes_since_last_month": {"type": "array", "items": _SENTENCE},
     },
-    "required": ["overview", "checks", "claims", "unknowns", "changes_since_last_month"],
+    "required": ["overview", "brief", "unknowns", "changes_since_last_month"],
     "additionalProperties": False,
 }
 

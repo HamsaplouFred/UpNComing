@@ -164,9 +164,15 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
 export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject[]; rows: ProjectSummaryRow[]; nowIso: string }) {
   const [view, setView] = useState<"showcase" | "table">("showcase");
   const [search, setSearch] = useState("");
+  const utilityCount = projects.filter((p) => p.category === "utility").length;
+  // Solana's request starts with utility projects, so they come first; "All" is one tap away.
+  const [scope, setScope] = useState<"utility" | "all">(utilityCount > 0 ? "utility" : "all");
+  const inScope = (category: string) => scope === "all" || category === "utility";
   const q = search.trim().toLowerCase();
-  const shown = q ? projects.filter((p) => matches(p.name, p.ticker, q)) : projects;
-  const shownRows = q ? rows.filter((r) => matches(r.name, r.ticker, q)) : rows;
+  const scoped = projects.filter((p) => inScope(p.category));
+  const shown = q ? scoped.filter((p) => matches(p.name, p.ticker, q)) : scoped;
+  const scopedRows = rows.filter((r) => inScope(r.category));
+  const shownRows = q ? scopedRows.filter((r) => matches(r.name, r.ticker, q)) : scopedRows;
   const dated = projects.map((p) => p.raiseDate).filter((d): d is string => Boolean(d)).sort();
   const layers = useMemo(
     () =>
@@ -181,9 +187,9 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
     <div>
       <BoreHead
         title="Discover"
-        lede={`${projects.length} Solana startup raises, newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
+        lede={`${scope === "utility" ? `${utilityCount} of ${projects.length} Solana startup raises are utility projects: something people can use and something built, both checked. ` : `All ${projects.length} Solana startup raises. `}Newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
         readings={[
-          ["Raises", String(projects.length)],
+          ["Showing", `${scoped.length} of ${projects.length}`],
           ["Newest", month(dated.at(-1) ?? null, "long") ?? "not recorded"],
           ["Oldest", month(dated[0] ?? null, "long") ?? "not recorded"],
           ["Order", "raise date"],
@@ -205,8 +211,16 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
             spellCheck={false}
           />
           <p className="wall-search-count" aria-live="polite">
-            {q ? `${shown.length} of ${projects.length}` : ""}
+            {q ? `${shown.length} of ${scoped.length}` : ""}
           </p>
+        </div>
+        <div className="wall-toggle" role="group" aria-label="Which projects">
+          <button type="button" aria-pressed={scope === "utility"} onClick={() => setScope("utility")}>
+            Utility <span className="tabular">{utilityCount}</span>
+          </button>
+          <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>
+            All <span className="tabular">{projects.length}</span>
+          </button>
         </div>
         <div className="wall-toggle" role="group" aria-label="View">
           <button type="button" aria-pressed={view === "showcase"} onClick={() => setView("showcase")}>
@@ -220,7 +234,13 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
 
       {q && shown.length === 0 ? (
         <p className="wall-empty">
-          No raise we track matches &ldquo;{search.trim()}&rdquo;. <a href="#suggest">Suggest it below</a> and we&apos;ll look into it.
+          No {scope === "utility" ? "utility project" : "raise"} we track matches &ldquo;{search.trim()}&rdquo;.{" "}
+          {scope === "utility" && (
+            <button type="button" className="link-button" onClick={() => setScope("all")}>
+              Search all {projects.length}
+            </button>
+          )}{" "}
+          <a href="#suggest">Suggest it below</a> and we&apos;ll look into it.
         </p>
       ) : view === "table" ? (
         <div className="page-enter">
@@ -230,7 +250,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
         <>
           <ol className="show-list">
             {shown.map((p) => (
-              <Showcase key={p.slug} p={p} i={projects.indexOf(p)} total={projects.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
+              <Showcase key={p.slug} p={p} i={scoped.indexOf(p)} total={scoped.length} fresh={isFresh(p.raiseDate, nowIso, FRESH_DAYS)} />
             ))}
           </ol>
           <DepthRail layers={layers} label="Jump to a raise" />
@@ -239,7 +259,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
             <img src="/brand/dig-peek.svg" alt="" aria-hidden width={80} height={80} />
             <p>
-              That&apos;s all {projects.length}, back to {month(dated[0] ?? null, "long") ?? "the first raise"}.{" "}
+              That&apos;s all {scoped.length}, back to {month(dated[0] ?? null, "long") ?? "the first raise"}.{" "}
               <Link href="/compare">Compare any three side by side</Link>
             </p>
           </div>

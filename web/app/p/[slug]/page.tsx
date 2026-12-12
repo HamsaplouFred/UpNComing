@@ -8,7 +8,12 @@ import { NameStatus } from "@/components/NameStatus";
 import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
 import { governanceOf, governanceText } from "@/lib/governance";
-import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
+import { AskProject } from "@/components/AskProject";
+import { ResearchBrief } from "@/components/Brief";
+import { OpenEvidence } from "@/components/OpenEvidence";
+import { ResearchNotes } from "@/components/ResearchNotes";
+import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail } from "@/lib/data";
+import { deployerTokens, githubWork, stateCounts, type Work } from "@/lib/earlierWork";
 import { raised as raisedText, ago, count, date, host, postText, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { BuyNote, BuyPanel } from "@/components/BuyPanel";
@@ -52,19 +57,6 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
 
 const v = (i: EvidenceItem | undefined, k: string): unknown => i?.value[k];
 
-function Sentences({ items }: { items: SummarySentence[] }) {
-  if (!items.length) return <p className="text-sm text-muted">None.</p>;
-  return (
-    <ul className="list-disc space-y-1 pl-5 text-sm">
-      {items.map((s, i) => (
-        <li key={i}>
-          {s.text}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap justify-between gap-x-3 border-b border-border py-1.5 text-sm last:border-0">
@@ -107,6 +99,7 @@ function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string 
     p.launchpad.url && { href: p.launchpad.url, label: `${p.launchpad.name} page` },
   ].filter(Boolean) as { href: string; label: string }[];
   const lastChecked = p.evidence.map((e) => e.lastCheckedAt ?? "").sort().at(-1);
+  const rule = p.latest.get("product.category"); // absent when an editor set the category
   const tradable = p.mint && !liquidityOf(p.latest).noPool;
   // A MetaDAO or Star raise with no pool yet is bought on the launchpad, not here.
   const raiseUrl = ["metadao", "star"].includes(p.launchpad.slug) ? p.launchpad.url : null;
@@ -122,7 +115,16 @@ function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string 
         <h1 className="page-title project-title mt-5" data-long={p.name.length > 14 || undefined}>{p.name}</h1>
         {p.ticker && <p className="mt-3 font-mono text-lg text-accent">${p.ticker}</p>}
         <p className="mt-5 text-muted">
-          {p.category === "utility" ? "Utility" : "Other"} · launched {date(p.launchDate)} · checked {ago(lastChecked, now)}
+          {p.category === "utility" ? "Utility" : "Other"}
+          {rule && (
+            <>
+              {" "}
+              <a href={`#ev-${rule.id}`} title={ruleWhy(rule)} className="text-sm">
+                (why)
+              </a>
+            </>
+          )}{" "}
+          · launched {date(p.launchDate)} · checked {ago(lastChecked, now)}
         </p>
         <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {links.map((l) => (
@@ -195,6 +197,8 @@ function Glance({ p, red, green, unknown }: { p: ProjectDetail; red: number; gre
 }
 
 const SECTIONS = [
+  ["brief", "Brief"],
+  ["ask", "Ask"],
   ["coverage", "Coverage"],
   ["flags", "Flags"],
   ["team", "Team"],
@@ -204,44 +208,73 @@ const SECTIONS = [
   ["token", "Token"],
   ["treasury", "Treasury"],
   ["evidence", "Evidence"],
+  ["notes", "Notes"],
 ] as const;
 
-function SummarySection({ p }: { p: ProjectDetail }) {
-  if (!p.summary) return null;
-  const b = p.summary.body;
+/** The utility rule's reasons (collectors/category.py), for the header's "why" link. */
+function ruleWhy(i: EvidenceItem): string {
+  const list = (k: string) => ((i.value[k] ?? []) as string[]).join(", ") || "not shown";
+  return `Utility means something people can use and something built, both checked. Usable: ${list("usable")}. Built: ${list("built")}.`;
+}
+
+function workLabel(w: Work): string {
+  return w.state === "active" ? `active, pushed ${date(w.lastPush)}` : w.state === "quiet" ? `quiet since ${date(w.lastPush)}` : "no push date";
+}
+
+/** What a founder built before: own repos and organisations outside this project, active or quiet. */
+function EarlierWork({ p, login, now }: { p: ProjectDetail; login: string; now: Date }) {
+  const own = [...p.repos.map((r) => r.owner), ...[...p.latest.keys()].filter((k) => k.startsWith("code.github_owner:")).map((k) => k.split(":")[1]!)];
+  const w = githubWork(p.latest, login, own, now);
+  if (!w.reposItem && !w.orgsItem) return null;
+  const src = w.orgsItem ?? w.reposItem!;
   return (
-    <Card title="Summary" id="summary" aside={<span className="text-xs text-muted">{date(p.summary.createdAt)}</span>}>
-      <div className="space-y-3">
-        <Sentences items={b.overview} />
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] md:grid-cols-2">
-          <div>
-            <h3 className="mb-1 text-sm font-semibold">What we checked</h3>
-            <Sentences items={b.checks} />
-          </div>
-          <div>
-            <h3 className="mb-1 text-sm font-semibold">What the team or launchpad says</h3>
-            <Sentences items={b.claims} />
-          </div>
-        </div>
-        {b.changes_since_last_month.length > 0 && (
-          <div>
-            <h3 className="mb-1 text-sm font-semibold">What changed since last month</h3>
-            <Sentences items={b.changes_since_last_month} />
-          </div>
-        )}
-        {b.unknowns.length > 0 && (
-          <div>
-            <h3 className="mb-1 text-sm font-semibold">Couldn&apos;t verify</h3>
-            <ul className="list-disc pl-5 text-sm text-muted">
-              {b.unknowns.map((u) => (
-                <li key={u}>{u}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <p className="text-xs text-muted">Written by AI from the evidence below only. Each number links to the evidence it rests on. Not advice.</p>
-      </div>
-    </Card>
+    <p className="text-xs">
+      <span className="text-muted">Earlier work on GitHub: </span>
+      {w.reposItem ? (w.repos.length ? `${w.repos.length} own repo${w.repos.length === 1 ? "" : "s"} outside this project (${stateCounts(w.repos)})` : "no own repos outside this project") : <Unknown>repos not checked</Unknown>}
+      {w.orgsItem &&
+        (w.orgs.length ? (
+          <>
+            {"; member of "}
+            {w.orgs.map((o, i) => (
+              <span key={o.name}>
+                {i > 0 && ", "}
+                <a href={o.url} target="_blank" rel="noopener noreferrer nofollow">
+                  {o.name}
+                </a>{" "}
+                <span className="text-muted">({workLabel(o)})</span>
+              </span>
+            ))}
+          </>
+        ) : (
+          "; no public organisations outside this project"
+        ))}
+      <Source url={src.sourceUrl} checkedAt={src.lastCheckedAt} now={now} />
+    </p>
+  );
+}
+
+/** Other tokens this project's deployer wallet created, read onchain. */
+function EarlierTokens({ p, now }: { p: ProjectDetail; now: Date }) {
+  const d = deployerTokens(p.latest);
+  if (!d) {
+    return p.mint ? (
+      <p className="mt-3 text-sm">
+        <span className="text-muted">Earlier tokens from the deployer wallet: </span>
+        <Unknown>Not checked yet</Unknown>
+      </p>
+    ) : null;
+  }
+  const dead = d.tokens.filter((t) => t.poolFound === false).length;
+  const unchecked = d.tokens.filter((t) => t.poolFound === null).length;
+  return (
+    <p className="mt-3 text-sm">
+      <span className="text-muted">Earlier tokens from the deployer wallet: </span>
+      {d.tokens.length === 0
+        ? `none in the ${count(d.scanned)} transactions read`
+        : `${d.tokens.length} other token${d.tokens.length === 1 ? "" : "s"} in the ${count(d.scanned)} transactions read; ${dead} of ${d.tokens.length} have no trading pool now${unchecked ? ` (${unchecked} not checked)` : ""}`}
+      {d.capped && " (its history is longer; we read the newest)"}.
+      <Source url={d.item.sourceUrl} checkedAt={d.item.lastCheckedAt} now={now} />
+    </p>
   );
 }
 
@@ -320,6 +353,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
                     </p>
                   );
                 })()}
+                {m.github && <EarlierWork p={p} login={m.github} now={now} />}
                 {xAcct && (
                   <p className="text-xs text-muted">
                     X @{String(xAcct.value.handle)} since {date(String(xAcct.value.created_at ?? ""))}, {count(Number(xAcct.value.followers))} followers
@@ -337,6 +371,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
           })}
         </ul>
       )}
+      <EarlierTokens p={p} now={now} />
       <p className="mt-4 text-xs text-muted">A profile marked ? is one we have not found a link for yet. Founders marked as a pseudonym go by a handle and are staying anonymous: we show the name they use and never try to identify them.</p>
     </Card>
   );
@@ -740,6 +775,10 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
           ))}
         </div>
       </nav>
+      <ResearchBrief p={p} />
+      <Card title="Ask about this project" id="ask">
+        <AskProject slug={p.slug} name={p.name} />
+      </Card>
       <Card title="Coverage" id="coverage" aside={<Link href="/methodology" className="go"><span>How scoring works</span></Link>}>
         <CoverageBars coverage={p.coverage} showReasons />
         <p className="mt-4 text-xs text-muted">Bars measure how much evidence exists, not quality. Dashed means not checked yet, never 0.</p>
@@ -747,7 +786,6 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
       <Card title="Flags" id="flags" aside={<FlagCounts red={red} green={green} unknown={unknown} />}>
         <FlagList flags={p.flags} />
       </Card>
-      <SummarySection p={p} />
       <Team p={p} now={now} others={others} />
       <Build p={p} now={now} />
       <Product p={p} now={now} />
@@ -755,7 +793,11 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
       <Token p={p} now={now} />
       <Treasury p={p} now={now} />
       <RawEvidence p={p} now={now} />
+      <Card title="Your notes and export" id="notes">
+        <ResearchNotes slug={p.slug} name={p.name} />
+      </Card>
       <EmbedCode slug={p.slug} name={p.name} />
+      <OpenEvidence />
     </article>
   );
 }

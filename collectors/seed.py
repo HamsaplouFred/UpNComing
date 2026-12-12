@@ -86,7 +86,8 @@ class SeedProject(BaseModel):
     docs_url: HttpUrl | None = None
     x_handle: str | None = None
     github_owner: str | None = None
-    category: Literal["utility", "other"] = "other"
+    # None = no editor decision: collectors/category.py labels it from the evidence
+    category: Literal["utility", "other"] | None = None
     launch_date: date | None = None
     status: Literal["active", "inactive", "liquidated", "removed"] = "active"
     deployer_wallet: str | None = None
@@ -202,7 +203,8 @@ def upsert_project(session: Session, sp: SeedProject, launchpads: dict[str, Laun
     project.docs_url = _s(sp.docs_url)
     project.x_handle = sp.x_handle
     project.github_owner = sp.github_owner
-    project.category = sp.category
+    if sp.category is not None:
+        project.category = sp.category
     project.launch_date = sp.launch_date
     project.status = sp.status
     project.deployer_wallet = sp.deployer_wallet
@@ -318,6 +320,13 @@ def load_founder_checks(session: Session, ed: Editorial) -> int:
         )
     session.flush()
     return len(ed.founder_checks)
+
+
+def editor_categories(projects_path: Path, star_path: Path | None) -> set[str]:
+    """Slugs whose category an editor set in the seeds. collectors/category.py leaves them alone."""
+    primary = read_seed_file(projects_path)
+    secondary = read_seed_file(star_path) if star_path else []
+    return {sp.slug for sp in merge_seeds(primary, secondary) if sp.category is not None}
 
 
 def load_seeds(

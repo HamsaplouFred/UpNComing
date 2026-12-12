@@ -65,3 +65,17 @@ def test_person_github_found_when_it_names_the_same_x_handle():
     _find_github(ctx, P, bob, {})
     assert sandy.github_username == "sandy"
     assert bob.github_username is None  # same login, different person
+
+
+def test_org_history_keeps_non_fork_repos_and_the_newest_push():
+    from collectors.sources.founders import org_history
+
+    repos = [
+        {"full_name": "acme/app", "fork": False, "pushed_at": "2026-11-01T00:00:00Z"},
+        {"full_name": "acme/fork", "fork": True, "pushed_at": "2026-12-10T00:00:00Z"},
+        {"full_name": "acme/old", "fork": False, "pushed_at": "2024-01-01T00:00:00Z"},
+    ]
+    out = org_history("acme", repos)
+    assert out["last_push"] == "2026-11-01T00:00:00Z"  # a fork's push doesn't count
+    assert out["recent_repos"] == ["acme/app", "acme/old"] and out["repos_seen"] == 2
+    assert org_history("empty", [])["last_push"] is None

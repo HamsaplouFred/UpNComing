@@ -3,6 +3,7 @@
  * wrote; the web app never computes a score or flag of its own, it only picks the latest values
  * the same way collectors/flags/metrics.py does.
  */
+import { type AnyBriefBody, normaliseBody } from "./brief";
 import { bool, json, num, query, ts } from "./db";
 
 import {
@@ -287,15 +288,7 @@ export type Repo = { owner: string; name: string; url: string; isPrimary: boolea
 export type WeekActivity = { weekStart: string; commits: number; repo: string };
 export type Snapshot = Record<string, unknown> & { ts: string | null };
 export type Proposal = { externalId: string; title: string; outcome: string | null; decidedAt: string | null; sourceUrl: string };
-export type Summary = { body: SummaryBody; model: string; createdAt: string | null };
-export type SummarySentence = { text: string; evidence_ids: number[] };
-export type SummaryBody = {
-  overview: SummarySentence[];
-  checks: SummarySentence[];
-  claims: SummarySentence[];
-  unknowns: string[];
-  changes_since_last_month: SummarySentence[];
-};
+export type Summary = { body: AnyBriefBody; model: string; createdAt: string | null };
 
 export type ProjectDetail = {
   id: number;
@@ -407,7 +400,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
     coverage,
     researchCoverage,
     summary: sum
-      ? { body: json<SummaryBody>(sum.body_json, { overview: [], checks: [], claims: [], unknowns: [], changes_since_last_month: [] }), model: String(sum.model), createdAt: ts(sum.created_at) }
+      ? { body: normaliseBody(json<unknown>(sum.body_json, null)), model: String(sum.model), createdAt: ts(sum.created_at) }
       : null,
     activity: activity.map((a) => ({ weekStart: String(a.week_start), commits: Number(a.commits), repo: String(a.repo) })),
     tokenSnapshots: tokenSnaps.map((s) => ({ ...s, ts: ts(s.ts) })),

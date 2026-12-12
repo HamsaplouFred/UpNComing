@@ -22,13 +22,13 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from collectors.ai.prompts import BANNED, OUTPUT_SCHEMA, PROMPT_VERSION, SYSTEM_PROMPT
+from collectors.ai.prompts import BANNED, OUTPUT_SCHEMA, PROMPT_VERSION, QUESTIONS, SYSTEM_PROMPT
 from collectors.flags.rules import evaluate
 from collectors.flags.view import View, build_views
 from collectors.models import Evidence, Launchpad, Project, Summary
@@ -191,16 +191,47 @@ class Sentence(BaseModel):
     evidence_ids: list[int]
 
 
+class BriefSentence(Sentence):
+    kind: Literal["check", "claim"]
+
+
+class Answer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sentences: list[BriefSentence]
+    not_verified: list[str]
+
+
+class Brief(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    team: Answer
+    shipped: Answer
+    code: Answer
+    token: Answer
+    treasury: Answer
+
+
 class SummaryBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     overview: list[Sentence]
-    checks: list[Sentence]
-    claims: list[Sentence]
+    brief: Brief
     unknowns: list[str]
     changes_since_last_month: list[Sentence]
 
 
-SENTENCE_SECTIONS = ("overview", "checks", "claims", "changes_since_last_month")
+MAX_PER_QUESTION = 4
+
+
+def _all_sentences(body: SummaryBody) -> list[tuple[str, Sentence]]:
+    out: list[tuple[str, Sentence]] = [
+        (f"overview[{n}]", s) for n, s in enumerate(body.overview, 1)
+    ]
+    for q in QUESTIONS:
+        out += [(f"brief.{q}[{n}]", s) for n, s in enumerate(getattr(body.brief, q).sentences, 1)]
+    out += [
+        (f"changes_since_last_month[{n}]", s)
+        for n, s in enumerate(body.changes_since_last_month, 1)
+    ]
+    return out
 
 
 def validate(raw: str, pack: dict[str, Any]) -> tuple[SummaryBody | None, list[str]]:
@@ -220,32 +251,37 @@ def validate(raw: str, pack: dict[str, Any]) -> tuple[SummaryBody | None, list[s
         errors.append("overview must have at least one sentence")
     if not pack["recent_changes"] and body.changes_since_last_month:
         errors.append("changes_since_last_month must be empty: recent_changes is empty")
+    for q in QUESTIONS:
+        answer = getattr(body.brief, q)
+        if not answer.sentences and not answer.not_verified:
+            errors.append(f"brief.{q}: give at least one sentence or one not_verified phrase")
+        if len(answer.sentences) > MAX_PER_QUESTION:
+            errors.append(f"brief.{q}: at most {MAX_PER_QUESTION} sentences")
 
-    for section in SENTENCE_SECTIONS:
-        for n, s in enumerate(getattr(body, section), 1):
-            where = f"{section}[{n}]"
-            if not s.text.strip():
-                errors.append(f"{where}: empty sentence")
-            if not s.evidence_ids:
-                errors.append(f"{where}: cites no evidence ids")
-            bad = [i for i in s.evidence_ids if i not in known]
-            if bad:
-                errors.append(f"{where}: cites ids not in the evidence: {bad}")
-            if section == "claims" and any(kinds.get(i) == "check" for i in s.evidence_ids):
-                errors.append(f"{where}: a claims sentence cites check evidence")
-            if section == "checks" and any(kinds.get(i) == "claim" for i in s.evidence_ids):
-                errors.append(f"{where}: a checks sentence cites claim evidence")
-            if section == "changes_since_last_month" and any(
-                i not in recent_ids for i in s.evidence_ids
-            ):
-                errors.append(f"{where}: cites evidence that is not in recent_changes")
+    for where, s in _all_sentences(body):
+        if not s.text.strip():
+            errors.append(f"{where}: empty sentence")
+        if not s.evidence_ids:
+            errors.append(f"{where}: cites no evidence ids")
+        bad = [i for i in s.evidence_ids if i not in known]
+        if bad:
+            errors.append(f"{where}: cites ids not in the evidence: {bad}")
+        if isinstance(s, BriefSentence):
+            other = "check" if s.kind == "claim" else "claim"
+            if any(kinds.get(i) == other for i in s.evidence_ids):
+                errors.append(f"{where}: a {s.kind} sentence cites {other} evidence")
+        if where.startswith("changes_since_last_month") and any(
+            i not in recent_ids for i in s.evidence_ids
+        ):
+            errors.append(f"{where}: cites evidence that is not in recent_changes")
 
-    texts = [
-        (f"{sec}[{n}]", s.text)
-        for sec in SENTENCE_SECTIONS
-        for n, s in enumerate(getattr(body, sec), 1)
-    ]
+    texts = [(where, s.text) for where, s in _all_sentences(body)]
     texts += [(f"unknowns[{n}]", u) for n, u in enumerate(body.unknowns, 1)]
+    for q in QUESTIONS:
+        texts += [
+            (f"brief.{q}.not_verified[{n}]", u)
+            for n, u in enumerate(getattr(body.brief, q).not_verified, 1)
+        ]
     for where, text in texts:
         for name, pattern in BANNED.items():
             if pattern.search(text):
@@ -351,7 +387,7 @@ def is_fatal(exc: Exception) -> bool:
 
 
 def user_message(pack: dict[str, Any]) -> str:
-    return "Write the evidence summary for this project.\n\n" + json.dumps(
+    return "Write the research brief for this project.\n\n" + json.dumps(
         pack, indent=1, default=str
     )
 

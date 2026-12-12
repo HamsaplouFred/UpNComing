@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BoreHead } from "@/components/BoreHead";
 import { TrackRecord } from "@/components/TrackRecord";
 import { Card, Source, Unknown } from "@/components/ui";
+import { githubWork, QUIET_DAYS, stateOf } from "@/lib/earlierWork";
 import { ago, count, date, shortAddress, usd } from "@/lib/format";
 import { getPerson, type PersonDetail } from "@/lib/people";
 import { TOPIC_LABEL } from "@/lib/radar";
@@ -33,6 +34,35 @@ const VERDICT: Record<string, { icon: string; label: string }> = {
 
 const byPrefix = (p: PersonDetail, prefix: string): EvidenceItem[] => [...p.latest.values()].filter((i) => i.key.startsWith(prefix));
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+const STATE_LABEL = { active: "active", quiet: `quiet (no push in ${QUIET_DAYS}+ days)`, unknown: "no push date" } as const;
+
+/** The GitHub organisations they publicly belong to, each with its newest push. */
+function Orgs({ p, now }: { p: PersonDetail; now: Date }) {
+  if (!p.github) return null;
+  const w = githubWork(p.latest, p.github, [], now);
+  if (!w.orgsItem) return <p className="text-muted"><Unknown>Organisations not checked yet</Unknown></p>;
+  if (w.orgs.length === 0) return <p className="text-muted">Belongs to no public GitHub organisations.<Source url={w.orgsItem.sourceUrl} checkedAt={w.orgsItem.lastCheckedAt} now={now} /></p>;
+  return (
+    <>
+      <h3 className="font-semibold">Organisations they belong to ({w.orgs.length})</h3>
+      <ul className="space-y-1">
+        {w.orgs.map((o) => (
+          <li key={o.name}>
+            <a href={o.url} target="_blank" rel="noopener noreferrer nofollow" className="font-mono">
+              {o.name}
+            </a>
+            <span className="text-muted"> · last push {date(o.lastPush)} · {STATE_LABEL[o.state]}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted">
+        Public memberships only; quiet means no public push in {QUIET_DAYS} days, not that the work stopped.
+        <Source url={w.orgsItem.sourceUrl} checkedAt={w.orgsItem.lastCheckedAt} now={now} />
+      </p>
+    </>
+  );
+}
 
 function GitHubHistory({ p, now }: { p: PersonDetail; now: Date }) {
   const acct = byPrefix(p, "team.github_account:")[0];
@@ -68,13 +98,14 @@ function GitHubHistory({ p, now }: { p: PersonDetail; now: Date }) {
                 </a>
                 <span className="text-muted">
                   {" "}
-                  · ★ {count(r.stars)} · started {date(r.created_at)} · last push {date(r.pushed_at)}
+                  · ★ {count(r.stars)} · started {date(r.created_at)} · last push {date(r.pushed_at)} · {STATE_LABEL[stateOf(r.pushed_at, now)]}
                 </span>
               </li>
             ))}
           </ul>
         </>
       )}
+      <Orgs p={p} now={now} />
       {commits.map((c) => (
         <p key={c.key} className="text-muted">
           {c.value.in_any === true

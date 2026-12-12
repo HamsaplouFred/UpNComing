@@ -85,6 +85,9 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return data;
 }
 
+/** Fired on window after sign-in and sign-out, so saved lists can re-sync. */
+export const SESSION_EVENT = "unc:session-changed";
+
 /** Connect, sign our one-time message, and start a session. */
 export async function signIn(wallet: Wallet): Promise<string> {
   const account = await connect(wallet);
@@ -93,6 +96,7 @@ export async function signIn(wallet: Wallet): Promise<string> {
   if (!signed) throw new Error("The wallet didn't sign.");
   const { wallet: address } = await postJson<{ wallet: string }>("/api/auth/session", { signature: toBase64(signed.signature) });
   set({ session: address });
+  window.dispatchEvent(new Event(SESSION_EVENT));
   return address;
 }
 
@@ -101,6 +105,7 @@ export async function signOut(): Promise<void> {
   localStorage.removeItem(REMEMBER);
   await state.wallet?.features["standard:disconnect"]?.disconnect().catch(() => undefined);
   set({ session: null, wallet: null, account: null });
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export async function signTransaction(transaction: Uint8Array): Promise<Uint8Array> {

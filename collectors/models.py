@@ -371,6 +371,37 @@ class Correction(Base):
     created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
 
 
+class WatchlistItem(Base):
+    """A project a signed-in wallet watches. The site writes these; an account is only a wallet."""
+
+    __tablename__ = "watchlist_items"
+    wallet: Mapped[str] = mapped_column(String(64), primary_key=True)
+    slug: Mapped[str] = mapped_column(String(128), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
+class ResearchNote(Base):
+    """A signed-in wallet's own notes on one project, included in its due-diligence export."""
+
+    __tablename__ = "research_notes"
+    wallet: Mapped[str] = mapped_column(String(64), primary_key=True)
+    slug: Mapped[str] = mapped_column(String(128), primary_key=True)
+    body: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
+class AskLog(Base):
+    """One question asked on a project page, for rate limits and cost caps. `who` is a salted hash
+    of the asker's IP, never the IP itself; the question text is not stored."""
+
+    __tablename__ = "ask_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    who: Mapped[str] = mapped_column(String(64), index=True)
+    slug: Mapped[str] = mapped_column(String(128))
+    ok: Mapped[bool] = mapped_column(Boolean)
+    at: Mapped[datetime] = mapped_column(TS, index=True)
+
+
 class Swap(Base):
     """A buy of a tracked token through our Jupiter swap, read from our referral fee accounts
     (collectors/fund.py). The people's fund scores and pays out from these rows."""

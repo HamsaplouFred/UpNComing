@@ -51,24 +51,43 @@ def ids_of(pack, kind):
 
 
 def good(pack):
-    """A summary that follows every rule for whatever pack it gets."""
+    """A brief that follows every rule for whatever pack it gets."""
     checks, claims = ids_of(pack, "check"), ids_of(pack, "claim")
+    gap = {"sentences": [], "not_verified": ["No evidence recorded."]}
     body = {
         "overview": [
             {
-                "text": "Receipts found market, token and treasury evidence for this project.",
+                "text": "UpNComing found market, token and treasury evidence for this project.",
                 "evidence_ids": checks[:2],
             }
         ],
-        "checks": [
-            {
-                "text": "Liquidity and holder figures were checked on DexScreener and Phantom.",
-                "evidence_ids": checks[:1],
-            }
-        ],
-        "claims": [{"text": "The launchpad page reports the runway.", "evidence_ids": claims[:1]}]
-        if claims
-        else [],
+        "brief": {
+            "team": gap,
+            "shipped": gap,
+            "code": gap,
+            "token": {
+                "sentences": [
+                    {
+                        "text": "Liquidity and holder figures were checked on DexScreener.",
+                        "evidence_ids": checks[:1],
+                        "kind": "check",
+                    }
+                ],
+                "not_verified": [],
+            },
+            "treasury": {
+                "sentences": [
+                    {
+                        "text": "The launchpad page reports the runway.",
+                        "evidence_ids": claims[:1],
+                        "kind": "claim",
+                    }
+                ]
+                if claims
+                else [],
+                "not_verified": [] if claims else ["Runway not reported."],
+            },
+        },
         "unknowns": ["Holder concentration was not checked."],
         "changes_since_last_month": [
             {"text": "A change was recorded.", "evidence_ids": [c["id"]]}
@@ -76,6 +95,14 @@ def good(pack):
         ],
     }
     return body
+
+
+def tok(b):
+    return b["brief"]["token"]["sentences"][0]
+
+
+def tre(b):
+    return b["brief"]["treasury"]["sentences"][0]
 
 
 @pytest.fixture
@@ -110,25 +137,34 @@ def test_valid_summary_passes(db):
 @pytest.mark.parametrize(
     ("mutate", "expected"),
     [
-        (
-            lambda b, p: b["checks"][0].update(evidence_ids=[999999]),
-            "cites ids not in the evidence",
-        ),
-        (lambda b, p: b["checks"][0].update(evidence_ids=[]), "cites no evidence ids"),
+        (lambda b, p: tok(b).update(evidence_ids=[999999]), "cites ids not in the evidence"),
+        (lambda b, p: tok(b).update(evidence_ids=[]), "cites no evidence ids"),
         (lambda b, p: b["overview"].clear(), "overview must have at least one sentence"),
         (
-            lambda b, p: b["checks"][0].update(text="Investors should buy before it moons."),
+            lambda b, p: tok(b).update(text="Investors should buy before it moons."),
             'banned wording "buy"',
         ),
-        (lambda b, p: b["checks"][0].update(text="The token looks undervalued."), "undervalued"),
+        (lambda b, p: tok(b).update(text="The token looks undervalued."), "undervalued"),
         (lambda b, p: b["unknowns"].append("Runway will likely grow."), 'banned wording "likely"'),
         (
-            lambda b, p: b["claims"][0].update(evidence_ids=ids_of(p, "check")[:1]),
-            "a claims sentence cites check evidence",
+            lambda b, p: b["brief"]["code"]["not_verified"].append("Probably abandoned."),
+            'banned wording "probably"',
         ),
         (
-            lambda b, p: b["checks"][0].update(evidence_ids=ids_of(p, "claim")[:1]),
-            "a checks sentence cites claim evidence",
+            lambda b, p: tre(b).update(evidence_ids=ids_of(p, "check")[:1]),
+            "a claim sentence cites check evidence",
+        ),
+        (
+            lambda b, p: tok(b).update(evidence_ids=ids_of(p, "claim")[:1]),
+            "a check sentence cites claim evidence",
+        ),
+        (
+            lambda b, p: b["brief"]["team"].update(not_verified=[]),
+            "brief.team: give at least one sentence",
+        ),
+        (
+            lambda b, p: b["brief"]["token"]["sentences"].extend([tok(b)] * 4),
+            "brief.token: at most 4 sentences",
         ),
         (
             lambda b, p: b["changes_since_last_month"][0].update(
@@ -185,7 +221,7 @@ def test_schema_is_strict():
 def test_retries_then_succeeds_and_feeds_back_errors(db):
     pack = pack_for(db, "umbra")
     bad = good(pack)
-    bad["checks"][0]["evidence_ids"] = [424242]
+    tok(bad)["evidence_ids"] = [424242]
     llm = FakeLLM(json.dumps(bad), good)
     body, _result, attempts = sm.generate(llm, pack)
     assert attempts == 2 and body.overview

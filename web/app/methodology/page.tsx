@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { QUESTIONS } from "@/lib/aiRules";
+import { QUIET_DAYS } from "@/lib/earlierWork";
 import { RULES, RULE_ORDER, METHODOLOGY_VERSION, METHODOLOGY_DATE } from "@/lib/rules";
 
 export const metadata: Metadata = {
@@ -110,11 +112,42 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="section-title">AI summaries</h2>
+        <h2 className="section-title">The research brief and Ask</h2>
         <p>
-          The summary on a project page is written by AI from that project&apos;s evidence only. Every sentence cites the evidence
-          it rests on, and the summary is checked in code before it&apos;s shown: real citations, claims kept separate from checks,
-          and no advice or speculation. It&apos;s rewritten only when the evidence changes.
+          The research brief on a project page is written by AI from that project&apos;s evidence only. It answers the same five
+          questions for every project: {Object.values(QUESTIONS).join(" ")} For each one it also names what it couldn&apos;t
+          verify, instead of guessing.
+        </p>
+        <p>
+          Before a brief is shown it is checked in code: every sentence cites real evidence (the small numbers link to it), a
+          sentence marked as a check cites only things we verified and a claim cites only what the team or launchpad says, and
+          advice, price talk and speculation are refused. It&apos;s rewritten only when the evidence changes.
+        </p>
+        <p>
+          Ask about this project works the same way for one question at a time: the answer comes from the page&apos;s evidence
+          only, passes the same checks, and says so when the evidence doesn&apos;t cover the question. We don&apos;t store
+          questions; to keep costs in check we count them per visitor using a one-way hash of the IP address.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="section-title">Utility projects</h2>
+        <p>
+          Discover starts with utility projects. A project counts as one when we checked both something people can use (an app
+          that answers, an App Store or Google Play listing linked from its site, or a protocol DefiLlama tracks) and something
+          built (a public repository that isn&apos;t a fork, or a protocol DefiLlama tracks). &ldquo;Other&rdquo; means not shown
+          to be a utility project yet, not a judgement. An editor&apos;s label wins over the rule; where the rule decided, the
+          project page links to the evidence it used.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="section-title">Founders&apos; earlier work</h2>
+        <p>
+          For founders with a published GitHub account we read their own repositories and the organisations they publicly belong
+          to. Work with a public push in the last {QUIET_DAYS} days shows as active; older work shows as quiet, which says
+          nothing about whether it stopped. Work on the project itself is left out. Earlier tokens come from the project&apos;s
+          deployer wallet, read onchain, with whether each still has a trading pool.
         </p>
       </section>
 

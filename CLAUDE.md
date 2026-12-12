@@ -34,7 +34,7 @@ These are product decisions, not styling. A redesign changes how they look, neve
 
 ## Pages
 
-`/` Discover (raises calendar + project list) · `/market` Overview · `/changes` What changed · `/coverage` Coverage · `/compare` · `/p/[slug]` project page · `/people` and `/people/[key]` team track records · `/watchlist` (browser-only) · `/wallet` Check my bag · `/methodology` · `/about` · `/corrections`.
+`/` Discover (raises calendar + project list) · `/market` Overview · `/changes` What changed · `/coverage` Coverage · `/compare` · `/p/[slug]` project page · `/people` and `/people/[key]` team track records · `/watchlist` (in the browser; saved to the account and with a private Atom alerts feed when signed in with a wallet) · `/wallet` Check my bag · `/methodology` · `/about` · `/corrections`.
 
 ## Running and checking
 
