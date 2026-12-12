@@ -254,9 +254,9 @@ def site_down(v: View) -> Outcome:
     if site is None:
         return unknown("Website not checked")
     if site.value.get("up"):
-        return Outcome(False, f"Website up (HTTP {site.value.get('status')})", [site.id])
-    reason = site.value.get("error") or f"HTTP {site.value.get('status')}"
-    return Outcome(True, f"Website not reachable: {reason}", [site.id])
+        return Outcome(False, "Website loads", [site.id])
+    reason = site.value.get("error") or f"error {site.value.get('status')}"
+    return Outcome(True, f"Website doesn't load ({reason})", [site.id])
 
 
 def runway_short(v: View) -> Outcome:

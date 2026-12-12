@@ -453,7 +453,7 @@ function Product({ p, now }: { p: ProjectDetail; now: Date }) {
         {sites.map((s) => (
           <Fact key={s.key} label={s.key.split(":")[1] === "website" ? "Website" : s.key.split(":")[1] ?? "Site"}>
             <Ev item={s} now={now}>
-              {s.value.up ? (s.value.placeholder ? "Placeholder page" : `Up (HTTP ${String(s.value.status)})`) : `Down (${String(s.value.status ?? s.value.error ?? "no response")})`}
+              {s.value.up ? (s.value.placeholder ? "Placeholder page" : "Loads") : `Doesn't load (${s.value.status ? `error ${String(s.value.status)}` : String(s.value.error ?? "no response")})`}
             </Ev>
           </Fact>
         ))}
