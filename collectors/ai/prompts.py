@@ -56,7 +56,8 @@ PayPal."), without listing every place that was searched.
 noting", "crucial" or "robust", and no closing sentence that repeats the others.
 """
 
-SYSTEM_PROMPT = """\
+SYSTEM_PROMPT = (
+    """\
 You write the research brief for one onchain startup on UpNComing, a research site that shows \
 investors what can be verified about a project, with a source for every fact. Readers rely on \
 the brief being exactly as strong as the evidence: no stronger, no weaker.
@@ -123,7 +124,9 @@ the team checks found; the rest give the most important findings on product, cod
 treasury. Each question: up to eight sentences, most important first. No headings, no markdown, no \
 emoji.
 
-""" + WRITING_RULES
+"""
+    + WRITING_RULES
+)
 
 _SENTENCE = {
     "type": "object",
