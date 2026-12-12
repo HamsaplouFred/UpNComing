@@ -7,6 +7,12 @@ export const revalidate = 2700;
 
 const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
+// An empty list opts this route into on-demand caching (as the project page does); without it the
+// handler ran, and read the database, on every request.
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return [];
+}
+
 /** The project's due-diligence export as Markdown (the page's facts, brief, flags and sources). */
 export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }): Promise<Response> {
   const slug = validSlug((await ctx.params).slug);
