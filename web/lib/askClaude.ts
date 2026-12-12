@@ -7,7 +7,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { ASK_SCHEMA, ASK_SYSTEM, type AskAnswer, type AskPack, validateAnswer } from "./ask";
 
-const MODEL = process.env.ASK_MODEL || "claude-opus-5-5";
+const MODEL = process.env.ASK_MODEL || "claude-haiku-5-5";
 const RETRIES = 1;
 
 export class AskUnavailable extends Error {}
@@ -22,8 +22,6 @@ export async function askClaude(pack: AskPack, question: string): Promise<AskAns
     const resp = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       system: [
         { type: "text", text: ASK_SYSTEM },
         { type: "text", text: `Project evidence:\n${JSON.stringify(pack)}`, cache_control: { type: "ephemeral" } },
