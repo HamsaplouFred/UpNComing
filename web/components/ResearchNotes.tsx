@@ -104,11 +104,11 @@ export function ResearchNotes({ slug, name }: { slug: string; name: string }) {
   const where = wallet ? `Saved to your wallet account` : "Kept in this browser only";
   return (
     <div className="space-y-3">
-      <label htmlFor="notes" className="text-sm text-muted">
+      <label htmlFor="notes-body" className="block text-sm text-muted">
         Your notes on {name}. They go into the export below.
       </label>
       <textarea
-        id="notes"
+        id="notes-body"
         className="field notes-field"
         rows={5}
         maxLength={MAX}
