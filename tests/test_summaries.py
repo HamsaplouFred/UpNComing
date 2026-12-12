@@ -163,8 +163,8 @@ def test_valid_summary_passes(db):
             "brief.team: give at least one sentence",
         ),
         (
-            lambda b, p: b["brief"]["token"]["sentences"].extend([tok(b)] * 4),
-            "brief.token: at most 4 sentences",
+            lambda b, p: b["brief"]["token"]["sentences"].extend([tok(b)] * 8),
+            "brief.token: at most 8 sentences",
         ),
         (
             lambda b, p: b["changes_since_last_month"][0].update(

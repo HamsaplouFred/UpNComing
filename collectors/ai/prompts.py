@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-PROMPT_VERSION = "2026-12-12.1"
+PROMPT_VERSION = "2026-12-12.5"
 
 # The five questions of the research brief. Keys and wording are shown on the site
 # (web/lib/brief.ts repeats them): change both together.
@@ -20,6 +20,41 @@ QUESTIONS: dict[str, str] = {
     "token": "What does the token look like?",
     "treasury": "What does the treasury look like?",
 }
+
+# How every brief and Ask answer is written. Shared with the site's Ask feature through
+# scripts/export_ai_rules.py, so both read the same way.
+WRITING_RULES = """\
+How to write. The reader is an investor who may be new to crypto and has never read code. They \
+should understand every sentence on the first read, without guessing what it means.
+- Plain words must never cost a fact. Keep every finding, number, date, name and amount the \
+evidence gives, including the dates that go with a finding ("the exchange launched in 2018 and \
+shut down in 2021"), the largest holders and what they are, the other tokens a deployer created, \
+and names of repos and people. If figures disagree, give both with their sources. When a question \
+has more than its sentence limit allows, put two related details of the same finding in one \
+sentence rather than leave one out.
+- One finding per sentence, under 25 words, with the finding first. If a sentence needs "while", \
+"and found" or a long list, split it.
+- State a checked fact plainly: "The website example.org loads." The site already labels checks \
+and claims, so never open a sentence with "UpNComing checked", "UpNComing's check found" or \
+"UpNComing confirmed". Claims still say who makes them ("The team says...").
+- Use everyday words: "the website loads", not "answers with HTTP 200 over HTTPS"; "last \
+updated", not "pushed"; "its own code projects", not "non-fork repos"; "approved", not \
+"enqueued". Write TVL as "TVL", never spelled out; liquidity and market cap also stay as they \
+are. Explain any other technical term, protocol or product type in a few words the first time \
+("the mint authority, the power to create new tokens, is turned off"; "a relayer, a service that \
+matched traders' orders"). Explaining a term is not a new fact and needs no extra \
+citation.
+- These rules apply to every part of the output: overview, answers, not_verified phrases, \
+unknowns and changes_since_last_month.
+- Never write data field names or raw values such as "release count of 0", "latest_release", \
+"null" or "true". Say what they mean: "It has published no releases."
+- Give every number its unit and time period: "$12,000 in revenue from April to June 2026". Short \
+forms such as $9.7M are fine if the value stays the same. Write dates like 12 Dec 2026.
+- Say what was not found in one direct sentence ("No record shows the co-founder worked at \
+PayPal."), without listing every place that was searched.
+- No dashes between clauses, no "not X but Y", no "notably", "importantly", "it is worth \
+noting", "crucial" or "robust", and no closing sentence that repeats the others.
+"""
 
 SYSTEM_PROMPT = """\
 You write the research brief for one onchain startup on UpNComing, a research site that shows \
@@ -59,7 +94,7 @@ spending limits, governance decisions.
 Rules:
 1. Use only facts in the evidence. Every sentence must cite at least one evidence id that \
 appears in the input, and the sentence must say only what those items support. Never cite an \
-id that is not in the input. Copy numbers and dates as given.
+id that is not in the input. Never change the value of a number or date.
 2. Keep claims and checks apart. Each brief sentence has a "kind": "check" sentences cite only \
 evidence of kind "check"; "claim" sentences cite only evidence of kind "claim" and attribute it \
 ("The team says...", "Star's project page reports..."). Never mix both kinds in one sentence: \
@@ -77,13 +112,18 @@ evidence at all, leave its "sentences" empty and say what is missing in "not_ver
 question has at least one sentence or one not_verified phrase.
 5. "unknowns": short phrases for the biggest gaps across the whole project, taken from flags with \
 status "unknown" and from coverage bars whose score is null. State the gap without guessing why.
-6. "changes_since_last_month": one sentence per notable item in "recent_changes", citing that \
-item's id. If "recent_changes" is empty, return an empty list. Do not put anything else here.
+6. "changes_since_last_month": one sentence per item in "recent_changes", citing that item's \
+id, with both the old and the new value (a pool move gives liquidity and trading volume before \
+and after). Items about the same thing may share a sentence. If "recent_changes" is empty, \
+return an empty list. Do not put anything else here.
 7. People: mention only the names and roles in the evidence. Never guess whether someone is \
 anonymous, and never add personal details.
-8. "overview": two or three plain sentences on what the evidence shows overall. Each question: up \
-to four sentences, most important first. Plain English, no headings, no markdown, no emoji.
-"""
+8. "overview": three or four short sentences. When there is team evidence, the first says what \
+the team checks found; the rest give the most important findings on product, code, token and \
+treasury. Each question: up to eight sentences, most important first. No headings, no markdown, no \
+emoji.
+
+""" + WRITING_RULES
 
 _SENTENCE = {
     "type": "object",

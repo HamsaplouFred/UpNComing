@@ -218,7 +218,7 @@ class SummaryBody(BaseModel):
     changes_since_last_month: list[Sentence]
 
 
-MAX_PER_QUESTION = 4
+MAX_PER_QUESTION = 8
 
 
 def _all_sentences(body: SummaryBody) -> list[tuple[str, Sentence]]:
@@ -351,7 +351,8 @@ class AnthropicLLM:
     def complete(self, system: str, messages: list[dict[str, Any]]) -> LLMResult:
         kwargs: dict[str, Any] = {
             "model": self.model,
-            "max_tokens": 16000,
+            # A full brief plus thinking overran 16k; above ~21.3k the SDK requires streaming.
+            "max_tokens": 21000,
             "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "output_config": {
                 "effort": self.effort,
