@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 type Sentence = { text: string; evidence_ids: number[]; kind: "check" | "claim" };
@@ -14,12 +15,15 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [subscribe, setSubscribe] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
 
   async function ask(q: string) {
     const text = q.trim();
     if (text.length < 3 || busy) return;
     setBusy(true);
     setError(null);
+    setSubscribe(false);
     setResult(null);
     setAsked(text);
     try {
@@ -28,9 +32,14 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ slug, question: text }),
       });
-      const data = (await res.json().catch(() => ({}))) as Partial<Result> & { error?: string };
-      if (!res.ok) setError(data.error ?? "Something went wrong answering that.");
-      else setResult({ answer: data.answer ?? [], not_in_evidence: data.not_in_evidence ?? [], evidence: data.evidence ?? {} });
+      const data = (await res.json().catch(() => ({}))) as Partial<Result> & { error?: string; subscribe?: boolean; left?: number | null };
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong answering that.");
+        setSubscribe(Boolean(data.subscribe));
+      } else {
+        setLeft(data.left ?? null);
+        setResult({ answer: data.answer ?? [], not_in_evidence: data.not_in_evidence ?? [], evidence: data.evidence ?? {} });
+      }
     } catch {
       setError("Couldn't reach the site. Check your connection and try again.");
     } finally {
@@ -80,7 +89,17 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
         ))}
       </div>
       <div aria-live="polite">
-        {error && <p className="text-sm text-red">✕ {error}</p>}
+        {error && (
+          <p className="text-sm text-red">
+            ✕ {error}
+            {subscribe && (
+              <>
+                {" "}
+                <Link href="/subscribe">Subscribe for unlimited questions</Link>, or come back tomorrow.
+              </>
+            )}
+          </p>
+        )}
         {result && (
           <div className="ask-answer">
             <p className="text-sm text-muted">&ldquo;{asked}&rdquo;</p>
@@ -119,7 +138,9 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
       </div>
       <p className="text-xs text-muted">
         Answered by AI from this page&apos;s evidence only, checked in code before it&apos;s shown, and never advice. If the evidence
-        doesn&apos;t cover a question, the answer says so. Questions aren&apos;t stored.
+        doesn&apos;t cover a question, the answer says so. Questions aren&apos;t stored.{" "}
+        {left !== null && `${left} free question${left === 1 ? "" : "s"} left today. `}
+        <Link href="/subscribe">Unlimited questions</Link>
       </p>
     </div>
   );

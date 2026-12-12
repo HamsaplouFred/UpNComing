@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // The fee sweep (workers/sweep.ts), apart from the site so a site deploy never touches it.
+  // The fee sweep and Ask renewals (workers/sweep.ts), apart from the site so a site deploy never touches it.
   "name": "fee-sweep",
   "main": "workers/sweep.ts",
   "compatibility_date": "2026-11-01",
@@ -9,6 +9,7 @@
   "workers_dev": false,
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
-  // Secrets (set with `bunx wrangler secret put NAME -c wrangler.sweep.jsonc`): FEE_WALLET_KEY, and HELIUS_API_KEY,
-  // which is required: the public Solana RPC refuses Cloudflare Workers (HTTP 403).
+  // Secrets (set with `bunx wrangler secret put NAME -c wrangler.sweep.jsonc`): FEE_WALLET_KEY; HELIUS_API_KEY,
+  // which is required: the public Solana RPC refuses Cloudflare Workers (HTTP 403); and DATABASE_URL (Neon), which
+  // Ask subscription renewals (lib/renew.ts) read and write.
 }

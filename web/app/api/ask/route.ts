@@ -2,14 +2,17 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { buildAskPack, cleanQuestion } from "@/lib/ask";
 import { AskUnavailable, askClaude } from "@/lib/askClaude";
-import { askerId, limitReached, logAsk } from "@/lib/askLimit";
+import { allowance, askerId, logAsk, subscriberId } from "@/lib/askLimit";
+import { currentWallet } from "@/lib/auth";
 import { getProject } from "@/lib/data";
 import { sameOrigin } from "@/lib/origin";
 import { validSlug } from "@/lib/research";
+import { subscribedUntil } from "@/lib/subscription";
 
 export const dynamic = "force-dynamic";
 
-const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: { "cache-control": "no-store" } });
+const fail = (status: number, error: string, extra: Record<string, unknown> = {}) =>
+  NextResponse.json({ error, ...extra }, { status, headers: { "cache-control": "no-store" } });
 
 /** Answer one question about one project from its evidence only. Body: { slug, question }. */
 export async function POST(request: Request): Promise<NextResponse> {
@@ -21,15 +24,21 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!question) return fail(400, "Ask a question between 3 and 300 characters.");
   if (!process.env.ANTHROPIC_API_KEY) return fail(503, "Asking isn't switched on yet.");
 
-  const who = await askerId(request);
-  let blocked: string | null;
+  let who: string;
+  let left: number | null = null; // free questions left after this one; null for subscribers
   try {
-    blocked = await limitReached(who);
+    const wallet = await currentWallet();
+    if (wallet && (await subscribedUntil(wallet))) who = await subscriberId(wallet);
+    else {
+      who = await askerId(request);
+      const a = await allowance(who);
+      if (a.blocked) return fail(429, a.blocked, { subscribe: true });
+      left = a.left - 1;
+    }
   } catch (error) {
     console.error("ask: limit check failed", error);
     return fail(503, "Asking is unavailable right now. Try again in a minute.");
   }
-  if (blocked) return fail(429, blocked);
 
   const p = await getProject(slug);
   if (!p) return fail(404, "Unknown project.");
@@ -41,7 +50,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!answer) return fail(422, "We couldn't get an answer that cites the evidence correctly. Try asking it another way.");
     const cited = new Set(answer.answer.flatMap((s) => s.evidence_ids));
     const evidence = Object.fromEntries(pack.evidence.filter((e) => cited.has(e.id)).map((e) => [e.id, { key: e.key, kind: e.kind, source: e.source }]));
-    return NextResponse.json({ ...answer, evidence }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ ...answer, evidence, left }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof AskUnavailable) return fail(503, "Asking isn't switched on yet.");
     if (error instanceof Anthropic.RateLimitError) return fail(503, "Too many questions right now. Try again in a minute.");

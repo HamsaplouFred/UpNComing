@@ -6,7 +6,7 @@ from collectors.models import Base
 def test_fresh_db_has_every_table(engine):
     tables = set(inspect(engine).get_table_names())
     assert set(Base.metadata.tables) <= tables
-    assert len(Base.metadata.tables) == 27
+    assert len(Base.metadata.tables) == 28
 
 
 def test_evidence_columns(engine):

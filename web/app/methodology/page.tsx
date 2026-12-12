@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { QUESTIONS } from "@/lib/aiRules";
+import { FREE_PER_DAY } from "@/lib/askLimit";
 import { QUIET_DAYS } from "@/lib/earlierWork";
 import { RULES, RULE_ORDER, METHODOLOGY_VERSION, METHODOLOGY_DATE } from "@/lib/rules";
 
@@ -126,7 +127,8 @@ export default function MethodologyPage() {
         <p>
           Ask about this project works the same way for one question at a time: the answer comes from the page&apos;s evidence
           only, passes the same checks, and says so when the evidence doesn&apos;t cover the question. We don&apos;t store
-          questions; to keep costs in check we count them per visitor using a one-way hash of the IP address.
+          questions. Each answer is a paid call to an AI model, so visitors get {FREE_PER_DAY} free questions a day (reset at midnight UTC), counted with a one-way
+          hash of the IP address; <Link href="/subscribe">subscribers</Link> ask as many as they like.
         </p>
       </section>
 

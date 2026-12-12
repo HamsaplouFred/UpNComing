@@ -402,6 +402,17 @@ class AskLog(Base):
     at: Mapped[datetime] = mapped_column(TS, index=True)
 
 
+class AskPass(Base):
+    """One USDC payment for a week of unlimited Ask questions (web/lib/subscription.ts), checked
+    on-chain before it is written. Keyed by the transaction signature so it counts once."""
+
+    __tablename__ = "ask_passes"
+    signature: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet: Mapped[str] = mapped_column(String(64), index=True)
+    usdc: Mapped[float] = mapped_column(Float)
+    at: Mapped[datetime] = mapped_column(TS)
+
+
 class Swap(Base):
     """A buy of a tracked token through our Jupiter swap, read from our referral fee accounts
     (collectors/fund.py). The people's fund scores and pays out from these rows."""
