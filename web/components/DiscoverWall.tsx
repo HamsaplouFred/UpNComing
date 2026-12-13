@@ -161,17 +161,28 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
 }
 
 /** Discover: one pinned section per raise, newest first. While a section is pinned, the project's own site scrolls inside its frame. */
+type Scope = "all" | "utility" | "trading";
+type Counts = { total: number; utility: number; trading: number };
+const LEDE: Record<Scope, (c: Counts) => string> = {
+  all: (c) => `All ${c.total} Solana startup raises. Utility narrows to the ${c.utility} with something people can use and something built, both checked; Trading to the ${c.trading} whose token has a DEX pool. `,
+  utility: (c) => `${c.utility} of ${c.total} Solana startup raises are utility projects: something people can use and something built, both checked. `,
+  trading: (c) => `${c.trading} of ${c.total} Solana startup raises trade on a DEX: a pool was found for their token. `,
+};
+
 export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject[]; rows: ProjectSummaryRow[]; nowIso: string }) {
   const [view, setView] = useState<"showcase" | "table">("showcase");
   const [search, setSearch] = useState("");
   const utilityCount = projects.filter((p) => p.category === "utility").length;
-  // Solana's request starts with utility projects, so they come first; "All" is one tap away.
-  const [scope, setScope] = useState<"utility" | "all">(utilityCount > 0 ? "utility" : "all");
-  const inScope = (category: string) => scope === "all" || category === "utility";
+  // Trading: a DEX pool was found (the same test as Overview's "Trading on a DEX"); unknown or no pool is left out.
+  const tradingCount = projects.filter((p) => typeof p.liquidity === "number").length;
+  // Every raise shows by default; Utility and Trading narrow it.
+  const [scope, setScope] = useState<Scope>("all");
+  const inScope = (category: string, trading: boolean) =>
+    scope === "all" || (scope === "utility" ? category === "utility" : trading);
   const q = search.trim().toLowerCase();
-  const scoped = projects.filter((p) => inScope(p.category));
+  const scoped = projects.filter((p) => inScope(p.category, typeof p.liquidity === "number"));
   const shown = q ? scoped.filter((p) => matches(p.name, p.ticker, q)) : scoped;
-  const scopedRows = rows.filter((r) => inScope(r.category));
+  const scopedRows = rows.filter((r) => inScope(r.category, !r.noPool && r.liquidity.value !== null));
   const shownRows = q ? scopedRows.filter((r) => matches(r.name, r.ticker, q)) : scopedRows;
   const dated = projects.map((p) => p.raiseDate).filter((d): d is string => Boolean(d)).sort();
   const layers = useMemo(
@@ -187,7 +198,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
     <div>
       <BoreHead
         title="Discover"
-        lede={`${scope === "utility" ? `${utilityCount} of ${projects.length} Solana startup raises are utility projects: something people can use and something built, both checked. ` : `All ${projects.length} Solana startup raises. `}Newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
+        lede={`${LEDE[scope]({ total: projects.length, utility: utilityCount, trading: tradingCount })}Newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
         readings={[
           ["Showing", `${scoped.length} of ${projects.length}`],
           ["Newest", month(dated.at(-1) ?? null, "long") ?? "not recorded"],
@@ -215,12 +226,19 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
           </p>
         </div>
         <div className="wall-toggle" role="group" aria-label="Which projects">
-          <button type="button" aria-pressed={scope === "utility"} onClick={() => setScope("utility")}>
-            Utility <span className="tabular">{utilityCount}</span>
-          </button>
           <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>
             All <span className="tabular">{projects.length}</span>
           </button>
+          {utilityCount > 0 && (
+            <button type="button" aria-pressed={scope === "utility"} onClick={() => setScope("utility")}>
+              Utility <span className="tabular">{utilityCount}</span>
+            </button>
+          )}
+          {tradingCount > 0 && (
+            <button type="button" aria-pressed={scope === "trading"} onClick={() => setScope("trading")}>
+              Trading <span className="tabular">{tradingCount}</span>
+            </button>
+          )}
         </div>
         <div className="wall-toggle" role="group" aria-label="View">
           <button type="button" aria-pressed={view === "showcase"} onClick={() => setView("showcase")}>
@@ -234,8 +252,8 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
 
       {q && shown.length === 0 ? (
         <p className="wall-empty">
-          No {scope === "utility" ? "utility project" : "raise"} we track matches &ldquo;{search.trim()}&rdquo;.{" "}
-          {scope === "utility" && (
+          No {scope === "utility" ? "utility project" : scope === "trading" ? "trading project" : "raise"} we track matches &ldquo;{search.trim()}&rdquo;.{" "}
+          {scope !== "all" && (
             <button type="button" className="link-button" onClick={() => setScope("all")}>
               Search all {projects.length}
             </button>
