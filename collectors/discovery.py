@@ -7,6 +7,9 @@
            collectors/leads.py) is looked up on DexScreener's search and kept only on an exact
            ticker or name match with a real pool and a published website or X account
 
+Only tradeable tokens are added: every new mint must have a Solana pool holding liquidity on
+DexScreener. A token still raising (no pool yet) is skipped and looked at again next run.
+
 A new token becomes a project with status "discovered": every collector gathers evidence on it, but
 the site lists only "active" projects. The daily job lists the ones whose evidence passes
 collectors/promote.py; the rest wait for an editor.
@@ -34,6 +37,9 @@ from collectors.launchpads.star import star_slug
 from collectors.logs import log
 from collectors.models import Launchpad, Lead, Project
 from collectors.seed import ensure_launchpads
+from collectors.sources.market import BATCH as MARKET_BATCH
+from collectors.sources.market import URL as MARKET_URL
+from collectors.sources.market import pairs_by_mint
 from collectors.sources.onchain import minted_in
 from collectors.sources.solana import _B58, Rpc, b58decode, is_on_curve, rpc_url
 
@@ -165,6 +171,20 @@ def lead_mints(session: Session, http: Http) -> list[Found]:
     return out
 
 
+def tradeable(http: Http, mints: list[str]) -> set[str]:
+    """The mints with at least one Solana pool holding liquidity on DexScreener."""
+    out: set[str] = set()
+    for i in range(0, len(mints), MARKET_BATCH):
+        chunk = mints[i : i + MARKET_BATCH]
+        pairs = pairs_by_mint(http.get(MARKET_URL.format(mints=",".join(chunk))).json())
+        out |= {
+            m
+            for m, ps in pairs.items()
+            if any(((p.get("liquidity") or {}).get("usd") or 0) > 0 for p in ps)
+        }
+    return out
+
+
 def token_details(http: Http, rpc: Rpc, mint: str) -> dict[str, Any]:
     """Name, ticker and the links the token's own metadata file lists. Missing stays None."""
     acct = rpc.call("getAccountInfo", [metadata_address(mint), {"encoding": "base64"}])["value"]
@@ -241,29 +261,37 @@ def discover(
         "star": lambda: star_mints(rpc),
         "independent": lambda: lead_mints(session, http),
     }
+    found: list[Found] = []
     for name, source in sources.items():
         try:
-            found = source()
+            found += [f for f in source() if f.mint not in known]
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}"[:300])
+    try:
+        pooled = tradeable(http, sorted({f.mint for f in found}))
+    except Exception as exc:
+        errors.append(f"pool check: {type(exc).__name__}: {exc}"[:300])
+        pooled = set()  # nothing added without a pool check; all retried next run
+    for f in found:
+        if f.mint in known:
             continue
-        for f in found:
-            if f.mint in known:
-                continue
-            known.add(f.mint)
-            try:
-                meta = token_details(http, rpc, f.mint)  # network first, outside any transaction
-                with session.begin_nested():
-                    new.append(add_project(session, f, meta).slug)
-                session.commit()
-            except Exception as exc:
-                known.discard(f.mint)
-                logger.error(
-                    "discovery failed for a token",
-                    extra={"fields": {"mint": f.mint, "error": f"{type(exc).__name__}: {exc}"}},
-                )
-                continue
-            log(logger, "discovered", launchpad=f.launchpad, mint=f.mint, project=new[-1])
+        if f.mint not in pooled:
+            log(logger, "skipped, no pool", launchpad=f.launchpad, mint=f.mint)
+            continue
+        known.add(f.mint)
+        try:
+            meta = token_details(http, rpc, f.mint)  # network first, outside any transaction
+            with session.begin_nested():
+                new.append(add_project(session, f, meta).slug)
+            session.commit()
+        except Exception as exc:
+            known.discard(f.mint)
+            logger.error(
+                "discovery failed for a token",
+                extra={"fields": {"mint": f.mint, "error": f"{type(exc).__name__}: {exc}"}},
+            )
+            continue
+        log(logger, "discovered", launchpad=f.launchpad, mint=f.mint, project=new[-1])
     for e in errors:
         logger.error("discovery source failed", extra={"fields": {"error": e}})
     return new, errors
