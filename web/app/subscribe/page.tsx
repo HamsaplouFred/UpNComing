@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
 import { SubscribePanel } from "@/components/SubscribePanel";
 import { FREE_PER_DAY } from "@/lib/askLimit";
@@ -51,6 +52,9 @@ export default function SubscribePage() {
               back to {FREE_PER_DAY} free questions a day when your paid time runs out.
             </li>
             <li>Payments can&apos;t be refunded on-chain, so check the amount in your wallet before you sign.</li>
+            <li>
+              Already subscribed? <Link href="/subscription">Manage your subscription</Link> to see your payments.
+            </li>
           </ul>
         </div>
       </section>

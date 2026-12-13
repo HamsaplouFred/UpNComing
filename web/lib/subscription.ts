@@ -160,6 +160,12 @@ export async function subscribedUntil(wallet: string, now = new Date()): Promise
   return until && until > now ? until : null;
 }
 
+/** This wallet's payments, newest first. */
+export async function paymentsOf(wallet: string): Promise<{ signature: string; usdc: number; at: string }[]> {
+  const rows = await query<{ signature: unknown; usdc: unknown; at: unknown }>("SELECT signature, usdc, at FROM ask_passes WHERE wallet = ? ORDER BY at DESC", [wallet]);
+  return rows.map((r) => ({ signature: String(r.signature), usdc: Number(r.usdc), at: ts(r.at) ?? "" }));
+}
+
 /** Read a payment on-chain (retrying while it confirms) and record it once. False if it isn't a valid payment. */
 export async function recordPayment(wallet: string, signature: string, fetcher: typeof fetch = fetch, pollMs = 1500): Promise<boolean> {
   let tx: ParsedTx | null = null;

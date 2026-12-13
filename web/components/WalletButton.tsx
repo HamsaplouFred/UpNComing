@@ -51,6 +51,9 @@ export function WalletButton() {
         <Link href="/me" className="nav-link">
           My holdings <span className="font-mono">{shortAddress(session)}</span>
         </Link>
+        <Link href="/subscription" className="nav-link">
+          Subscription
+        </Link>
         <button type="button" className="nav-link" onClick={() => signOut()}>
           Sign out
         </button>

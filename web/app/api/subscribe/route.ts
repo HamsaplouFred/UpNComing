@@ -6,10 +6,12 @@ import {
   PERIOD_DAYS,
   PRICE_USDC,
   RENEW_PERIODS,
+  USDC_DECIMALS,
   buildCancel,
   buildPayment,
   readUsdcAccount,
   recordPayment,
+  paymentsOf,
   renewalsLeft,
   subscribedUntil,
 } from "@/lib/subscription";
@@ -21,16 +23,22 @@ const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/; // base58 of 64 bytes
 const reply = (body: Record<string, unknown>, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /** The signed-in wallet's subscription and how many renewals its approval has left. With ?order=1, also an
- * unsigned payment for it to sign; with ?cancel=1, an unsigned revoke of the renewal approval. */
+ * unsigned payment for it to sign; with ?cancel=1, an unsigned revoke of the renewal approval; with ?history=1, its
+ * payments and the USDC it holds. */
 export async function GET(request: Request): Promise<NextResponse> {
   const wallet = await currentWallet();
   const base = { wallet, price: PRICE_USDC, days: PERIOD_DAYS, periods: RENEW_PERIODS };
   if (!wallet) return reply({ ...base, until: null, renewals: 0 });
   try {
     const q = new URL(request.url).searchParams;
-    const [until, account] = await Promise.all([subscribedUntil(wallet), readUsdcAccount(wallet)]);
+    const [until, account, payments] = await Promise.all([
+      subscribedUntil(wallet),
+      readUsdcAccount(wallet),
+      q.has("history") ? paymentsOf(wallet) : undefined,
+    ]);
     const transaction = q.has("order") ? await buildPayment(wallet) : q.has("cancel") ? await buildCancel(wallet) : undefined;
-    return reply({ ...base, until: until?.toISOString() ?? null, renewals: renewalsLeft(account), transaction });
+    const usdc = payments && Number(account?.amount ?? 0n) / 10 ** USDC_DECIMALS;
+    return reply({ ...base, until: until?.toISOString() ?? null, renewals: renewalsLeft(account), transaction, payments, usdc });
   } catch (error) {
     console.error("subscribe: read failed", error);
     return reply({ error: "Couldn't reach the network. Try again in a minute." }, 502);
