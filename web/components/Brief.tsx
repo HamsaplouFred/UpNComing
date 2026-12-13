@@ -1,39 +1,16 @@
 import { Card } from "@/components/ui";
 import { type Cited, isBrief, QUESTION_KEYS, QUESTIONS } from "@/lib/brief";
 import type { ProjectDetail } from "@/lib/data";
-import { date, host } from "@/lib/format";
-import type { EvidenceItem } from "@/lib/types";
+import { date } from "@/lib/format";
 
-/** Citation numbers are evidence ids: the same number as the # column of the Evidence table. */
-export function Cites({ ids, byId }: { ids: number[]; byId: Map<number, EvidenceItem> }) {
-  return (
-    <span className="cites">
-      {ids.map((id) => {
-        const item = byId.get(id);
-        return (
-          <a
-            key={id}
-            href={`#ev-${id}`}
-            className="cite no-underline"
-            title={item ? `${item.key} · ${item.kind} · ${host(item.sourceUrl)}` : `Evidence ${id}`}
-            aria-label={`Evidence ${id}${item ? `: ${item.key}` : ""}`}
-          >
-            {id}
-          </a>
-        );
-      })}
-    </span>
-  );
-}
-
-function Lines({ items, byId }: { items: (Cited & { kind?: "check" | "claim" })[]; byId: Map<number, EvidenceItem> }) {
+// Sentences show no citation numbers: each one is still checked in code against the evidence on this page.
+function Lines({ items }: { items: (Cited & { kind?: "check" | "claim" })[] }) {
   return (
     <ul className="brief-lines">
       {items.map((s, i) => (
         <li key={i}>
           {s.kind === "claim" && <span className="tag-claim">claim</span>}
           {s.text}
-          <Cites ids={s.evidence_ids} byId={byId} />
         </li>
       ))}
     </ul>
@@ -67,11 +44,10 @@ export function ResearchBrief({ p }: { p: ProjectDetail }) {
     );
   }
   const b = p.summary.body;
-  const byId = new Map(p.evidence.map((e) => [e.id, e]));
   return (
     <Card title="Research brief" id="brief" aside={<span className="text-xs text-muted">{date(p.summary.createdAt)}</span>}>
       <div className="space-y-5">
-        {b.overview.length > 0 && <Lines items={b.overview} byId={byId} />}
+        {b.overview.length > 0 && <Lines items={b.overview} />}
         {isBrief(b) ? (
           <dl className="brief-questions">
             {QUESTION_KEYS.map((k) => {
@@ -80,7 +56,7 @@ export function ResearchBrief({ p }: { p: ProjectDetail }) {
                 <div key={k} className="brief-question">
                   <dt>{QUESTIONS[k]}</dt>
                   <dd>
-                    {a.sentences.length > 0 ? <Lines items={a.sentences} byId={byId} /> : null}
+                    {a.sentences.length > 0 ? <Lines items={a.sentences} /> : null}
                     <Gaps items={a.not_verified} />
                   </dd>
                 </div>
@@ -91,18 +67,18 @@ export function ResearchBrief({ p }: { p: ProjectDetail }) {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] md:grid-cols-2">
             <div>
               <h3 className="mb-1 text-sm font-semibold">What we checked</h3>
-              {b.checks.length ? <Lines items={b.checks} byId={byId} /> : <p className="text-sm text-muted">None.</p>}
+              {b.checks.length ? <Lines items={b.checks} /> : <p className="text-sm text-muted">None.</p>}
             </div>
             <div>
               <h3 className="mb-1 text-sm font-semibold">What the team or launchpad says</h3>
-              {b.claims.length ? <Lines items={b.claims.map((c) => ({ ...c, kind: "claim" as const }))} byId={byId} /> : <p className="text-sm text-muted">None.</p>}
+              {b.claims.length ? <Lines items={b.claims.map((c) => ({ ...c, kind: "claim" as const }))} /> : <p className="text-sm text-muted">None.</p>}
             </div>
           </div>
         )}
         {b.changes_since_last_month.length > 0 && (
           <div>
             <h3 className="mb-1 text-sm font-semibold">What changed in the last 30 days</h3>
-            <Lines items={b.changes_since_last_month} byId={byId} />
+            <Lines items={b.changes_since_last_month} />
           </div>
         )}
         {b.unknowns.length > 0 && (
@@ -112,8 +88,8 @@ export function ResearchBrief({ p }: { p: ProjectDetail }) {
           </div>
         )}
         <p className="text-xs text-muted">
-          Written by AI from this page&apos;s evidence only, and checked in code before it&apos;s shown: every sentence cites the
-          evidence it rests on (the numbers link to it), claims are kept apart from checks, and advice is not allowed. Not advice.
+          Written by AI from this page&apos;s evidence only, and checked in code before it&apos;s shown: every sentence must rest on
+          evidence listed on this page, claims are kept apart from checks, and advice is not allowed. Not advice.
         </p>
       </div>
     </Card>

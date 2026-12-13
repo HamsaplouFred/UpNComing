@@ -120,7 +120,7 @@ export default function MethodologyPage() {
           verify, instead of guessing.
         </p>
         <p>
-          Before a brief is shown it is checked in code: every sentence cites real evidence (the small numbers link to it), a
+          Before a brief is shown it is checked in code: every sentence must cite real evidence from the project&apos;s page, a
           sentence marked as a check cites only things we verified and a claim cites only what the team or launchpad says, and
           advice, price talk and speculation are refused. It&apos;s rewritten only when the evidence changes.
         </p>

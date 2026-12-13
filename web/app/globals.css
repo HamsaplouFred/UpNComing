@@ -1810,11 +1810,11 @@ main p a:is(:not([class]), .underline):hover {
 .read-page > form > * + * {
   margin-top: 0.75rem;
 }
-.read-page a:not(.btn):not(.go):not(.cite) {
+.read-page a:not(.btn):not(.go) {
   text-decoration-thickness: 1px;
   transition: text-underline-offset 200ms var(--ease);
 }
-.read-page a:not(.btn):not(.go):not(.cite):hover {
+.read-page a:not(.btn):not(.go):hover {
   text-underline-offset: 5px;
 }
 .nf-strip {
@@ -3566,29 +3566,6 @@ main p a:is(:not([class]), .underline):hover,
   border-radius: 999px;
   font: 700 0.7rem/1 var(--font-mono);
   color: var(--grey);
-}
-.cites {
-  margin-left: 0.3rem;
-  white-space: nowrap;
-}
-.cite {
-  display: inline-block;
-  min-width: 1.5rem;
-  margin-left: 0.15rem;
-  padding: 0 0.3rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  font: 600 0.68rem/1.45 var(--font-mono);
-  text-align: center;
-  color: var(--muted);
-  vertical-align: 0.1em;
-  transition: color 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
-}
-.cite:hover,
-.cite:focus-visible {
-  color: var(--ink);
-  border-color: var(--accent);
-  background: var(--accent);
 }
 .tag-claim {
   display: inline-block;

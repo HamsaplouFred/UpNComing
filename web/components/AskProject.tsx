@@ -109,16 +109,6 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
                   <li key={i}>
                     {s.kind === "claim" && <span className="tag-claim">claim</span>}
                     {s.text}
-                    <span className="cites">
-                      {s.evidence_ids.map((id) => {
-                        const ev = result.evidence[String(id)];
-                        return (
-                          <a key={id} href={`#ev-${id}`} className="cite no-underline" title={ev ? `${ev.key} · ${ev.kind}` : `Evidence ${id}`} aria-label={`Evidence ${id}`}>
-                            {id}
-                          </a>
-                        );
-                      })}
-                    </span>
                   </li>
                 ))}
               </ul>
