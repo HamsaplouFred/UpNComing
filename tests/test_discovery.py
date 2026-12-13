@@ -29,6 +29,13 @@ def test_metadata_address_matches_chain():
     assert parse_metadata(raw) == {"name": "Light Group", "symbol": "LIGHT", "uri": URI}
 
 
+def _pools(url, _body, liquidity=5_000):
+    """DexScreener /tokens/v1: one Solana pool for every mint asked about."""
+    mints = url.rsplit("/", 1)[-1].split(",")
+    pair = {"chainId": "solana", "dexId": "meteora", "liquidity": {"usd": liquidity}}
+    return [{**pair, "baseToken": {"address": m}} for m in mints]
+
+
 def _http(known_meta_mint: str) -> FakeHttp:
     http = FakeHttp()
 
@@ -57,6 +64,7 @@ def _http(known_meta_mint: str) -> FakeHttp:
         return {"result": {"value": None}}
 
     http.route("https://api.mainnet-beta.solana.com", rpc)
+    http.route("https://api.dexscreener.com/tokens/v1/solana/", _pools)
     http.add_get(
         URI,
         200,
@@ -149,3 +157,27 @@ def test_no_network_call_while_a_transaction_is_open(session):
         setattr(http, name, spy)
     new, _ = discover(session, http=http)
     assert new and open_during == []
+
+
+def test_tokens_without_a_pool_are_skipped(session):
+    """Only tradeable tokens get in: no pool, or an empty one, means not yet."""
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    http = _http("x")
+    http.route(
+        "https://api.dexscreener.com/tokens/v1/solana/",
+        lambda url, body: [p for p in _pools(url, body) if p["baseToken"]["address"] == NEW_META]
+        + [{**p, "liquidity": {"usd": 0}} for p in _pools(url, body)
+           if p["baseToken"]["address"] == NEW_STAR],
+    )  # fmt: skip
+    new, failed = discover(session, http=http)
+    assert failed == [] and new == ["new-newmetam"]  # Star token's pool is empty
+
+
+def test_pool_check_down_adds_nothing(session):
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    http = _http("x")
+    http.route("https://api.dexscreener.com/tokens/v1/solana/", lambda url, _: {"oops": 1})
+    new, failed = discover(session, http=http)
+    assert new == [] and failed[0].startswith("pool check:")
