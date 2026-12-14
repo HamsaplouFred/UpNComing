@@ -31,9 +31,9 @@ def dao_bytes(base_mint: str, count: int, futarchy_state: bool = False) -> bytes
     return head + keys + struct.pack("<I", count) + bytes(200)
 
 
-def proposal_bytes(number: int, state: int, dao: str) -> bytes:
+def proposal_bytes(number: int, state: int, dao: str, enqueued: int = 1_760_000_000) -> bytes:
     draft = bytes(8) if state == 0 else b""
-    body = struct.pack("<I", number) + bytes(32) + struct.pack("<q", 1_760_000_000)
+    body = struct.pack("<I", number) + bytes(32) + struct.pack("<q", enqueued)
     return f.PROPOSAL_DISC + body + bytes([state]) + draft + bytes(64) + b58decode(dao) + bytes(300)
 
 
@@ -67,6 +67,10 @@ def test_parsers_handle_both_pool_states_and_draft_proposals():
     assert f.parse_proposal(proposal_bytes(7, 0, DAO))["dao"] == DAO  # Draft carries a u64
     p = f.parse_proposal(proposal_bytes(2, 2, DAO))
     assert (p["number"], p["state"], p["dao"]) == (2, "passed", DAO)
+
+
+def test_draft_never_enqueued_has_no_date():
+    assert f.parse_proposal(proposal_bytes(5, 0, DAO, enqueued=0))["enqueued_at"] is None
 
 
 def test_collector_records_dao_treasury_and_proposals_and_none_found(session):

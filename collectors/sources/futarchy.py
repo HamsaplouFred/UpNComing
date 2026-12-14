@@ -60,7 +60,10 @@ def parse_proposal(d: bytes) -> dict[str, Any]:
     return {
         "number": number,
         "state": STATES[state],
-        "enqueued_at": datetime.fromtimestamp(enqueued, UTC).date().isoformat(),
+        # A draft not yet queued stores 0, which would read as 1 Jan 1970.
+        "enqueued_at": (
+            datetime.fromtimestamp(enqueued, UTC).date().isoformat() if enqueued > 0 else None
+        ),
         "dao": _key(d, o),
     }
 
