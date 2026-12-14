@@ -29,7 +29,9 @@ export default async function MarketPage() {
   const n = projects.length;
   const raised = raises.filter((r) => r.raisedUsd !== null);
   const totalRaised = raised.reduce((s, r) => s + (r.raisedUsd ?? 0), 0);
-  const withMarket = projects.filter((p) => !p.noPool).length;
+  // Same rule as Discover's Trading: a pool we found and read. Never checked is unknown, not a pool.
+  const withMarket = projects.filter((p) => !p.noPool && p.liquidity.value !== null).length;
+  const poolUnknown = projects.filter((p) => !p.noPool && p.liquidity.value === null).length;
   const raiseSlugs = new Set(raises.map((r) => r.slug));
   const noRaise = projects.filter((p) => !raiseSlugs.has(p.slug)).length;
   const byPad = Object.entries(
@@ -47,6 +49,7 @@ export default async function MarketPage() {
     <div>
       <BoreHead
         title="Overview"
+        mouth
         figure={
           <BoreTunnel
             slugs={[...raised].sort((a, b) => (b.raisedUsd ?? 0) - (a.raisedUsd ?? 0)).map((r) => r.slug)}
@@ -57,58 +60,73 @@ export default async function MarketPage() {
             }
           />
         }
+        headline={{
+          value: usd(totalRaised, { compact: true }),
+          label: `raised in total, from the ${raised.length} of ${raises.length} recorded raises with a known amount${noRaise > 0 ? `; ${noRaise} of ${n} projects launched without one` : ""}`,
+        }}
         lede={`The whole market at once: ${n} projects, each run through ${RULE_ORDER.length} checks. Every number says how many projects it rests on.`}
       />
 
-      <dl className={`grid gap-5 sm:grid-cols-2 ${live > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+      <dl className={`grid gap-5 sm:grid-cols-2 ${live > 0 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
         <Stat label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
-        <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} recorded raises have a known amount${noRaise > 0 ? `; ${noRaise} of ${n} projects launched without one` : ""}`} />
-        <Stat label="Trading on a DEX" value={`${withMarket} of ${n}`} sub="a pool was found" />
+        <Stat label="Has a DEX pool" value={`${withMarket} of ${n}`} sub={poolUnknown > 0 ? `a pool of any size was found · ${poolUnknown} not checked yet` : "a pool of any size was found"} />
         {live > 0 && <Stat label="Raising now" value={String(live)} sub="live or upcoming" />}
       </dl>
 
       <p className="mt-20 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <span><span className="flag-key flag-key-yes" aria-hidden /> Found (red for red flags)</span>
+        <span><span className="flag-key flag-key-yes" aria-hidden /><span className="flag-key flag-key-red" aria-hidden /> Found (red on red flags)</span>
         <span><span className="flag-key flag-key-no" aria-hidden /> Checked, clear</span>
         <span><span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown</span>
       </p>
 
       {/* Three layers by flag colour; inside each, checks run from the one that found the most projects down.
           The count only orders the rows: it is never summed into a score. */}
-      {GROUPS.map(({ color, title, icon }, i) => {
+      {GROUPS.map(({ color, title, icon }) => {
         const checks = RULE_ORDER.filter((id) => RULES[id]?.color === color)
           .map((id) => ({ id, title: RULES[id]?.title ?? id, s: stats(id) }))
           .sort((a, b) => b.s.yes - a.s.yes);
         const top = checks[0];
         if (!top) return null;
+        // Checks that found nothing fold away; their bars still show how much is clear and how much is unknown.
+        const found = checks.filter((c) => c.s.yes > 0);
+        const none = checks.filter((c) => c.s.yes === 0);
+        const row = ({ id, title: name, s }: (typeof checks)[number]) => (
+          <li key={id} className="log-row grid gap-x-8 gap-y-2 py-4 md:grid-cols-[minmax(0,20rem)_1fr_7rem] md:items-center">
+            <span>
+              <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {name}
+            </span>
+            <span className="flag-bar" data-color={color} role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
+              <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
+              <span className="flag-key-no" style={{ flexGrow: s.no }} />
+              <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />
+            </span>
+            <span className="tabular text-sm text-muted md:text-right">
+              <span className="text-text">{s.yes}</span> found of {n}
+            </span>
+          </li>
+        );
         return (
           <section key={color} aria-labelledby={`flags-${color}`} className="stratum mt-16">
             <div className="stratum-head">
               <h2 id={`flags-${color}`} className="section-title">{title}</h2>
-              <p className="stratum-reading">Layer {i + 1}</p>
-              <p className="stratum-note">{checks.length} checks, most found first</p>
+              <p className="stratum-reading">{checks.length} checks</p>
+              <p className="stratum-note">most found first</p>
             </div>
             <div className="stratum-body">
               <p className="stratum-headline tabular">
                 <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {top.s.yes} of {n}: {top.title}
               </p>
               <ul className="mt-6 divide-y divide-border border-y border-border">
-                {checks.map(({ id, title: name, s }) => (
-                  <li key={id} className="log-row grid gap-x-8 gap-y-2 py-4 md:grid-cols-[minmax(0,20rem)_1fr_7rem] md:items-center">
-                    <span>
-                      <span className={COLOR_CLS[color]} aria-hidden>{icon}</span> {name}
-                    </span>
-                    <span className="flag-bar" data-color={color} role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
-                      <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
-                      <span className="flag-key-no" style={{ flexGrow: s.no }} />
-                      <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />
-                    </span>
-                    <span className="tabular text-sm text-muted md:text-right">
-                      <span className="text-text">{s.yes}</span> found of {n}
-                    </span>
-                  </li>
-                ))}
+                {found.map((c) => row(c))}
               </ul>
+              {none.length > 0 && (
+                <details className="changes-detail mt-4">
+                  <summary>
+                    Found on no project: {none.length} {none.length === 1 ? "check" : "checks"}
+                  </summary>
+                  <ul className="divide-y divide-border border-b border-border">{none.map((c) => row(c))}</ul>
+                </details>
+              )}
             </div>
           </section>
         );

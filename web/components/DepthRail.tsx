@@ -66,6 +66,9 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
   const here = layers[current];
   if (!here || layers.length < 2) return null; // one stop is not a depth: "1 of 1" told the reader nothing
   const reading = `${here.chip} · ${current + 1} of ${layers.length}`;
+  // At most 16 ticks, so each is a 24px+ target: with 60 raises a tick stands for a run of them and opens its first.
+  const step = Math.ceil(layers.length / 16);
+  const stops = layers.map((l, i) => ({ l, i })).filter(({ i }) => i % step === 0);
 
   return (
     <nav className="depth-rail" data-live={live} data-away={away} aria-label={label}>
@@ -76,12 +79,16 @@ export function DepthRail({ layers, label }: { layers: Layer[]; label: string })
             {current + 1} of {layers.length}
           </span>
         </p>
-        <ol className="depth-rail-ticks" style={{ "--n": layers.length } as React.CSSProperties}>
-          {layers.map((l, i) => (
+        <ol className="depth-rail-ticks" style={{ "--n": stops.length } as React.CSSProperties}>
+          {stops.map(({ l, i }) => (
             <li key={l.id}>
               {/* aria-label, not hidden text: the pill's list already carries the same words once in the page text. */}
-              <a href={`#${l.id}`} data-chip={l.chip} aria-label={l.label} aria-current={i === current ? "location" : undefined} />
-
+              <a
+                href={`#${l.id}`}
+                data-chip={l.chip}
+                aria-label={l.label}
+                aria-current={current >= i && current < i + step ? "location" : undefined}
+              />
             </li>
           ))}
         </ol>

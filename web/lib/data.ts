@@ -230,7 +230,7 @@ export async function listProjects(): Promise<ProjectSummaryRow[]> {
 }
 
 /** Ranking: higher total, then more traction, then fewer red flags, then more liquidity. */
-export function rank(rows: ProjectSummaryRow[]): ProjectSummaryRow[] {
+export function rank<T extends { raiseDate: string | null; name: string }>(rows: T[]): T[] {
   // Newest raise first; projects with no known date go last, then by name.
   return [...rows].sort(
     (a, b) =>
@@ -238,6 +238,19 @@ export function rank(rows: ProjectSummaryRow[]): ProjectSummaryRow[] {
       (b.raiseDate ?? "").localeCompare(a.raiseDate ?? "") ||
       a.name.localeCompare(b.name),
   );
+}
+
+/** Every active project in Discover's order (newest raise first), from two small queries instead of listProjects'
+ * full evidence read, so each project page can say where it sits in the tunnel. */
+export async function listDepths(): Promise<{ slug: string; name: string; raiseDate: string | null }[]> {
+  const [projects, raiseDateRows] = await Promise.all([
+    query<{ id: number; slug: string; name: string; launch_date: unknown }>(
+      "SELECT id, slug, name, CAST(launch_date AS TEXT) AS launch_date FROM projects WHERE status = 'active'",
+    ),
+    query<{ project_id: number; d: unknown }>("SELECT project_id, MAX(COALESCE(ends_at, starts_at)) AS d FROM raises GROUP BY project_id"),
+  ]);
+  const raiseDates = new Map(raiseDateRows.map((r) => [Number(r.project_id), r.d ? ts(r.d) : null]));
+  return rank(projects.map((p) => ({ slug: p.slug, name: p.name, raiseDate: raiseDates.get(Number(p.id)) ?? ts(p.launch_date) })));
 }
 
 // ------------------------------------------------------------------ raises calendar

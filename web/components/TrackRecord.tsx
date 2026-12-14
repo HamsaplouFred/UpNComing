@@ -12,7 +12,7 @@ export function TrackRecord({ projects, exclude }: { projects: PersonProject[]; 
       {shown.map((p) => (
         <li key={p.slug}>
           {p.status === "active" ? (
-            <Link href={`/p/${p.slug}`} className="project-link project-link-inline">
+            <Link href={`/p/${p.slug}`} className="project-link project-link-inline" prefetch={false}>
               {p.name}
             </Link>
           ) : (

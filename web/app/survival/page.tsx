@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
-import { BoreTunnel } from "@/components/BoreTunnel";
+import { BoreStrata, type Stratum } from "@/components/BoreStrata";
 import { listProjects } from "@/lib/data";
 import { usd } from "@/lib/format";
 import {
   AGES,
   CODE_QUIET_DAYS,
+  ageBands,
   MIN_LIQUIDITY_USD,
   marketAlive,
   survival,
@@ -41,22 +42,32 @@ export default async function SurvivalPage() {
   const projects = await listProjects();
   const rows = survival(projects);
   const pads = [...new Set(rows.map((r) => r.launchpad))];
+  // The core sample's layers use the same ages as the cohorts below: newest at the surface, oldest at the bottom.
+  const strata: Stratum[] = ageBands(projects).map(({ label, projects: band }) => {
+    const alive = band.filter((p) => marketAlive(p) === true).length;
+    return { label, note: `${alive} of ${band.length} still trade`, screens: band.map((p) => ({ slug: p.slug, alive: marketAlive(p) })) };
+  });
 
   return (
     <div>
       <BoreHead
         title="Raise survival"
         figure={
-          <BoreTunnel
-            tiles={projects.map((p) => ({ slug: p.slug, lit: marketAlive(p) === true }))}
+          <BoreStrata
+            strata={strata}
             caption={
               <>
-                <b>Lit</b> still trading · {projects.filter((p) => marketAlive(p) === true).length} of {projects.length}
+                <b>Lit</b> a pool of {usd(MIN_LIQUIDITY_USD, { compact: true })}+ · {projects.filter((p) => marketAlive(p) === true).length} of {projects.length} · dashed: not checked
               </>
             }
           />
         }
         lede="What happened after the raise. For every raise at least 7, 30 or 90 days old, how many still trade and still ship code today. Unknown is counted apart, never as alive."
+        wide
+        headline={{
+          value: String(projects.filter((p) => marketAlive(p) === true).length),
+          label: `of all ${projects.length} raises still trade today, with a pool of at least ${usd(MIN_LIQUIDITY_USD, { compact: true })}. The bars below count a raise only once it is old enough for each cohort.`,
+        }}
         readings={[
           ["Projects", String(projects.length)],
           ["Cohorts", AGES.map((a) => `${a}d`).join(" · ")],
@@ -75,30 +86,30 @@ export default async function SurvivalPage() {
         </span>
       </p>
       {/* One layer per signal, launchpads inside: the eye compares launchpads on one question at a time. */}
-      {SIGNALS.map(([key, label, def], i) => (
+      {SIGNALS.map(([key, label, def]) => (
         <section
           key={key}
           aria-labelledby={`signal-${key}`}
-          className="stratum mt-16"
+          className="stratum stratum-wide mt-16"
         >
           <div className="stratum-head">
             <h2 id={`signal-${key}`} className="section-title">
               {label}
             </h2>
-            <p className="stratum-reading">Layer {i + 1}</p>
+            <p className="stratum-reading">{AGES.map((a) => `${a}d`).join(" · ")}</p>
             <p className="stratum-note">{def}</p>
           </div>
-          <div className="stratum-body">
+          <div className="stratum-body cohort-grid">
             {pads.map((pad) => {
               const padRows = rows.filter((r) => r.launchpad === pad);
               const thin = Math.max(...padRows.map((r) => r.both.total)) < THIN;
               return (
-                <div key={pad} className="mt-8 first:mt-0">
-                  <h3 className="text-sm font-semibold text-muted">{pad}</h3>
+                <div key={pad} className="cohort-pad">
+                  <h3 className="cohort-pad-name">{pad}</h3>
                   {thin ? (
                     <ThinPad rows={padRows} signal={key} />
                   ) : (
-                    <ul className="mt-2 divide-y divide-border border-y border-border">
+                    <ul className="cohort-rows">
                       {padRows.map((r) => (
                         <CohortBar key={r.age} age={r.age} t={r[key]} />
                       ))}
@@ -156,22 +167,19 @@ function ThinPad({
 function CohortBar({ age, t }: { age: number; t: Tally }) {
   const known = t.alive + t.dead;
   return (
-    <li className="log-row grid gap-x-8 gap-y-2 py-3 md:grid-cols-[8rem_1fr_12rem] md:items-center">
-      <span className="tabular">{age}+ days old</span>
+    <li className="cohort-row">
+      <span className="cohort-age tabular">{age}+ days</span>
       {t.total === 0 ? (
         <span className="text-sm text-muted">No raises this old yet</span>
       ) : (
-        <span
-          className="flag-bar"
-          role="img"
-          aria-label={`${t.alive} alive, ${t.dead} not, ${t.unknown} unknown, of ${t.total}`}
-        >
-          <span className="flag-key-yes" style={{ flexGrow: t.alive }} />
-          <span className="flag-key-no" style={{ flexGrow: t.dead }} />
-          <span className="flag-key-unknown" style={{ flexGrow: t.unknown }} />
+        // One square per raise, like the core sample above: filled alive, grey not, dashed unknown.
+        <span className="cohort-units" role="img" aria-label={`${t.alive} alive, ${t.dead} not, ${t.unknown} unknown, of ${t.total}`}>
+          {Array.from({ length: t.alive }, (_, i) => <i key={`a${i}`} className="flag-key-yes" />)}
+          {Array.from({ length: t.dead }, (_, i) => <i key={`d${i}`} className="flag-key-no" />)}
+          {Array.from({ length: t.unknown }, (_, i) => <i key={`u${i}`} className="flag-key-unknown" />)}
         </span>
       )}
-      <span className="tabular text-sm text-muted md:text-right">
+      <span className="cohort-tally tabular">
         <span className="text-text">{t.alive}</span> of {t.total} alive
         {t.unknown > 0 ? ` · ${t.unknown} unknown` : ""}
         {known > 0 && t.unknown > 0 ? ` (${t.alive} of ${known} known)` : ""}

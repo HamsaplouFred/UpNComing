@@ -25,7 +25,7 @@ export function BoreTunnel({
   slugs?: string[];
   tiles?: Tile[];
   caption?: React.ReactNode;
-  shape?: "tunnel" | "facing";
+  shape?: "tunnel" | "facing" | "wall";
 }) {
   const all: Tile[] = tiles ?? (slugs ?? sites.map((s) => s.slug)).map((slug) => ({ slug }));
   const seen = new Set<string>();
@@ -36,6 +36,26 @@ export function BoreTunnel({
     return true;
   });
   const lighting = picked.some((t) => t.lit !== undefined);
+
+  // The wall: every screen laid flat, full width, lit by the page's data, with a scan line reading down it like a core.
+  if (shape === "wall") {
+    const screens = picked.filter((t) => t.slug !== null);
+    if (screens.length < PER_RING) return null;
+    return (
+      <figure className="bore-figure bore-wall-figure">
+        <div className="bore-wall" data-lighting={lighting || undefined} aria-hidden>
+          {screens.map((t) => (
+            <div key={t.slug} className="bore-wall-screen" data-lit={t.lit || undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 200px static tiles made by scripts/tile-webp.mjs */}
+              <img src={`/tiles/xs/${t.slug}.webp`} alt="" width={200} height={125} decoding="async" />
+            </div>
+          ))}
+          <span className="bore-wall-scan" />
+        </div>
+        {caption && <figcaption className="bore-caption">{caption}</figcaption>}
+      </figure>
+    );
+  }
 
   if (shape === "facing") {
     const three = picked.filter((t) => t.slug !== null).slice(0, 3);

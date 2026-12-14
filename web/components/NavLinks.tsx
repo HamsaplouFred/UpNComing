@@ -63,6 +63,7 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
                 aria-expanded={group === g.label}
                 aria-controls={id}
                 data-current={here ? true : undefined}
+                data-group={g.label.toLowerCase()}
                 onClick={() => setGroup(group === g.label ? null : g.label)}
               >
                 {g.label}

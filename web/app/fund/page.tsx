@@ -95,13 +95,11 @@ export default async function FundPage() {
         readings={[
           ["In the fund", inFund],
           ["Paid out", !paid ? <Unknown key="p" /> : paid.payouts === 0 ? "nothing yet" : usd(paid.totalUsd)],
-          ["Buys", `every ${BUY_DAYS} days`],
-          ["Pays out", "weekly"],
         ]}
+        headline={{ value: `${FEE_SHARE}%`, label: `of every swap fee goes into the fund. It buys every ${BUY_DAYS} days and pays out weekly.` }}
         lede={
           <>
-            Buy any covered token that already trades, through a Jupiter swap on its project page. We take a {FEE_BPS / 100}% fee, and{" "}
-            {FEE_SHARE}% of it goes into this fund. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
+            Buy any covered token that already trades, through a Jupiter swap on its project page. We take a {FEE_BPS / 100}% fee. The fund buys the tokens our buyers hold and pays a share back, in those tokens, to
             the people who kept them.
           </>
         }

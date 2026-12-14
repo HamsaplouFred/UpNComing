@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
+import sites from "@/public/shots/sites.json";
 import { BoreHead } from "@/components/BoreHead";
 import { BoreTunnel } from "@/components/BoreTunnel";
+import { DepthMark, markAt } from "@/components/DepthMark";
 import { DepthRail } from "@/components/DepthRail";
 import { LayerEnd } from "@/components/LayerEnd";
 import { ProjectThumb } from "@/components/ProjectThumb";
@@ -22,20 +25,19 @@ function ProjectChanges({ g, now }: { g: Group; now: Date }) {
   const changed = g.rows.filter((r) => r.changed).length;
   const areas = [...new Set(g.rows.map((r) => r.category))].join(", ");
   return (
-    <li className="log-row changes-row thumb-row">
+    <li className="screen-card">
       <ProjectThumb slug={g.slug} name={g.name} ticker={g.ticker} />
-      <div>
-      <div className="changes-line">
-        <Link href={`/p/${g.slug}`} className="project-link">
+      <div className="screen-card-text">
+        {/* No prefetch: a wall of ~13 cards in view would render 13 project pages at once. */}
+        <Link href={`/p/${g.slug}`} className="screen-card-name" prefetch={false}>
           {g.name}
         </Link>
-        <span className="text-muted">{areas}</span>
-        <span className="tabular text-sm">
+        <p className="screen-card-count tabular">
           {changed > 0 && <span className="text-accent">{plural(changed, "change")}</span>}
           {changed > 0 && changed < g.rows.length && <span className="text-muted"> · </span>}
           {g.rows.length - changed > 0 && <span className="text-muted">{plural(g.rows.length - changed, "first record")}</span>}
-        </span>
-      </div>
+        </p>
+        <p className="screen-card-meta">{areas}</p>
       <details className="changes-detail">
         <summary>Show the {plural(g.rows.length, "fact")}</summary>
         <ul>
@@ -62,50 +64,56 @@ export default async function ChangesPage() {
   const changed = rows.filter((r) => r.changed).length;
   const days = groupChanges(rows);
   const projects = new Set(rows.map((r) => r.slug)).size;
-  // The figure puts the projects with the most new facts at the mouth of the tunnel.
+  // The wall lights every project with new facts, busiest first, then the quiet ones dimmed.
   const factsBySlug = rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.slug]: (acc[r.slug] ?? 0) + 1 }), {});
   const busiest = Object.keys(factsBySlug).sort((a, b) => (factsBySlug[b] ?? 0) - (factsBySlug[a] ?? 0));
+  const quiet = sites.map((s) => s.slug).filter((slug) => !factsBySlug[slug]);
   return (
     <div>
       <BoreHead
         title="What changed"
         figure={
           <BoreTunnel
-            slugs={busiest}
+            shape="wall"
+            tiles={[...busiest.map((slug) => ({ slug, lit: true })), ...quiet.map((slug) => ({ slug, lit: false }))]}
             caption={
               <>
-                Most new facts at the mouth · <b>{rows.length} facts</b> across {plural(projects, "project")}
+                <b>Lit</b> got new facts, busiest first · {rows.length} facts across {plural(projects, "project")}
               </>
             }
           />
         }
         lede={
           <>
-            The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had
-            {changed < rows.length ? "; the rest are first records" : ""}. Telegram alerts for the projects you watch are not live yet.
+            The newest {rows.length} facts we recorded, newest first{changed < rows.length ? "; the rest are first records" : ""}.
+            Telegram alerts for the projects you watch are not live yet.
           </>
         }
+        wide
+        headline={{
+          value: String(projects),
+          label: `${projects === 1 ? "project has" : "projects have"} new facts: ${rows.length} in all, ${changed === rows.length ? "every one" : `${changed} of them`} updating something we had already recorded`,
+        }}
         readings={[
           ["Facts", String(rows.length)],
-          ["Changed", `${changed} of ${rows.length}`],
-          ["Projects", String(projects)],
           ["Latest", rows[0]?.at ? ago(rows[0].at, now) : "not recorded"],
         ]}
       />
-      {days.map((d, i) => (
-        <section key={d.day} id={`layer-${d.day}`} className="stratum layer-target" aria-labelledby={`day-${d.day}`}>
+      {days.map((d) => (
+        <section key={d.day} id={`layer-${d.day}`} className="stratum stratum-wide layer-target" aria-labelledby={`day-${d.day}`}>
           <div className="stratum-head">
             <h2 id={`day-${d.day}`} className="section-title">
               {d.day === "unknown" ? "Date not recorded" : date(d.day)}
             </h2>
-            <p className="stratum-reading">Layer {i + 1}</p>
-            <p className="stratum-note">
-              {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
-            </p>
+            <p className="stratum-reading">{plural(d.count, "fact")}</p>
+            <p className="stratum-note">across {plural(d.groups.length, "project")}</p>
           </div>
-          <ul className="stratum-body divide-y divide-border">
-            {d.groups.map((g) => (
-              <ProjectChanges key={g.slug} g={g} now={now} />
+          <ul className="stratum-body screen-grid">
+            {d.groups.map((g, i) => (
+              <Fragment key={g.slug}>
+                {markAt(i) && <DepthMark at={i} of={d.groups.length} />}
+                <ProjectChanges g={g} now={now} />
+              </Fragment>
             ))}
           </ul>
         </section>

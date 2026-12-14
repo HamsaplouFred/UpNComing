@@ -12,9 +12,9 @@ import { AskProject } from "@/components/AskProject";
 import { ResearchBrief } from "@/components/Brief";
 import { OpenEvidence } from "@/components/OpenEvidence";
 import { ResearchNotes } from "@/components/ResearchNotes";
-import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail } from "@/lib/data";
+import { getProject, listDepths, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail } from "@/lib/data";
 import { deployerTokens, githubWork, stateCounts, type Work } from "@/lib/earlierWork";
-import { raised as raisedText, ago, count, date, host, postText, shortAddress, usd } from "@/lib/format";
+import { raised as raisedText, ago, count, date, host, monthYear, postText, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { BuyNote, BuyPanel } from "@/components/BuyPanel";
 import { TOPIC_LABEL } from "@/lib/radar";
@@ -90,7 +90,9 @@ function jsonPreview(value: Record<string, unknown>): string {
 
 // --- sections -------------------------------------------------------------------------------
 
-function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string }) {
+type Depth = { at: number; of: number; when: string | null };
+
+function Header({ p, now, share, shot, depth }: { p: ProjectDetail; now: Date; share: string; shot: React.ReactNode; depth: Depth | null }) {
   const links = [
     p.websiteUrl && { href: p.websiteUrl, label: host(p.websiteUrl) },
     p.appUrl && { href: p.appUrl, label: "App" },
@@ -111,6 +113,16 @@ function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string 
             <span>Discover</span>
           </Link>
           <span aria-hidden>/</span> {p.launchpad.name}
+          {/* Where this raise sits in the tunnel, the same reading as the home time chip; it opens Discover at this raise. */}
+          {depth && (
+            <Link
+              href={`/discover#raise-${p.slug}`}
+              className="depth-badge no-underline"
+            >
+              {depth.when ?? "Date not recorded"} · {depth.at} of {depth.of}
+              <span className="sr-only"> raises: find it in Discover</span>
+            </Link>
+          )}
         </p>
         <h1 className="page-title project-title mt-5" data-long={p.name.length > 14 || undefined}>{p.name}</h1>
         {p.ticker && <p className="mt-3 font-mono text-lg text-accent">${p.ticker}</p>}
@@ -157,6 +169,7 @@ function Header({ p, now, share }: { p: ProjectDetail; now: Date; share: string 
         </div>
         {tradable && <BuyNote />}
       </div>
+      {shot}
     </header>
   );
 }
@@ -654,10 +667,11 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
       </p>
       {proposalEv.length > 0 && (
         <ol className="mt-1 space-y-1 text-sm">
+          {/* shortcut: the 1970 check hides drafts stored before the collector stored null for "not queued"; drop it once every futarchy row has been re-collected. */}
           {proposalEv.map((e) => (
             <li key={e.key}>
               <span className="font-medium">{String(e.value.title)}</span> ({String(e.value.outcome ?? "outcome unknown")}
-              {e.value.decided_at ? `, ${date(String(e.value.decided_at))}` : e.value.enqueued_at ? `, opened ${date(String(e.value.enqueued_at))}` : ""})
+              {e.value.decided_at ? `, ${date(String(e.value.decided_at))}` : e.value.enqueued_at && !String(e.value.enqueued_at).startsWith("1970") ? `, opened ${date(String(e.value.enqueued_at))}` : ""})
               {e.value.description ? <span className="text-muted">. {String(e.value.description)}</span> : null}
               <Source url={e.sourceUrl} checkedAt={e.lastCheckedAt} now={now} />
             </li>
@@ -730,8 +744,10 @@ function EmbedCode({ slug, name }: { slug: string; name: string }) {
 
 export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
   const { slug } = await props.params;
-  const [p, people] = await Promise.all([getProject(slug), listPeople()]);
+  const [p, people, depths] = await Promise.all([getProject(slug), listPeople(), listDepths()]);
   if (!p) notFound();
+  const at = depths.findIndex((d) => d.slug === slug);
+  const depth = at < 0 ? null : { at: at + 1, of: depths.length, when: monthYear(depths[at]!.raiseDate) };
   const now = new Date();
   const others = otherProjectsOf(people, p.slug);
   const red = p.flags.filter((f) => f.color === "red" && f.triggered === true).length;
@@ -740,17 +756,20 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
 
   return (
     <article>
-      <Header p={p} now={now} share={shareOnXUrl(p, red, green, unknown, process.env.SITE_URL || "http://localhost:3000")} />
-      <section className="project-band dark" aria-label="At a glance">
-        <div className="project-band-inner">
-          {HAS_SHOT.has(p.slug) || HI_RES.has(p.slug) ? (
+      <Header
+        p={p}
+        now={now}
+        depth={depth}
+        share={shareOnXUrl(p, red, green, unknown, process.env.SITE_URL || "http://localhost:3000")}
+        shot={
+          HAS_SHOT.has(p.slug) || HI_RES.has(p.slug) ? (
             <a href={p.websiteUrl ?? `/p/${p.slug}`} target="_blank" rel="noopener noreferrer nofollow" className="wall-screen project-shot no-underline" aria-label={`${p.name} website`}>
               <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
               {HI_RES.has(p.slug) ? (
                 // In a <picture> so React doesn't preload the JPEG, which also fired whenever another page prefetched this one.
                 <picture>
-                  <source type="image/webp" srcSet={`/shots/${p.slug}-960.webp 960w, /shots/${p.slug}.webp 1440w, /shots/${p.slug}@2x.webp 2880w`} sizes="(max-width: 900px) 100vw, 55vw" />
-                  <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 900px) 100vw, 55vw" alt="" width={1440} height={900} fetchPriority="high" />
+                  <source type="image/webp" srcSet={`/shots/${p.slug}-960.webp 960w, /shots/${p.slug}.webp 1440w, /shots/${p.slug}@2x.webp 2880w`} sizes="(max-width: 1023px) 100vw, 50vw" />
+                  <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 1023px) 100vw, 50vw" alt="" width={1440} height={900} fetchPriority="high" />
                 </picture>
               ) : (
                 <picture>
@@ -762,7 +781,11 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
             </a>
           ) : (
             <p className="project-noshot">No screenshot of this site yet.</p>
-          )}
+          )
+        }
+      />
+      <section className="project-band" aria-label="At a glance">
+        <div className="project-band-inner">
           <Glance p={p} red={red} green={green} unknown={unknown} />
         </div>
       </section>

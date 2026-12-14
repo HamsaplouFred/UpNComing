@@ -77,7 +77,10 @@ function Frame({ p, first }: { p: WallProject; first: boolean }) {
           />
           </ViewTransition>
         ) : (
-          <span className="show-empty">{p.ticker ? `$${p.ticker}` : p.name}</span>
+          <span className="show-empty show-unknown">
+            <span className="show-sticker">{p.ticker ? `$${p.ticker}` : p.name}</span>
+            <span className="show-unknown-note">? No capture of this site yet</span>
+          </span>
         )}
       </span>
     </Link>
@@ -164,7 +167,7 @@ function Showcase({ p, i, total, fresh }: { p: WallProject; i: number; total: nu
 type Scope = "all" | "utility" | "trading";
 type Counts = { total: number; utility: number; trading: number };
 const LEDE: Record<Scope, (c: Counts) => string> = {
-  all: (c) => `All ${c.total} Solana startup raises. Utility narrows to the ${c.utility} with something people can use and something built, both checked; Trading to the ${c.trading} whose token has a DEX pool. `,
+  all: (c) => `All ${c.total} Solana startup raises. Utility shows the ${c.utility} where we checked both something people can use and something built. Trading shows the ${c.trading} whose token has a DEX pool. `,
   utility: (c) => `${c.utility} of ${c.total} Solana startup raises are utility projects: something people can use and something built, both checked. `,
   trading: (c) => `${c.trading} of ${c.total} Solana startup raises trade on a DEX: a pool was found for their token. `,
 };
@@ -198,7 +201,7 @@ export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject
     <div>
       <BoreHead
         title="Discover"
-        lede={`${LEDE[scope]({ total: projects.length, utility: utilityCount, trading: tradingCount })}Newest first. Keep scrolling: each project's own site scrolls in its frame. Quotes tagged Claim are the team's own words, not something we checked; the facts beside them are what we did check.`}
+        lede={`${LEDE[scope]({ total: projects.length, utility: utilityCount, trading: tradingCount })}Newest first, each beside its own website. A Claim tag marks the team's own words; the facts next to it are what we checked.`}
         readings={[
           ["Showing", `${scoped.length} of ${projects.length}`],
           ["Newest", month(dated.at(-1) ?? null, "long") ?? "not recorded"],

@@ -23,6 +23,40 @@ const keep: Record<Only, (p: PersonGroup) => boolean> = {
   pseudonymous: (p) => p.anonymous === true,
 };
 
+/** The list's order is repeat founders first, then A to Z (lib/people.ts), so consecutive runs make the index. */
+function indexOf(people: PersonGroup[]): { mark: string; people: PersonGroup[] }[] {
+  return people.reduce<{ mark: string; people: PersonGroup[] }[]>((groups, p) => {
+    const first = p.name.trim().normalize("NFD").charAt(0).toUpperCase(); // "É" files under E
+    const mark = p.projects.length > 1 ? "On 2+ raises" : /[A-Z]/.test(first) ? first : "#";
+    const last = groups.at(-1);
+    return last?.mark === mark
+      ? [...groups.slice(0, -1), { mark, people: [...last.people, p] }]
+      : [...groups, { mark, people: [p] }];
+  }, []);
+}
+
+function Person({ p }: { p: PersonGroup }) {
+  return (
+    <li className="thumb-row name-entry">
+      <span className="thumb-stack">
+        {p.projects.slice(0, 3).map((x) => (
+          <ProjectThumb key={x.slug} slug={x.slug} name={x.name} />
+        ))}
+      </span>
+      <div>
+        {/* No prefetch: the index puts dozens of these on screen at once. */}
+        <Link href={`/people/${p.key}`} className="name-entry-name" prefetch={false}>
+          {p.name}
+        </Link>
+        {/* The count stays with the name; the chip comes after, so on a phone it wraps whole instead of stranding "· 1 raise". */}
+        <span className="whitespace-nowrap text-muted text-sm">{"\u00a0· "}{p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
+        <NameStatus name={p.name} anonymous={p.anonymous} />
+        <TrackRecord projects={p.projects} />
+      </div>
+    </li>
+  );
+}
+
 /** Team members with a search (name or project) and one filter at a time. */
 export function PeopleList({ people }: { people: PersonGroup[] }) {
   const [q, setQ] = useState("");
@@ -62,26 +96,20 @@ export function PeopleList({ people }: { people: PersonGroup[] }) {
       {shown.length === 0 ? (
         <p className="wall-empty">Nobody matches that. Try another name, or clear the search.</p>
       ) : (
-        <ul className="divide-y divide-border">
-          {shown.map((p) => (
-            <li key={p.key} className="log-row thumb-row py-3">
-              <span className="thumb-stack">
-                {p.projects.slice(0, 3).map((x) => (
-                  <ProjectThumb key={x.slug} slug={x.slug} name={x.name} />
+        <div className="name-index">
+          {indexOf(shown).map((g, i) => (
+            <section key={`${g.mark}-${i}`} className="name-letter" data-repeat={g.mark.length > 1 || undefined} aria-label={g.mark === "#" ? "Other names" : g.mark}>
+              <p className="name-letter-mark" aria-hidden>
+                {g.mark}
+              </p>
+              <ul>
+                {g.people.map((p) => (
+                  <Person key={p.key} p={p} />
                 ))}
-              </span>
-              <div>
-                <Link href={`/people/${p.key}`} className="font-semibold">
-                  {p.name}
-                </Link>
-                {/* The count stays with the name; the chip comes after, so on a phone it wraps whole instead of stranding "· 1 raise". */}
-                <span className="whitespace-nowrap text-muted text-sm">{"\u00a0· "}{p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
-                <NameStatus name={p.name} anonymous={p.anonymous} />
-                <TrackRecord projects={p.projects} />
-              </div>
-            </li>
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </>
   );

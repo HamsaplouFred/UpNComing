@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { bothAlive, survival } from "./survival";
+import { ageBands, bothAlive, survival } from "./survival";
 import type { ProjectSummaryRow } from "./types";
 
 const NOW = Date.parse("2026-12-06T00:00:00Z");
@@ -37,5 +37,19 @@ describe("survival", () => {
     expect(find("Star", 30)?.both).toEqual({ alive: 1, dead: 1, unknown: 0, total: 2 });
     expect(bothAlive(true, null)).toBeNull();
     expect(bothAlive(false, null)).toBe(false);
+  });
+});
+
+describe("ageBands", () => {
+  test("each raise lands in exactly one band, by the same ages as the cohorts", () => {
+    const rows = [3, 7, 29, 30, 90, 400, null].map((d) => row({ pad: "Star", raised: d, liq: null, push: null }));
+    const sizes = ageBands(rows, NOW).map((b) => [b.label, b.projects.length]);
+    expect(sizes).toEqual([
+      ["Under 7 days", 1],
+      ["7 to 30 days", 2],
+      ["30 to 90 days", 1],
+      ["90+ days", 2],
+      ["Raise date unknown", 1],
+    ]);
   });
 });

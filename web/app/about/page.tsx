@@ -9,18 +9,19 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="read-page">
+    <div className="read-page about-page">
       <div className="about-hello">
         {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
         <img src="/brand/dig-wave.svg" alt="Dig, the UpNComing mole, waving hello" width={128} height={128} className="dig-wave" />
         <h1 className="page-title">About UpNComing</h1>
       </div>
-      <p>
+      <p className="about-lede">
         Investors commit millions to onchain startup raises with little more than a social feed to go on. UpNComing collects the
         evidence that exists (team, code, product, token, treasury) for early Solana startup tokens, whichever launchpad they used or none, and shows it with a source
         for every fact, before you buy and after.
       </p>
 
+      <div className="about-cards">
       <section aria-labelledby="independence" className="space-y-2">
         <h2 id="independence" className="section-title">
           Independence
@@ -52,6 +53,7 @@ export default function AboutPage() {
           <li>Your watchlist lives only in your browser. There are no tracking pixels or ad networks.</li>
         </ul>
       </section>
+      </div>
 
 
       <p>
@@ -61,7 +63,6 @@ export default function AboutPage() {
       <p>
         <Link href="/methodology">How we collect and score evidence</Link> · <Link href="/corrections">Request a correction</Link>
       </p>
-      <p className="text-sm text-muted">Not financial advice.</p>
     </div>
   );
 }

@@ -15,6 +15,7 @@ if (!listPath || !outDir) throw new Error("usage: capture-sites.mjs <projects.js
 const projects = JSON.parse(await readFile(listPath, "utf8"));
 await mkdir(outDir, { recursive: true });
 
+const SOCIAL = /^https?:\/\/(www\.)?(tiktok|instagram|facebook|x|twitter|youtube|linkedin|t)\.(com|me)\//i;
 const W = 1440;
 const H = 1800;
 
@@ -75,6 +76,11 @@ for (const p of projects) {
   let info = null;
   for (const [kind, url] of [["site", p.website], ["launchpad", p.launchpad]]) {
     if (!url) continue;
+    // A social profile is a person's page, not the project's site, and usually a login wall or captcha.
+    if (SOCIAL.test(url)) {
+      console.error(`${p.slug}: ${kind} skipped (social profile ${url})`);
+      continue;
+    }
     try {
       info = await capture(page, url);
       source = kind;

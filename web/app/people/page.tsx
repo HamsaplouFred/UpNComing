@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BoreHead } from "@/components/BoreHead";
-import { BoreTunnel } from "@/components/BoreTunnel";
+import { BoreRoster } from "@/components/BoreRoster";
 import { LayerEnd } from "@/components/LayerEnd";
 import { PeopleList } from "@/components/PeopleList";
 import { listPeople } from "@/lib/people";
@@ -22,13 +22,11 @@ export default async function PeoplePage() {
       <BoreHead
         title="People"
         figure={
-          <BoreTunnel
-            tiles={[...people]
-              .sort((a, b) => b.projects.length - a.projects.length)
-              .flatMap((p) => p.projects.map((x) => ({ slug: x.slug, lit: p.projects.length > 1 })))}
+          <BoreRoster
+            names={people.map((p) => ({ key: p.key, name: p.name, raises: p.projects.length, pseudonym: p.anonymous === true }))}
             caption={
               <>
-                <b>Lit</b> a founder on 2+ raises · {repeat} of {people.length} people
+                <b>Lit</b> on 2+ raises · {repeat} of {people.length} · <span className="bore-roster-key">mono</span> a pseudonym · {anonymous} of {people.length}
               </>
             }
           />
@@ -39,14 +37,14 @@ export default async function PeoplePage() {
             LinkedIn link. People on more than one raise come first. We never try to identify pseudonymous founders.
           </>
         }
+        wide
+        headline={{ value: String(people.length), label: `people named behind these raises. ${repeat} of them ${repeat === 1 ? "has" : "have"} been on more than one raise.` }}
         readings={[
-          ["People", String(people.length)],
-          ["On 2+ raises", `${repeat} of ${people.length}`],
           ["With GitHub", `${withGithub} of ${people.length}`],
           ["Pseudonymous", `${anonymous} of ${people.length}`],
         ]}
       />
-      <section className="stratum" aria-labelledby="people">
+      <section className="stratum stratum-wide" aria-labelledby="people">
         <div className="stratum-head">
           <h2 id="people" className="section-title">
             Team members

@@ -65,10 +65,12 @@ export function AskProject({ slug, name }: { slug: string; name: string }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={`Ask about ${name}`}
+          minLength={3}
           maxLength={300}
+          required
           autoComplete="off"
         />
-        <button type="submit" className="btn" disabled={busy || question.trim().length < 3}>
+        <button type="submit" className="btn" disabled={busy}>
           {busy ? "Checking the evidence…" : "Ask"}
         </button>
       </form>

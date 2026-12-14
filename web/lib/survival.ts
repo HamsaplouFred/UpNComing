@@ -45,6 +45,18 @@ export function ageDays(p: ProjectSummaryRow, now: number): number | null {
   return p.raiseDate ? Math.floor((now - Date.parse(p.raiseDate)) / DAY) : null;
 }
 
+/** Raises grouped into the same ages as the cohorts, newest first; a raise with no date gets its own band. */
+export function ageBands<T extends ProjectSummaryRow>(projects: T[], now = Date.now()): { label: string; projects: T[] }[] {
+  const bands: [string, (d: number | null) => boolean][] = [
+    ["Under 7 days", (d) => d !== null && d < 7],
+    ["7 to 30 days", (d) => d !== null && d >= 7 && d < 30],
+    ["30 to 90 days", (d) => d !== null && d >= 30 && d < 90],
+    ["90+ days", (d) => d !== null && d >= 90],
+    ["Raise date unknown", (d) => d === null],
+  ];
+  return bands.map(([label, inBand]) => ({ label, projects: projects.filter((p) => inBand(ageDays(p, now))) }));
+}
+
 export function survival(projects: ProjectSummaryRow[], now = Date.now()): CohortRow[] {
   const pads = [...new Set(projects.map((p) => p.launchpad))].sort();
   return ["All launchpads", ...pads].flatMap((launchpad) =>
