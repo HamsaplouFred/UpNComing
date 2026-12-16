@@ -62,7 +62,14 @@ proposals:
     source_url: https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/
 
 # Security incidents (exploits, outages with user losses).
-incidents: []
+incidents:
+  - project: omnipair
+    date: 2026-12-14
+    title: "Omnipair v1 pools exploited"
+    summary: "Omnipair reported about $165K drained from 26 v1 pools (CertiK estimated ~$155K across 27 pools). All v1 pools were switched to reduce-only, the exploit was reported to SEAL 911, and a 90% whitehat return was offered; post-mortem and LP recovery path pending as of 16 Dec 2026."
+    loss_usd: 165000
+    resolution: unresolved
+    source_url: https://x.com/omnipair/status/2132701573134630996
 
 # Follow-on funding rounds after the launchpad raise.
 funding:

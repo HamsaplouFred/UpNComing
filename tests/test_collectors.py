@@ -160,7 +160,9 @@ def test_run_all_projects_offline_is_isolated_and_idempotent(seeded):
     # Star's own token site is star.fun, whose terms forbid automated access: never probed
     assert results["liveness"]["star-stargwr5"].startswith("skipped")
     assert not [c for c in http.calls if "star.fun" in c or "metadao.fi" in c]
-    projects = seeded.scalars(select(Project)).all()
+    projects = seeded.scalars(
+        select(Project).where(Project.status.in_(("active", "discovered")))
+    ).all()
     # a pre-token raise with no site (e.g. pepper) has nothing any collector can check yet
     checkable = [p for p in projects if p.mint_address or p.website_url or p.app_url or p.docs_url]
     assert len(checkable) >= len(projects) - 1
@@ -169,6 +171,8 @@ def test_run_all_projects_offline_is_isolated_and_idempotent(seeded):
             select(func.count()).select_from(Evidence).where(Evidence.project_id == p.id)
         )
         assert n > 0, p.slug
+    # removed projects (e.g. Flash.Trade) are skipped by collectors
+    assert "faf-fafxvxnk" not in results["liveness"]
     trace = evidence(seeded, "trace-trchfhqr")
     assert trace["market.dexscreener"].value_json == {
         "pool_found": False

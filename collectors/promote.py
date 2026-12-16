@@ -32,7 +32,7 @@ NOT_A_PROJECT_SITE = {
     "google.com", "x.com", "twitter.com", "t.me", "telegram.org", "discord.com", "discord.gg",
     "youtube.com", "facebook.com", "instagram.com", "linkedin.com", "tiktok.com", "medium.com",
     "linktr.ee", "github.com", "pump.fun", "dexscreener.com", "solscan.io", "star.fun",
-    "metadao.fi",
+    "metadao.fi", "futard.io", "backable.biz",
 }  # fmt: skip
 
 

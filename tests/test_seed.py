@@ -17,21 +17,23 @@ def count(session, model):
 
 
 def test_seed_files_validate():
-    assert len(read_seed_file(PROJECTS)) == 23
+    assert len(read_seed_file(PROJECTS)) == 46
     assert len(read_seed_file(STAR)) == 26
 
 
 def test_seed_loads_cleanly(session):
     n = load_seeds(session, PROJECTS, STAR)
     session.commit()
-    # 21 + 26 with 4 slugs in both files
-    assert n == 45
-    assert count(session, Project) == 45
+    # 46 + 26 with 4 slugs in both files
+    assert n == 68
+    assert count(session, Project) == 68
     assert count(session, Launchpad) == 3  # metadao, star, independent
     star = session.scalar(select(Launchpad).where(Launchpad.slug == "star"))
     star_projects = session.scalars(select(Project).where(Project.launchpad_id == star.id)).all()
-    assert len(star_projects) == 26
+    assert len(star_projects) == 29
     assert all(p.status == "active" for p in star_projects)
+    faf = session.scalar(select(Project).where(Project.slug == "faf-fafxvxnk"))
+    assert faf is not None and faf.status == "removed"
 
 
 def test_seed_is_idempotent(session):

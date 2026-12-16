@@ -181,7 +181,11 @@ def test_live_traction_moves_scores_as_documented(backfilled):
 def test_flags_and_scores_are_written_and_recompute_cleanly(backfilled):
     compute(backfilled, None, now=CHECKED)
     backfilled.commit()
-    n_projects = backfilled.scalar(select(func.count()).select_from(Project))
+    n_projects = backfilled.scalar(
+        select(func.count())
+        .select_from(Project)
+        .where(Project.status.in_(("active", "discovered")))
+    )
     from collectors.flags.rules import RULES
 
     assert backfilled.scalar(select(func.count()).select_from(Flag)) == n_projects * len(RULES)

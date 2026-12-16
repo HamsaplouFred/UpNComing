@@ -69,5 +69,7 @@ def test_editor_removals_stay_removed(session):
 
 def test_someone_elses_site_is_not_a_website(session):
     _project(session, "kho", "star", "KHO", site=UP, url="https://google.com")
+    _project(session, "fut", "metadao", "FUT", site=UP, url="https://www.futard.io/launch/abc")
+    _project(session, "back", "metadao", "BACK", site=UP, url="https://backable.biz/raises/abc")
     _project(session, "own", "star", "OWN", site=UP, url="https://www.own.example/")
     assert promote(session) == ["own"]

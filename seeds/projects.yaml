@@ -27,7 +27,7 @@
   launchpad_url: https://metadao.fi/companies/ripcars
   mint_address: CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta
   website_url: https://ripcars.io/
-  x_handle: ripcarsio
+  x_handle: ripcars
   category: other
   launch_date: 2026-07-25
   repos: []
@@ -385,13 +385,14 @@
   repos: []
   team:
     - {display_name: "Giuseppe", role: founder, x_handle: GiuseppeCresc, source_url: https://x.com/ownershipfm/status/2128967556128239636}
-  notes: "Upcoming raise on Backable (MetaDAO's open platform, teams not vetted): $200K minimum, $300K cap, said to cover five to six months of runway. No token yet; several unrelated PEPPER tokens exist on Solana, so don't trust any mint until the raise closes."
+  notes: "Backable raise failed and entered Refunding: $3,794 committed by 9 funders against a $200K minimum (checked 2026-12-16), so no token exists; several unrelated PEPPER tokens exist on Solana. Launched pepper.fan on 2 Dec 2026 (X bio links only to the Backable raise page)."
 
 - slug: over
   name: "Over"
   launchpad: metadao
   launchpad_url: https://metadao.fi/
   website_url: https://over.computer/
+  x_handle: overdotcomputer
   category: utility
   repos: []
   team:
@@ -423,3 +424,418 @@
   repos: []
   team: []
   notes: "Multichain financial account built on Ika. Raised $50.9K on Backable (MetaDAO's open platform, teams not vetted). Market cap ~$123K on 6 Dec 2026, thin liquidity. Team not yet researched."
+
+# --- Removed / hidden by editor (2026-12-16) ---
+
+- slug: faf-fafxvxnk
+  name: "Flash.Trade"
+  ticker: FAF
+  launchpad: metadao
+  mint_address: FAFxVxnkzZHMCodkWyoccgUNgVScqMw2mhhQBYDFjFAF
+  website_url: https://www.flash.trade/
+  x_handle: FlashTrade_
+  status: removed
+  repos: []
+  team: []
+  notes: "Hidden 2026-12-16: exchange shut down ('EXCHANGE IS CLOSED, ALL DEPOSITS ARE RETURNED' on @FlashTrade_; wound down Aug-Sep 2026). Kept as status: removed so promote.py will not auto-list it."
+
+# --- Merged from 2026-12-16 Monid research pass: previously discovered projects with verified sites/handles ---
+
+- slug: nectar-cmfmrtnf
+  name: "HiveBits"
+  ticker: NECTAR
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: CMFmrTNfNEYNnauug1mi2LMkghaVT3Sx6CxJ8xLcmeta
+  website_url: https://hivebits.io/
+  x_handle: hivebits_io
+  category: other
+  repos: []
+  team:
+    - {display_name: "Nemanja Scepanovic", role: founder, source_url: https://hivebits.io/about, prior_experience: "Software and IoT; tech co-founder at Examiz (claim, hivebits.io/about)."}
+    - {display_name: "Sinisa Kezic", role: "co-founder, chief beekeeper", source_url: https://hivebits.io/about}
+  notes: "Beekeeping farm with hive sensors building a 300-hive farm funded by NECTAR (claim). Backable raise completed: $140K accepted, $242,675 committed by 150 funders (created 2026-09-02). Homepage still said 'the round is coming' on 2026-12-16. No public GitHub found."
+
+- slug: predict-5ftv5gis
+  name: "PREDICT"
+  ticker: PREDICT
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: 5FtV5gisCyCqJHsiCne4pX2r6d2YPRF9Kcfx2DKvmeta
+  website_url: https://predict-pm-amm.dev/
+  x_handle: Predict_PM_AMM
+  github_owner: sparkfun-labs
+  category: utility
+  repos:
+    - {owner: sparkfun-labs, name: pm-amm, is_primary: true}
+  team:
+    - {display_name: "Matt", role: contributor, x_handle: mattdgn, github_username: Mattdgn, source_url: https://github.com/sparkfun-labs/pm-amm}
+    - {display_name: "Ewan Spark", role: contributor, github_username: EwanSpark, source_url: https://github.com/sparkfun-labs/pm-amm}
+  notes: "Open-source prediction-market AMM engine on Solana raised as a Spark idea on Backable ($10K accepted, $163,023 committed by 52 funders). Team entries are top GitHub contributors to sparkfun-labs/pm-amm (MIT); the site publishes no formal roles."
+
+- slug: gsim-dwcbrwra
+  name: "GeSIM"
+  ticker: GSIM
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: DwCBrWrAGokHmysLL2XbY7TCZpbRH9QUAZxHnyWxmeta
+  website_url: https://www.gesim.xyz/
+  docs_url: https://gesim.gitbook.io/gesim
+  x_handle: GeSIMxyz
+  category: utility
+  repos: []
+  team: []
+  notes: "Mobile app selling eSIM data plans in 180+ countries without ID checks; holding GSIM unlocks VPN and virtual-number features (claim). Backable raise completed: $28K accepted, $200,500 committed by 47 funders. Team and official GitHub unconfirmed."
+
+- slug: basket-2rnbamg5
+  name: "Basket"
+  ticker: BASKET
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: 2rNBaMg5VAr1aMNCwAPdDZVgzzdTaNDebUnNqPFNmeta
+  website_url: https://basketsolana.xyz/
+  x_handle: Basket_on_sol
+  category: utility
+  repos: []
+  team: []
+  notes: "Issues index tokens on Solana holding curated sets of assets (claim); X bio calls it a Spark hackathon project. Ten other Solana tokens use the BASKET ticker, so match the mint. Team and GitHub unknown."
+
+- slug: dfd-gklx8mz6
+  name: "DeFi Drones"
+  ticker: DFD
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: GKLX8mz6fyNcHxVjgaWzd543EqAi1asDGtWetK3Zmeta
+  website_url: https://defidrones.com/
+  x_handle: defi_drones
+  category: other
+  repos: []
+  team: []
+  notes: "Wallet-bound NFT drone game running daily DeFi yield expeditions (claim). Backable raise completed: $10K accepted, $11,599 committed by 20 funders. X account created 2026-11-14 with 9 followers on 2026-12-16. Team and GitHub unknown."
+
+- slug: drawup-2hpnewcx
+  name: "DRAWUP"
+  ticker: DRAWUP
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: 2HPNEWcxDDnLhdSmfsNPf6TC1byJXPNj6mczqY5ymeta
+  website_url: https://drawup.xyz/
+  x_handle: DRAWUPxyz
+  category: other
+  repos: []
+  team: []
+  notes: "Random draws of prop-firm trading challenges with published odds (claim). Backable raise completed: $20K accepted, $348,006 committed by 28 funders. Site said 'Preparing for launch' on 2026-12-16. Team and GitHub unknown."
+
+- slug: garden-grdn7iut
+  name: "Gardenly"
+  ticker: GARDEN
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: Grdn7iUTpmKmhaGRtvDf4sJzccE3Xg54R5HMFpbnmeta
+  website_url: https://gardenly-app.com/
+  x_handle: usegardenly
+  category: utility
+  repos: []
+  team:
+    - {display_name: "Mateo Lorenzo", role: operator, source_url: https://gardenly-app.com/privacy}
+  notes: "Phone app that identifies plants from photos, diagnoses issues and sets care reminders (claim). Operator named in privacy policy and terms. No public GitHub found."
+
+- slug: kimia-bgljaguk
+  name: "Kimia"
+  ticker: KIMIA
+  launchpad: metadao
+  launchpad_url: https://backable.biz/
+  mint_address: BGLJaGukwopAFUaVC9iJNqMYEeKwRf3LK65NttPVmeta
+  website_url: https://beta.kimia.live/
+  x_handle: KimiaProtocol
+  category: utility
+  repos: []
+  team: []
+  notes: "Backable raise completed: $60K accepted, $727,114 committed by 58 funders. X bio lists this mint. Site is an invite-code gate behind Cloudflare (returns 403 to plain fetches). Pitch differs across sources: 'market-neutral yield' (GeckoTerminal), 'trade future yield' (X), 'conditional markets trading client' (site). Team and GitHub unknown."
+
+- slug: dpl-cdxjp5tg
+  name: "DepayLink"
+  ticker: DPL
+  launchpad: star
+  launchpad_url: https://star.fun/projects/dpl-cdxjp5tg
+  mint_address: CDxjp5tgPnCYeY4Zv2tSmJ8SKDNr3TE7gmVhfjPYRJta
+  website_url: https://depaylink.com/
+  x_handle: DepayLink
+  category: utility
+  repos: []
+  team: []
+  notes: "Lets sellers create payment links that collect SOL or USDC straight to a Solana wallet (claim). Site carries a Lovable badge. Team and GitHub unknown."
+
+- slug: raagapay-8t7qze86
+  name: "Raagapay"
+  ticker: RAAGAPAY
+  launchpad: star
+  launchpad_url: https://star.fun/projects/raagapay-8t7qze86
+  mint_address: 8T7Qze86YvJMADqZW7DfwbQFTZSNj7sXwdisSQ4R6pji
+  website_url: https://raagapay.in/
+  category: utility
+  repos: []
+  team:
+    - {display_name: "Debjit Mitra", role: "founder, CEO", source_url: https://raagapay.in/}
+  notes: "Licenses a consent-logged, annotated corpus of Hindustani classical music audio to AI companies (claim). Founder also interviewed by Music Ally (2026-03-13). X handle and GitHub unknown."
+
+- slug: seal-hmqgjszy
+  name: "Sealis"
+  ticker: SEAL
+  launchpad: star
+  launchpad_url: https://star.fun/projects/seal-hmqgjszy
+  mint_address: HMQGJSZyQBcJACsaXmvwgVaHm6C9ThydAPLLxBr6a5KA
+  website_url: https://sealis.tech/
+  category: utility
+  repos: []
+  team: []
+  notes: "Rewrites drafts in a user's own writing voice and scores drafts (claim). Nineteen other Solana tokens use the SEAL ticker, so match the mint. A startup directory (launchbuff.com) lists Kai Mercer as founder, unconfirmed on Sealis's own site. X handle and GitHub unknown."
+
+# --- Added 2026-12-16 from Monid research pass: independent Solana startup tokens ---
+
+- slug: nomu
+  name: "Nomu"
+  ticker: NOMU
+  launchpad: independent
+  mint_address: NomuBwKJEvJ8d4dsaq7NZoHaXWXzKcfke1c7Y8ruFYL
+  website_url: https://nomu.store/
+  x_handle: EatwithNomu
+  category: utility
+  launch_date: 2025-11-07
+  repos: []
+  team:
+    - {display_name: "Daniel de Lophem", role: "founder, lead", x_handle: danieldelophem, source_url: https://solanacompass.com/projects/nomu, prior_experience: "Former SwissBorg product manager (claim, Solana Compass profile and Solana's Good Wood Show podcast)."}
+    - {display_name: "Ryan Moody", role: "full-stack developer", source_url: https://solanacompass.com/projects/nomu}
+    - {display_name: "Mathys Cogne", role: "full-stack developer", source_url: https://solanacompass.com/projects/nomu}
+    - {display_name: "Tidiane Bazile", role: "design lead", source_url: https://solanacompass.com/projects/nomu}
+  notes: >-
+    Launched through BorgPad / SwissBorg Alpha Deal (TGE 27-28 Oct 2025 per Solana Compass, claim); first DexScreener
+    pool 7 Nov 2025 (check). AI-driven merch and custom-product manufacturing platform. Colosseum Cypherpunk
+    hackathon 5th place (Dec 2025) and Frontier hackathon winner (Jun 2026) (check, Colosseum blog); site shows
+    "Backed by Colosseum" (claim). Site claims 20,000+ products made and $1.3M+ merchandise sales (claim).
+    Mint matches CoinGecko listing (check). Red flags: market cap ~$1.58M against ~$31K pool liquidity and ~$175
+    24h volume (check); Solana Compass lists 800M of 1B supply in allocations, with 200M and any team share
+    unexplained; no public audit. Old domain nomu.dev redirects to nomu.store.
+
+- slug: clawpump
+  name: "ClawPump"
+  ticker: CLAW
+  launchpad: independent
+  mint_address: 739dnZEG4yaBWFsY8L8ZwrfhGG6dhtCSercW8Umspump
+  website_url: https://clawpump.tech/
+  x_handle: clawpumptech
+  github_owner: Clawpump
+  category: utility
+  launch_date: 2026-02-24
+  repos:
+    - {owner: Clawpump, name: claw-agent, is_primary: true}
+    - {owner: Clawpump, name: ClawpumpSDK}
+  team:
+    - {display_name: "Mauricio Trujillo Ramírez", role: "co-founder, CEO", x_handle: ConejoCapital, source_url: "https://www.rootdata.com/projects/detail/clawpump?k=MjQ4MzY%3D", prior_experience: "Founded Dora and co-founded Tektonic (claim, RootData)."}
+    - {display_name: "Tomás Del Manzo Oliver", role: "co-founder", x_handle: tomi204, github_username: tomi204, source_url: https://eleconomista.com.ar/finanzas/clawpump-nueva-economia-agentes-plataforma-solana-ya-proceso-us-170-millones-n98580}
+  notes: >-
+    Launched on pump.fun (mint ends in "pump"; first PumpSwap pool 24 Feb 2026, check). 5th winner of Pump Fund's
+    $3M Build in Public hackathon, $250K at a $10M valuation (check, @pumpspotlight post 16 Mar 2026). RootData
+    lists Colosseum as an investor (claim). Product: wallets, token launches and trading for AI agents. Website
+    names this mint as "the only official $CLAW token mint" and CoinGecko matches (check). GitHub org bio credits
+    @ConejoCapital and @tomi204 (check); claw-agent pushed 23 Nov 2026. Traction (2,477 funded agents, $58M
+    processed) is team-disclosed (claim). Market cap ~$2.29M, liquidity ~$134K (check). Red flag: "CLAW" is a
+    common ticker; several look-alike CLAW/CLAWPUMP tokens exist, so match the mint.
+
+- slug: collector-crypt
+  name: "Collector Crypt"
+  ticker: CARDS
+  launchpad: independent
+  mint_address: CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp
+  website_url: https://collectorcrypt.com/
+  x_handle: Collector_crypt
+  category: other
+  launch_date: 2025-08-29
+  repos: []
+  team:
+    - {display_name: "Tuomas Holmberg", role: "co-founder, CEO", source_url: https://opensea.io/blog/articles/in-conversation-with-tuomas-holmberg-of-collector-crypt, prior_experience: "Software, audio engineering, loudspeaker-design patents and biotech work (claim, OpenSea interview, 23 Oct 2025)."}
+    - {display_name: "Dax Herrera", role: "co-founder, CTO", source_url: https://cryptobriefing.com/markets/collector-crypt/}
+  notes: >-
+    Launched through a Metaplex Genesis launch pool (48 hours, 100M CARDS = 5% of supply), raising $3.4M (claim,
+    metaplex.com/founders); first Raydium pool 29 Aug 2025 (check). Tokenised graded trading cards with gacha packs
+    and physical redemption. Seed round Feb 2023 with GSR and Big Brain Holdings (claim). Market cap ~$124M (FDV
+    ~$277M), liquidity ~$2.5M, 24h volume ~$543K (check): much larger than most projects on the site, so "early"
+    is a stretch. Red flags: token docs exclude US persons and say CARDS may be a security in some places; reports
+    say the platform expanded to BNB Chain in 2026 (site must show nothing about other chains); website returned
+    only a title to our fetch.
+
+- slug: portals
+  name: "Portals"
+  ticker: PORTALS
+  launchpad: independent
+  mint_address: PRTLSwfLzpVGSAQiUfXEenJkq1cwTsEcsn1hPL9zwwg
+  website_url: https://portals.to/
+  x_handle: _portals_
+  category: other
+  launch_date: 2025-09-16
+  repos: []
+  team:
+    - {display_name: "Adam Gomez", role: "co-founder, CEO", source_url: https://decrypt.co/339491/portals-announces-upcoming-portals-tge-on-september-16-unlocking-internet-capital-markets-on-solana}
+    - {display_name: "Jacquie Chang", role: "co-founder", source_url: https://www.bitget.com/amp/academy/what-is-portals-and-how-does-it-work}
+  notes: >-
+    Presale on Metaplex Genesis (the second Genesis launch), said to sell out in 11 seconds raising 3,700 SOL at a
+    $90M valuation (claim, sponsored press release); TGE and first Meteora pool 16 Sep 2025 (check). Browser
+    game-creation and play platform by Portals Labs, Inc. (check, site footer). Backers listed as Multicoin,
+    Greylock, Solana Ventures, Foundation Capital (claim, Coinranking). Market cap now ~$319K, liquidity ~$19K,
+    24h volume ~$65 (check), far below the $90M presale valuation. theportal.to redirects to portals.to. Not the
+    same project as Portal (PORTAL), the cross-chain gaming token.
+
+- slug: kled
+  name: "Kled AI"
+  ticker: KLED
+  launchpad: independent
+  mint_address: 1zJX5gRnjLgmTpq5sVwkq69mNDQkCemqoasyjaPW6jm
+  website_url: https://www.kled.ai/
+  x_handle: useKled
+  category: utility
+  launch_date: 2025-05-22
+  repos: []
+  team:
+    - {display_name: "Avi Patel", role: "founder, CEO", source_url: https://www.cryptopolitan.com/kled-calls-out-believe-for-dumping-tokens/}
+  notes: >-
+    Launched on Believe (May 2025); first Meteora pool 22 May 2025 (check); split from Believe in July 2025 and
+    keeps its own fees (claim). Marketplace for licensed AI training data; app claims 500,000 users (claim). Company
+    footer: "A Nitrility Inc. Company" (check). Mint matches CoinGecko, tagged Believe.app Ecosystem (check).
+    Market cap ~$11.9M, liquidity ~$392K (check). Red flags: Dec 2025 public dispute in which the CEO accused
+    Believe co-founder Ben Pasternak of selling KLED against a private agreement; a June 2025 Dashcoin Research
+    report found team-linked wallets sold ~58M KLED around a promised buyback (reported by CryptoSlate).
+
+- slug: zauth
+  name: "zauth"
+  ticker: ZAUTH
+  launchpad: independent
+  mint_address: DNhQZ1CE9qZ2FNrVhsCXwQJ2vZG8ufZkcYakTS5Jpump
+  website_url: https://zauth.inc/
+  x_handle: zauthinc
+  github_owner: zauthinc
+  category: utility
+  launch_date: 2025-12-09
+  repos: []
+  team:
+    - {display_name: "Dylan", role: founder, source_url: "https://startupsnations.kazyle.workers.dev/?p=176216"}
+  notes: >-
+    Launched on pump.fun (first PumpSwap pool 9 Dec 2025, check). First winner of Pump Fund's $3M Build in Public
+    hackathon, $250K (check, @pumpspotlight post 14 Feb 2026; CoinGecko "Pump Fund Portfolio"). AI security tools:
+    Vector (AI pentesting) and RepoScan (clone detection) (check, website); footer "Zauth, Inc." Claims 90,000
+    RepoScan users via Axiom/GMGN integrations (claim). Mint matches CoinGecko (check). Market cap ~$943K,
+    liquidity ~$87K (check). Red flags: founder named only as "Dylan" in one promotional article; X handle changed
+    from @zauthx402 (used by Pump.fun) to @zauthinc; GitHub org created Nov 2026 with no public repos.
+
+- slug: clude
+  name: "Clude"
+  ticker: CLUDE
+  launchpad: independent
+  mint_address: AWGCDT2gd8JadbYbYyZy1iKxfWokPNgrEQoU24zUpump
+  website_url: https://clude.io/
+  x_handle: cludeproject
+  github_owner: sebbsssss
+  category: utility
+  launch_date: 2026-02-24
+  repos:
+    - {owner: sebbsssss, name: clude, is_primary: true}
+  team:
+    - {display_name: "Sebastien Sim", role: founder, github_username: sebbsssss, source_url: https://github.com/sebbsssss, prior_experience: "14+ years in AI including ByteDance's AI team (claim, @pumpspotlight article 1 Jun 2026)."}
+  notes: >-
+    Launched on pump.fun (first PumpSwap pool 24 Feb 2026, check). 8th winner of Pump Fund's Build in Public
+    hackathon (claim from Pump.fun post found by search; DexScreener profile says $250K at $10M FDV). Memory layer
+    for AI agents, shipped as an npm SDK and MCP server (check, website); repo sebbsssss/clude has 26 stars, last
+    push 4 Oct 2026 (check). GitHub account name "Sebastien Sim" (check). Mint matches CoinGecko (check). Market cap
+    ~$227K, liquidity ~$52K (check). Red flags: X handle differs by source (@cludeproject on DexScreener and
+    Pump.fun, @Cludebot on the website and CoinGecko); no company entity named.
+
+- slug: codecflow
+  name: "CodecFlow"
+  ticker: CODEC
+  launchpad: independent
+  mint_address: 69LjZUUzxj3Cb3Fxeo1X4QpYEQTboApkhXTysPpbpump
+  website_url: https://codecflow.ai/
+  x_handle: codecopenflow
+  github_owner: codecflow
+  category: utility
+  launch_date: 2025-04-24
+  repos:
+    - {owner: codecflow, name: fabric, is_primary: true}
+    - {owner: codecflow, name: optr}
+  team:
+    - {display_name: "Moyai", role: "CEO", x_handle: unmoyai, source_url: https://x.com/unmoyai, is_anonymous: true}
+    - {display_name: "lil'km", role: "CTO", x_handle: _lilkm_, source_url: https://x.com/unmoyai, is_anonymous: true}
+  notes: >-
+    Launched on pump.fun (first PumpSwap pool 24 Apr 2025, check). 6th winner of Pump Fund's Build in Public
+    hackathon (claim, OKX post found by search, now 404). Execution layer for AI agents on robots, desktops and
+    simulators: SimArena (says "V1 is live"), OPTR runtime, Fabric compute (check, website); footer "Codecflow Inc."
+    GitHub org since Jan 2025, fabric last pushed Jan 2026 (check). Mint matches CoinGecko (check). Market cap
+    ~$2.35M, liquidity ~$168K (check). Red flags: leaders are pseudonymous X accounts (@unmoyai bio "building infra
+    @codecopenflow"); CEO/CTO roles come from a Pump.fun write-up we could not open; is_anonymous set by us, not by
+    the project.
+
+- slug: pumpcade
+  name: "Pumpcade (Cade)"
+  ticker: PUMPCADE
+  launchpad: independent
+  mint_address: Eg2ymQ2aQqjMcibnmTt8erC6Tvk9PVpJZCxvVPJz2agu
+  website_url: https://cade.market/
+  x_handle: cademarket
+  category: other
+  launch_date: 2025-09-21
+  repos: []
+  team:
+    - {display_name: "Pop Punk", role: "founder, solo builder", x_handle: PopPunkOnChain, source_url: https://x.com/PopPunkOnChain/status/2030026318973112818, is_anonymous: true}
+  notes: >-
+    Launched on pump.fun per the founder (claim); first PumpSwap pool 21 Sep 2025 (check). 3rd winner of Pump Fund's
+    Build in Public hackathon, $250K (check, founder post 6 Mar 2026; CoinGecko "Pump Fund Portfolio"). Short
+    yes/no prediction rounds on sports, stocks and crypto with a 3% fee. Website names this mint (check); its
+    DexScreener link is the pool address, not a different token. Market cap ~$12.5M, liquidity ~$348K, 24h volume
+    ~$18K (check). Red flags: real-money gambling product run by "Box Car Racer Holdings" under a Liberian lottery
+    licence (claim, website); site still asks users to join a waitlist while claiming 23.6K users and "5.03B" volume;
+    founder is pseudonymous; CoinGecko still lists the old site pumpca.de and X @pumpcade.
+
+- slug: dupe
+  name: "Dupe"
+  ticker: DUPE
+  launchpad: independent
+  mint_address: fRfKGCriduzDwSudCwpL7ySCEiboNuryhZDVJtr1a1C
+  website_url: https://dupe.com/
+  x_handle: dupeapp
+  category: other
+  launch_date: 2025-04-29
+  repos: []
+  team:
+    - {display_name: "Bobby Ghoshal", role: "co-founder, CEO", source_url: https://tbpn-digest.vercel.app/story/2025-11-21/dupecom-ceo-bobby-ghoshal-18m-shoppers-approaching-100m-gmv-and-going-1-in-the-app-store, prior_experience: "Co-founder and CEO of Carrot, a price-comparison app (claim, Fast Company)."}
+    - {display_name: "Ramin Bozorgzadeh", role: "co-founder", source_url: https://fastcompany.com/91069178/dupe-app-scours-internet-for-fancy-furniture-knockoffs}
+  notes: >-
+    Launched on Believe; first Meteora pool 29 Apr 2025 (check). Announced on 31 Oct 2025 it would move liquidity to
+    Meteora and end ties with Believe (claim, SolanaFloor). AI shopping app that finds cheaper look-alike products;
+    reached #1 in the US App Store (claim); 18M cumulative shoppers and near $100M GMV (claim, Nov 2025 interview).
+    Team claims it bought back 22% of supply (claim). Mint matches CoinGecko, tagged Believe.app Ecosystem (check).
+    Red flags: dupe.com does not mention the token; CoinGecko lists a separate X account @dupe_solana for the
+    token; DexScreener shows ~$320K market cap and $0 24h volume on its tracked pool (check), so check for a newer
+    pool before listing; CoinGecko also tags it "Meme".
+
+- slug: agenc
+  name: "AgenC"
+  ticker: AGENC
+  launchpad: independent
+  mint_address: 5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump
+  website_url: https://agenc.ag/
+  x_handle: a_g_e_n_c
+  github_owner: tetsuo-ai
+  category: utility
+  launch_date: 2026-02-24
+  repos:
+    - {owner: tetsuo-ai, name: agenc-core, is_primary: true}
+    - {owner: tetsuo-ai, name: agenc-protocol}
+  team:
+    - {display_name: "Tetsuo (pseudonym)", role: "lead developer", x_handle: 7etsuo, source_url: https://github.com/tetsuo-ai, is_anonymous: true}
+  notes: >-
+    Launched on pump.fun (first PumpSwap pool 24 Feb 2026, check). 12th and final winner of Pump Fund's Build in
+    Public hackathon, $250K (claim, agenc.ag news post 26 Jun 2026). On-chain agent task marketplace on Solana
+    mainnet; site shows 801 tasks settled and 291 agents (claim); footer "Tetsuo.AI Inc." Website names this mint
+    and CoinGecko matches (check). agenc-core has 149 stars and was pushed 16 Dec 2026 (check). Market cap ~$4.87M,
+    liquidity ~$263K (check). Red flags: developer is anonymous (Solana Compass: real name not public; older
+    tetsuo.ai sites did not load in Oct 2026); 24h volume ~$4.17M is close to the whole market cap (check);
+    at least three copycat "AgenC" tokens were created in Dec 2026, so match the mint.
