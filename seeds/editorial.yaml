@@ -145,13 +145,6 @@ founder_checks:
     source_url: https://lu.ma/6q1oosuc
     checked_on: 2026-12-04
   # --- repeated: another page says it, but from the person ---
-  - project: laso-finance
-    person: "Hunter Monk"
-    claim: "Developed and exited LiberEX"
-    verdict: repeated
-    note: "A KuCoin news item (marked unverified by KuCoin) says they built and sold the 'LiberaX' instant off-ramp in 2024. The spelling differs from the filing and no buyer is named. Meta Reality Labs work and Tavern.fm/Compose.art not found."
-    source_url: https://www.kucoin.com/news/insight/PAYAI/6a4e6630ba1db50007c10d3d
-    checked_on: 2026-12-04
   - project: the-syndicate
     person: "Tim Williams"
     claim: "Vector/Tensor and Backpack"
@@ -215,13 +208,6 @@ founder_checks:
     verdict: not_found
     note: "No MetaDAO or Superteam page names them."
     source_url: https://app.blockworks.com/projects/umbra/disclosures
-    checked_on: 2026-12-04
-  - project: laso-finance
-    person: "Daniel Kelly"
-    claim: "Managed EMEA customer experience for Exodus Wallet"
-    verdict: not_found
-    note: "Exodus has hired EMEA support staff; nothing names them."
-    source_url: https://app.blockworks.com/projects/laso-finance/disclosures
     checked_on: 2026-12-04
   - project: loyal
     person: "Rodion Aleksandrov"

@@ -210,25 +210,6 @@
     - {display_name: "Bill Lee", role: founder, x_handle: billtlee, github_username: billtlee, source_url: https://star.fun/projects/play-playu3pk}
   notes: "Yield claims can't be verified onchain. Real-world-asset product, not software."
 
-- slug: laso-finance
-  rank: 11
-  evidence_score: 3
-  name: "Laso Finance"
-  ticker: LASO
-  launchpad: metadao
-  launchpad_url: https://metadao.fi/companies/laso-finance
-  mint_address: LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta
-  website_url: https://laso.finance/
-  x_handle: LasoFinance
-  category: utility
-  launch_date: 2026-07-04
-  github_owner: LasoFinance  # matched 2026-12-06: the GitHub org profile links this website
-  repos: []
-  team:
-    - {display_name: "Hunter Monk", role: "founder", source_url: https://app.blockworks.com/projects/laso-finance/disclosures, prior_experience: "Software engineering and product development; prior work at Meta in Virtual Reality Labs; Swift/iOS and AR contract work; earlier products Tavern.fm, Compose.art, Timelock and Two Squared; developed and exited LiberEX."}
-    - {display_name: "Daniel Kelly", role: "marketing and UX", source_url: https://app.blockworks.com/projects/laso-finance/disclosures, prior_experience: "Community management and customer experience in crypto; built communities for 80+ projects through ICOs; managed EMEA customer experience for Exodus Wallet."}
-  notes: "24h trading volume $78. Top 10 holders 93%."
-
 - slug: compute-4wtwlfkm
   rank: 12
   evidence_score: 3
@@ -438,6 +419,18 @@
   repos: []
   team: []
   notes: "Hidden 2026-12-16: exchange shut down ('EXCHANGE IS CLOSED, ALL DEPOSITS ARE RETURNED' on @FlashTrade_; wound down Aug-Sep 2026). Kept as status: removed so promote.py will not auto-list it."
+
+- slug: laso-finance
+  name: "Laso Finance"
+  ticker: LASO
+  launchpad: metadao
+  mint_address: LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta
+  website_url: https://laso.finance/
+  x_handle: LasoFinance
+  status: removed
+  repos: []
+  team: []
+  notes: "Removed 2026-12-19 at the team's request (DM from @LasoFinance). Kept as status: removed so discovery and promote.py never list it again."
 
 # --- Merged from 2026-12-16 Monid research pass: previously discovered projects with verified sites/handles ---
 

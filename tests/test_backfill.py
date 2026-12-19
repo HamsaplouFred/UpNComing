@@ -31,16 +31,16 @@ def count(session, model):
 
 def test_research_file_validates():
     data = read_research_file(EVIDENCE)
-    assert len(data.projects) == 18
+    assert len(data.projects) == 17
 
 
 def test_backfill_loads_every_project(seeded):
     results = run_backfill(seeded, EVIDENCE)
     seeded.commit()
-    assert len(results) == 18
+    assert len(results) == 17
     assert all(v > 0 for v in results.values()), results
-    assert count(seeded, CoverageScore) == 18
-    assert count(seeded, Raise) == 18
+    assert count(seeded, CoverageScore) == 17
+    assert count(seeded, Raise) == 17
     # every evidence row is sourced and timestamped
     for ev in seeded.scalars(select(Evidence)).all():
         assert ev.source_url.startswith("https://")
@@ -107,7 +107,7 @@ def test_unseeded_project_fails_alone(session, tmp_path):
     results = run_backfill(session, path)
     session.commit()
     assert results["not-seeded"] == -1
-    assert sum(1 for v in results.values() if v > 0) == 17
+    assert sum(1 for v in results.values() if v > 0) == 16
 
 
 def test_star_pass_writes_no_placeholder_scores_or_safety_notes(seeded):

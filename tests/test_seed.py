@@ -119,7 +119,7 @@ def test_filed_prior_experience_is_a_sourced_claim(session):
 
     load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
     load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")  # idempotent
-    hunter = session.scalar(select(Person).where(Person.display_name == "Hunter Monk"))
+    hunter = session.scalar(select(Person).where(Person.display_name == "Krutarth Shah"))
     rows = session.scalars(
         select(Evidence).where(
             Evidence.person_id == hunter.id, Evidence.key.like("team.prior_experience:%")
@@ -128,8 +128,8 @@ def test_filed_prior_experience_is_a_sourced_claim(session):
     assert len(rows) == 1
     ev = rows[0]
     assert (ev.kind, ev.category) == ("claim", "team")
-    assert "LiberEX" in ev.value_json["text"]
-    assert ev.source_url == "https://app.blockworks.com/projects/laso-finance/disclosures"
+    assert "Superteam India" in ev.value_json["text"]
+    assert ev.source_url == "https://app.blockworks.com/projects/umbra/disclosures"
     # the project said so: P2P files its team under pseudonyms
     gitchad = session.scalar(select(Person).where(Person.display_name == "Gitchad"))
     assert gitchad.is_anonymous is True

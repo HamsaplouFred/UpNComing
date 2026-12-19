@@ -437,47 +437,6 @@
       "checked": "2026-12-02"
     },
     {
-      "slug": "laso-finance",
-      "name": "Laso Finance",
-      "ticker": "LASO",
-      "platform": "metadao",
-      "mint": "LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
-      "site": "https://laso.finance/",
-      "x": "LasoFinance",
-      "github": null,
-      "raised": 1000000,
-      "valuation": 2400000,
-      "runway_mo": 11.0,
-      "liq": 357896,
-      "vol24": 78,
-      "holders": 431,
-      "holders_asof": "2026-12-02",
-      "traction": "Added Jupiter-token swaps and 930 gift cards (01 Resolved).",
-      "traction_src": [
-        "https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/"
-      ],
-      "team": "Not checked.",
-      "flags": [
-        "24h trading volume $78.",
-        "Top 10 holders 93%."
-      ],
-      "scores": {
-        "traction": 0,
-        "code": 0,
-        "runway": 1,
-        "market": 1,
-        "safety": 1
-      },
-      "score": 3,
-      "sources": {
-        "market": "https://api.dexscreener.com/tokens/v1/solana/LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
-        "holders": "https://phantom.com/tokens/solana/LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
-        "platform": "https://metadao.fi/companies/laso-finance"
-      },
-      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
-      "checked": "2026-12-02"
-    },
-    {
       "slug": "compute-4wtwlfkm",
       "name": "Decentralized Compute Company",
       "ticker": "COMPUTE",
