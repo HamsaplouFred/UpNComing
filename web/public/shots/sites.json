@@ -176,14 +176,6 @@
     "capturedAt": "2026-12-04T16:58:15.586Z"
   },
   {
-    "slug": "laso-finance",
-    "source": "site",
-    "url": "https://laso.finance/",
-    "description": "Convert stablecoins (USDC, USDT, DAI) to spendable prepaid cards and gift cards instantly. Works with Apple Pay & Google Pay. Multi-chain: Ethereum, Solana, Stellar, Arbitrum, Base, Polygon.",
-    "height": 1800,
-    "capturedAt": "2026-12-04T16:58:21.174Z"
-  },
-  {
     "slug": "compute-4wtwlfkm",
     "source": "site",
     "url": "https://decentralizedcompute.company/",
@@ -468,6 +460,168 @@
     "description": "Video and audio evidence for criminal defense. Find the moments that matter in body-camera footage and check them against the report.",
     "height": 1800,
     "capturedAt": "2026-12-11T11:27:54.132Z",
+    "banner": null
+  },
+  {
+    "slug": "agenc",
+    "source": "site",
+    "url": "https://agenc.ag/",
+    "description": "Build, run and pay autonomous agents. AgenC Core is the harness, the kit connects any agent, AgenC One is the device, and the Solana protocol pays for the work.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:38:05.112Z",
+    "banner": null
+  },
+  {
+    "slug": "basket-2rnbamg5",
+    "source": "site",
+    "url": "https://basketsolana.xyz/",
+    "description": "Curated exposure to entire sectors. Multiple assets. One token. Built on Solana.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:38:38.028Z",
+    "banner": null
+  },
+  {
+    "slug": "clawpump",
+    "source": "site",
+    "url": "https://clawpump.tech/",
+    "description": "The financial operating system for AI agents. Deploy agents with wallets, market access, token launches, and 136 tools for trading, payments, communication, and automation.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:36:43.775Z",
+    "banner": null
+  },
+  {
+    "slug": "clude",
+    "source": "site",
+    "url": "https://clude.io/",
+    "description": "Clude is a cognitive memory engine for AI agents: typed memory with differential decay, consolidation, an entity graph, and lateral recall. 1.96% hallucination on HaluMem. Install the SDK with npm install @clude/sdk, or run the MCP server w",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:30.956Z",
+    "banner": null
+  },
+  {
+    "slug": "codecflow",
+    "source": "site",
+    "url": "https://codecflow.ai/",
+    "description": "Ship robotics in weeks, not months. CodecFlow gives robotics teams one stack to simulate, train, and deploy robots from the browser.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:41.165Z",
+    "banner": null
+  },
+  {
+    "slug": "collector-crypt",
+    "source": "site",
+    "url": "https://collectorcrypt.com/",
+    "description": "Trade vaulted Pokemon, One Piece, and Sports cards on-chain with crypto. Authenticated PSA, CGC, and BGS slabs with insured custody and provably fair Gacha.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:36:51.877Z",
+    "banner": null
+  },
+  {
+    "slug": "dfd-gklx8mz6",
+    "source": "site",
+    "url": "https://defidrones.com/",
+    "description": "Get a drone bound to your wallet and send it on a daily expedition across DeFi strategies. Bring back DFD, SOL, USDC or EXP \u2014 a tradable token that levels up your drone.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:43:55.431Z",
+    "banner": null
+  },
+  {
+    "slug": "drawup-2hpnewcx",
+    "source": "site",
+    "url": "https://drawup.xyz/",
+    "description": "a gacha machine that draws prop-firm accounts. odds published onchain. reserve your free pull before launch.",
+    "height": 1631,
+    "capturedAt": "2026-12-19T16:38:50.025Z",
+    "banner": null
+  },
+  {
+    "slug": "dupe",
+    "source": "site",
+    "url": "https://dupe.com/",
+    "description": "Find dupes of the furniture, fragrance and fashion you love, and compare cheaper lookalikes from thousands of stores side by side.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:59.383Z",
+    "banner": null
+  },
+  {
+    "slug": "garden-grdn7iut",
+    "source": "site",
+    "url": "https://gardenly-app.com/",
+    "description": "Identify any plant, spot what's wrong and get care reminders, all in one app.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:38:55.051Z",
+    "banner": null
+  },
+  {
+    "slug": "kimia-bgljaguk",
+    "source": "site",
+    "url": "https://kimia.live/",
+    "description": "Kimia is a rate-curve protocol on Solana. Delta-neutral vaults capture real perp funding. The yield AMM splits PT + YT so you can lock fixed rates or trade floating. Programmable stable, composable stack \u2014 own the rate, trade the yield.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:44:27.920Z",
+    "banner": null
+  },
+  {
+    "slug": "kled",
+    "source": "site",
+    "url": "https://www.kled.ai/",
+    "description": "Licensed human data for AI: photos, video, speech and documents from 500,000+ contributors in 100+ countries. Request a dataset, or get paid for your data.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:13.524Z",
+    "banner": "declined"
+  },
+  {
+    "slug": "nectar-cmfmrtnf",
+    "source": "site",
+    "url": "https://hivebits.io/",
+    "description": "HiveBits is a beekeeping company run by engineers. We build monitored hives and a 300-hive farm on Solana that anyone can own a piece of, funded by the $NECTAR round.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:38:21.256Z",
+    "banner": null
+  },
+  {
+    "slug": "nomu",
+    "source": "site",
+    "url": "https://nomu.store/",
+    "description": "Turn your idea into a physical product with Nomu AI. Design custom products, find vetted factories, and manage production, quality checks, and delivery.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:43:35.826Z",
+    "banner": null
+  },
+  {
+    "slug": "portals",
+    "source": "site",
+    "url": "https://portals.to/",
+    "description": "Jump into hundreds of free browser games on Portals. Quests, multiplayer arenas, and rare loot. No downloads, just press play.",
+    "height": 900,
+    "capturedAt": "2026-12-19T16:37:05.094Z",
+    "banner": "declined"
+  },
+  {
+    "slug": "predict-5ftv5gis",
+    "source": "site",
+    "url": "https://predict-pm-amm.dev/",
+    "description": "Predict is an open-source implementation of Paradigm's pm-AMM on Solana. Live on mainnet, five market types, a TypeScript SDK. Build on it, contribute, get your name on it.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:38:26.960Z",
+    "banner": null
+  },
+  {
+    "slug": "pumpcade",
+    "source": "site",
+    "url": "https://cade.market/",
+    "description": "Short prediction rounds on sports and prices. Pick a side. Winners split the pot. Join the waitlist and we will email you when access opens.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:48.913Z",
+    "banner": null
+  },
+  {
+    "slug": "zauth",
+    "source": "site",
+    "url": "https://zauth.inc/",
+    "description": "Find vulnerabilities before they're exploited. Score code before it's trusted. Verify endpoints before agents pay. Security for the agentic internet.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:37:22.922Z",
     "banner": null
   }
 ]
