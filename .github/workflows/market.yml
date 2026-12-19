@@ -1,9 +1,7 @@
 name: market (hourly)
 
 on:
-  schedule:
-    - cron: "7 * * * *" # every hour, at :07 to avoid the top-of-the-hour rush
-  workflow_dispatch:
+  workflow_dispatch: # started on time by scheduler/ (Cloudflare cron); a GitHub schedule here ran it twice
 
 permissions:
   contents: read

@@ -6,6 +6,7 @@ import logging
 from collections.abc import Sequence
 
 from sqlalchemy import select
+from sqlalchemy.exc import PendingRollbackError
 from sqlalchemy.orm import Session
 
 from collectors.config import Settings, get_settings
@@ -102,7 +103,11 @@ def run(
                 status = f"skipped:{why}"
             except Exception as exc:  # one project's failure never stops the run
                 status = f"error:{type(exc).__name__}: {exc}"[:300]
-            session.commit()
+            try:
+                session.commit()
+            except PendingRollbackError as exc:  # the DB connection dropped: reset and go on
+                session.rollback()
+                status = f"error:{type(exc).__name__}: {exc}"[:300]
             results[name][project.slug] = status
             level = logging.ERROR if status.startswith("error") else logging.INFO
             logger.log(

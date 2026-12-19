@@ -280,20 +280,45 @@ def test_summaries_for_all_research_projects_and_regenerate_only_on_change(db):
         kind="check",
         category="market",
         key="market.liquidity_usd",
-        value={"value": 50.0},
+        value={"value": 1_000_000.0},  # a small move: no flag changes
         source_url="https://api.dexscreener.com/x",
         fetched_at=NOW + timedelta(hours=2),
         collector="test",
     )
     db.commit()
-    third = sm.summarize(db, llm, RESEARCH_SLUGS, now=NOW + timedelta(hours=3))
+    # a new value for a fact umbra already had is minor: it waits until the brief is 3 days old
+    soon = sm.summarize(db, llm, RESEARCH_SLUGS, now=NOW + timedelta(hours=3))
+    assert set(soon.values()) == {"unchanged"} and len(llm.calls) == calls
+    third = sm.summarize(db, llm, RESEARCH_SLUGS, now=NOW + sm.REWRITE_AFTER)
     assert third["umbra"].startswith("created") and {
         v for k, v in third.items() if k != "umbra"
     } == {"unchanged"}
     # ...and the change shows up for "what changed since last month"
-    pack = pack_for(db, "umbra", NOW + timedelta(hours=3))
+    pack = pack_for(db, "umbra", NOW + sm.REWRITE_AFTER)
     change = next(c for c in pack["recent_changes"] if c["key"] == "market.liquidity_usd")
-    assert change["value"] == {"value": 50.0} and change["previous_value"] == {"value": 1096878.0}
+    assert change["value"] == {"value": 1_000_000.0} and change["previous_value"] == {
+        "value": 1096878.0
+    }
+
+
+def test_a_new_fact_rewrites_the_brief_straight_away(db):
+    llm = FakeLLM(good)
+    sm.summarize(db, llm, ["umbra"], now=NOW)
+    umbra = db.scalar(select(Project).where(Project.slug == "umbra"))
+    record_evidence(
+        db,
+        project_id=umbra.id,
+        kind="check",
+        category="code",
+        key="code.repo:umbra-labs/brand-new",
+        value={"stars": 1},
+        source_url="https://github.com/umbra-labs/brand-new",
+        fetched_at=NOW + timedelta(hours=1),
+        collector="test",
+    )
+    db.commit()
+    out = sm.summarize(db, llm, ["umbra"], now=NOW + timedelta(hours=2))
+    assert out["umbra"].startswith("created")
 
 
 def test_rechecking_the_same_value_does_not_change_the_hash(db):

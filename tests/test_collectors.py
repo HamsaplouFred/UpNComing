@@ -216,6 +216,25 @@ def test_one_project_failing_does_not_stop_the_run(seeded):
     assert not res["github"]["loyal"].startswith("error")
 
 
+def test_a_dropped_db_connection_does_not_stop_the_run(seeded, monkeypatch):
+    from sqlalchemy.exc import PendingRollbackError
+
+    real_commit, dropped = seeded.commit, []
+
+    def commit():
+        if not dropped:  # the first project's commit finds the connection gone, as in daily runs
+            dropped.append(1)
+            raise PendingRollbackError("connection dropped")
+        real_commit()
+
+    monkeypatch.setattr(seeded, "commit", commit)
+    http = FakeHttp(unknown_get_status=404)
+    res = run(seeded, ["github"], ["umbra", "avici", "loyal"], http=http, settings=Settings())
+    statuses = [res["github"][slug] for slug in ("avici", "loyal", "umbra")]  # run order
+    assert statuses[0].startswith("error:PendingRollbackError") and dropped
+    assert not any(s.startswith("error") for s in statuses[1:])
+
+
 class SequenceHttp(FakeHttp):
     def __init__(self, sequence):
         super().__init__(unknown_get_status=404)

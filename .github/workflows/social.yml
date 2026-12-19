@@ -1,9 +1,7 @@
 name: social (X, every 3 hours)
 
 on:
-  schedule:
-    - cron: "37 */3 * * *" # every 3 hours, off the hour
-  workflow_dispatch:
+  workflow_dispatch: # started on time by scheduler/ (Cloudflare cron); a GitHub schedule here ran it twice
 
 permissions:
   contents: read
