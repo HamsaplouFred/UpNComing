@@ -623,5 +623,23 @@
     "height": 1800,
     "capturedAt": "2026-12-19T16:37:22.922Z",
     "banner": null
+  },
+  {
+    "slug": "pepper",
+    "source": "site",
+    "url": "https://pepper.fan/",
+    "description": "Buy a piece of YouTube and X creators. If they grow, your piece can too. A raise is different: it sells a share of a creator's revenue for a set time.",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:57:14.308Z",
+    "banner": "hidden"
+  },
+  {
+    "slug": "skiller-8dmtw3tu",
+    "source": "launchpad",
+    "url": "https://star.fun/projects/skiller-8dmtw3tu",
+    "description": "Skiller AI",
+    "height": 1800,
+    "capturedAt": "2026-12-19T16:57:07.678Z",
+    "banner": null
   }
 ]
