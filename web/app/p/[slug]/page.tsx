@@ -167,7 +167,7 @@ function Header({ p, now, share, shot, depth }: { p: ProjectDetail; now: Date; s
             </a>
           )}
         </div>
-        {tradable && <BuyNote />}
+        {tradable && <BuyNote name={p.name} />}
       </div>
       {shot}
     </header>

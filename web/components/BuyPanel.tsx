@@ -131,9 +131,10 @@ export function BuyPanel({ mint, ticker }: { mint: string; ticker: string | null
   );
 }
 
-export function BuyNote() {
+export function BuyNote({ name }: { name: string }) {
   return (
     <p className="mt-2 text-xs text-muted">
+      UpNComing is independent: {name} isn&apos;t affiliated with this site and gets no share of this swap or its fee.{" "}
       Swaps run through Jupiter from your own wallet; UpNComing never holds your funds or keys.
       {FEE_OWNER && FEE_BPS > 0 && (
         <>

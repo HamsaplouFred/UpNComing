@@ -73,7 +73,7 @@ describe("swap", () => {
     const urls: string[] = [];
     const o = await order({ mint: "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", lamports: 100_000_000, taker: TAKER }, fake(Response.json(build), true, urls));
     const q = new URL(urls.find((u) => u.includes("/build"))!).searchParams;
-    expect([q.get("platformFeeBps"), q.get("feeAccount"), q.get("amount"), q.get("taker")]).toEqual(["500", FEE_ACCT, "100000000", TAKER]);
+    expect([q.get("platformFeeBps"), q.get("feeAccount"), q.get("amount"), q.get("taker")]).toEqual(["200", FEE_ACCT, "100000000", TAKER]);
     const msg = VersionedTransaction.deserialize(Buffer.from(o.transaction, "base64")).message;
     const keys = msg.staticAccountKeys.map((k) => k.toBase58());
     expect(keys[0]).toBe(TAKER); // the buyer pays the network fee and signs
