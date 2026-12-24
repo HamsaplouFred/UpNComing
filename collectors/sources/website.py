@@ -67,6 +67,32 @@ def interesting_links(base: str, page: str) -> list[str]:
     return out[: MAX_PAGES - 1]
 
 
+_CHROME_RE = re.compile(r"<(nav|header|footer)\b.*?</\1>", re.I | re.S)  # menus on every page
+_BLOCK_RE = re.compile(r"</?(?:p|li|h[1-6]|div|br|td|section|article|button)\b[^>]*>", re.I)
+MAX_TOKEN_SENTENCES = 60
+
+
+def _sentences(page: str) -> list[str]:
+    out = []
+    for block in _BLOCK_RE.split(_CHROME_RE.sub(" ", page)):
+        for s in re.split(r"(?<=[.!?])\s+", visible_text(block)):
+            if 4 <= len(s.split()) <= 80:
+                out.append(s)
+    return out
+
+
+def token_sentences(pages: list[str], ticker: str | None, name: str | None) -> list[str]:
+    """Sentences that talk about a token: the candidates collectors/token_use.py asks Claude about.
+    Deliberately broad; deciding which ones state a use for this project's token is Claude's job."""
+    names = [r"\btokens?\b", r"\btokenomics\b"] + [rf"\b{re.escape(n)}\b" for n in (ticker,) if n]
+    if name:
+        names.append(rf"\b{re.escape(name)}\s+tokens?\b")
+    names_re = re.compile("|".join(names), re.I)
+    found = dict.fromkeys(s for page in pages for s in _sentences(page) if names_re.search(s))
+    # "token" sentences first, so a ticker that is also a common word cannot crowd them out
+    return sorted(found, key=lambda s: "token" not in s.lower())[:MAX_TOKEN_SENTENCES]
+
+
 def _robots(ctx: Context, base: str) -> RobotFileParser:
     rp = RobotFileParser()
     resp = ctx.http.get(urljoin(base, "/robots.txt"), raise_errors=False)
@@ -152,6 +178,13 @@ class WebsiteCollector(Collector):
                 project, kind="claim", category="product", key=key, value=value,
                 source_url=base, collector=NAME,
             )  # fmt: skip
+        words = sum(len(visible_text(p).split()) for p in pages.values())
+        sentences = token_sentences(list(pages.values()), project.ticker, project.name)
+        ctx.record(
+            project, kind="claim", category="token", key="token.site_text",
+            value={"sentences": sentences, "pages_read": len(pages), "words": words},
+            source_url=base, collector=NAME,
+        )  # fmt: skip
         # shortcut: last two labels, wrong for .co.uk-style suffixes; use a public-suffix list then
         domain = ".".join((urlparse(base).hostname or "").split(".")[-2:])
         if domain_checked_recently(ctx, project, domain):

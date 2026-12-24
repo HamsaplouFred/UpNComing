@@ -9,15 +9,16 @@ from __future__ import annotations
 
 import re
 
-PROMPT_VERSION = "2026-12-12.5"
+PROMPT_VERSION = "2026-12-24.1"
 
-# The five questions of the research brief. Keys and wording are shown on the site
+# The six questions of the research brief. Keys and wording are shown on the site
 # (web/lib/brief.ts repeats them): change both together.
 QUESTIONS: dict[str, str] = {
     "team": "Who is the team, and what did they do before?",
     "shipped": "What has shipped since the raise?",
     "code": "Is the code alive?",
     "token": "What does the token look like?",
+    "utility": "What is the token used for?",
     "treasury": "What does the treasury look like?",
 }
 
@@ -78,7 +79,7 @@ an "id".
 Write the brief as JSON matching the schema. Every sentence is an object with "text" and \
 "evidence_ids"; sentences inside "brief" also have a "kind".
 
-The brief answers five fixed questions, one object each:
+The brief answers six fixed questions, one object each:
 - "team": Who is the team, and what did they do before? Use team evidence: named people and \
 roles, their GitHub accounts, own repos and organisations (with last push dates), their X \
 accounts, background the project filed, our checks of that background, and other tokens the \
@@ -89,6 +90,11 @@ that answer, app store listings, releases, DefiLlama figures, follow-on funding.
 launch, recent pushes and releases. Say when the last push was; don't call code alive or dead.
 - "token": What does the token look like? Use token and market evidence: mint and freeze \
 authorities, holder count and concentration, liquidity, the deployer.
+- "utility": What is the token used for? Use "token.stated_uses" (what the project's own site \
+says the token does, with quoted sentences: claims) and "treasury.futarchy_dao" (a check: when \
+found, holders decide treasury proposals by trading on them). Trading fees that fund the team \
+are not a use for the holder. If neither shows a use, say no use was found, and name the pages \
+read.
 - "treasury": What does the treasury look like? Use treasury evidence: balances, runway, \
 spending limits, governance decisions.
 

@@ -207,6 +207,7 @@ class Brief(BaseModel):
     shipped: Answer
     code: Answer
     token: Answer
+    utility: Answer
     treasury: Answer
 
 

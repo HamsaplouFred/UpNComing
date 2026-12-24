@@ -4,8 +4,8 @@
   raises   only when a raise is live or upcoming: refresh raises from launchpads that allow it,
            market data for those projects, then flags and scores
   daily    seed (so new seed entries appear) -> every evidence collector -> list discovered
-           projects that pass (collectors/promote.py) -> flags and scores -> AI summaries (when an
-           API key is configured)
+           projects that pass (collectors/promote.py) -> what each token is for
+           (collectors/token_use.py) -> flags and scores -> AI summaries (both need an API key)
   freshness  fail when the newest evidence is older than a limit (default 48 hours)
 
 A collector that fails for a few projects doesn't fail the job (sites go down, APIs hiccup). A job
@@ -236,6 +236,12 @@ def daily(
         session, editor_categories(seeds / "projects.yaml", seeds / "star_test_cases.yaml")
     )
     log(logger, "categories", changed=relabelled)
+    if settings.anthropic_api_key:
+        from collectors.token_use import anthropic_decider, check_all
+
+        model = settings.triage_model  # reading a few sentences is simple work
+        uses = check_all(session, anthropic_decider(model, settings.anthropic_api_key), model)
+        log(logger, "token uses", errors=[s for s, v in uses.items() if v.startswith("error")])
     n = score_all(session)
     log(logger, "daily collectors and scoring done", scored=n, listed=listed)
     if summaries and settings.anthropic_api_key:

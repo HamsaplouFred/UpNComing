@@ -583,6 +583,10 @@ function Token({ p, now }: { p: ProjectDetail; now: Date }) {
   const dex = p.latest.get("market.dexscreener");
   const { liq, noPool } = liquidityOf(p.latest);
   const valuation = p.latest.get("market.valuation_usd");
+  const dao = p.latest.get("treasury.futarchy_dao");
+  const stated = p.latest.get("token.stated_uses");
+  const uses = (v(stated, "uses") as string[] | undefined) ?? [];
+  const quotes = (v(stated, "quotes") as Record<string, string[]> | undefined) ?? {};
   type Holder = { owner: string | null; pct: number; label: string | null };
   const top = (v(holders, "top") as Holder[] | undefined) ?? [];
   const authority = (k: "mint_authority" | "freeze_authority") => {
@@ -606,6 +610,13 @@ function Token({ p, now }: { p: ProjectDetail; now: Date }) {
         <Fact label="FDV">
           {dex && v(dex, "fdv_usd") != null ? <Ev item={dex} now={now}>{usd(Number(v(dex, "fdv_usd")))}</Ev> : valuation ? <Ev item={valuation} now={now}>{usd(Number(v(valuation, "value")))} (valuation, research pass)</Ev> : <Unknown />}
         </Fact>
+        <Fact label="Governance">
+          {v(dao, "found") === true ? <Ev item={dao} now={now}>Holders decide treasury proposals by trading on them</Ev> : v(dao, "found") === false ? <Ev item={dao} now={now}>No futarchy treasury</Ev> : <Unknown />}
+        </Fact>
+        <Fact label="Uses the site states">
+          {/* 150 words = SITE_TEXT_MIN_WORDS in collectors/flags/rules.py: below it the site wasn't really read */}
+          {stated && (uses.length || Number(v(stated, "words")) >= 150) ? <Ev item={stated} now={now}>{uses.length ? uses.join(", ") : `None found on ${String(v(stated, "pages_read"))} page(s) read`}</Ev> : <Unknown />}
+        </Fact>
         <Fact label="Amount raised">{p.raised !== null ? usd(p.raised) : <Unknown />}</Fact>
         <Fact label="Holders">
           <Ev item={count_} now={now}>{count(Number(v(count_, "value")))}{v(count_, "at_least") ? "+" : ""}</Ev>
@@ -614,6 +625,14 @@ function Token({ p, now }: { p: ProjectDetail; now: Date }) {
           <Ev item={holders} now={now}>{String(v(holders, "top10_pct_wallets_only") ?? "")}% <span className="text-muted">({String(v(holders, "top10_pct_raw") ?? "")}% including pools and treasuries)</span></Ev>
         </Fact>
       </dl>
+      {uses.length > 0 && (
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer">What the site says the token is for</summary>
+          <ul className="mt-1 space-y-0.5 pl-5">
+            {uses.flatMap((u) => (quotes[u] ?? []).map((q, i) => <li key={`${u}-${i}`}><span className="text-muted">{u}:</span> “{q}”</li>))}
+          </ul>
+        </details>
+      )}
       {top.length > 0 && (
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer">Largest holders, labelled</summary>

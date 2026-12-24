@@ -225,6 +225,14 @@ CASES = {
         },
         {},
     ),
+    "no_token_use": (
+        {
+            "token.stated_uses": ({"uses": [], "pages_read": 3, "words": 900}, "claim"),
+            "treasury.futarchy_dao": {"found": False},
+        },
+        {"token.stated_uses": ({"uses": ["staking"], "pages_read": 3, "words": 900}, "claim")},
+        {"token.stated_uses": ({"uses": [], "pages_read": 3, "words": 900}, "claim")},
+    ),
     "long_runway": (
         {"treasury.runway_months": ({"value": 21.0}, "claim")},
         {"treasury.runway_months": ({"value": 11.0}, "claim")},
@@ -356,6 +364,7 @@ def test_rule_ids_match_spec():
         "budget_increase",
         "incident_recent",
         "lookalike_ticker",
+        "no_token_use",
     }
     spec_green = {
         "active_development",
@@ -445,3 +454,16 @@ def test_zero_contributors_is_unknown_not_single():
     v = view({"code.contributors:o/r": {"count": 0, "top": []}})
     assert r.single_contributor(v).triggered is None
     assert r.multi_contributor(v).triggered is None
+
+
+def test_no_token_use_unknown_when_site_unreadable():
+    v = view({"token.stated_uses": ({"uses": [], "pages_read": 1, "words": 12}, "claim")})
+    assert r.no_token_use(v).triggered is None
+
+
+def test_futarchy_treasury_counts_as_a_token_use():
+    v = view({
+        "token.stated_uses": ({"uses": [], "pages_read": 3, "words": 900}, "claim"),
+        "treasury.futarchy_dao": {"found": True},
+    })  # fmt: skip
+    assert r.no_token_use(v).triggered is False

@@ -26,10 +26,11 @@ DEAD_TOKENS_MIN = 2
 ACTIVE_DEV_DAYS = 30
 MULTI_CONTRIBUTOR_MIN = 3
 TRACK_RECORD_YEARS = 2
+SITE_TEXT_MIN_WORDS = 150  # less than this, the site is likely drawn by script and unread
 
 # Shown on /methodology. Flags are recomputed in full on every run, so no row stores it.
-METHODOLOGY_VERSION = "3.0"
-METHODOLOGY_DATE = "2026-12-03"
+METHODOLOGY_VERSION = "3.1"
+METHODOLOGY_DATE = "2026-12-24"
 
 
 @dataclass(frozen=True)
@@ -331,6 +332,20 @@ def no_market(v: View) -> Outcome:
     return Outcome(not p.value, "No DEX pool found" if not p.value else "Trades on a DEX", p.ids)
 
 
+def no_token_use(v: View) -> Outcome:
+    dao, stated = v.get("treasury.futarchy_dao"), v.get("token.stated_uses")
+    if dao and dao.value.get("found"):
+        return Outcome(False, "Holders decide treasury proposals by trading on them", [dao.id])
+    if stated and stated.value.get("uses"):
+        return Outcome(False, "The site says: " + ", ".join(stated.value["uses"]), [stated.id])
+    if stated is None or int(stated.value.get("words") or 0) < SITE_TEXT_MIN_WORDS:
+        return unknown("Website text not read (none found, or built in a way we can't read)")
+    pages = f"No use for the token found on {stated.value.get('pages_read')} website page(s)"
+    if dao is None:  # holders governing a futarchy treasury would be a use; not checked yet
+        return unknown(f"{pages}; futarchy treasury not checked", [stated.id])
+    return Outcome(True, f"{pages}, and it has no futarchy treasury", [stated.id, dao.id])
+
+
 def lookalike_ticker(v: View) -> Outcome:
     if not v.ticker:
         return unknown("No ticker")
@@ -508,6 +523,7 @@ RED: list[Rule] = [
     Rule("budget_increase", "red", "Spending increased by vote", budget_increase),
     Rule("incident_recent", "red", "Recent security incident", incident_recent),
     Rule("lookalike_ticker", "red", "Lookalike ticker", lookalike_ticker),
+    Rule("no_token_use", "red", "No stated use for the token", no_token_use),
 ]
 GREEN: list[Rule] = [
     Rule("active_development", "green", "Active development", active_development),

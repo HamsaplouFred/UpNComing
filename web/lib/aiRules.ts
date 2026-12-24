@@ -1,10 +1,11 @@
 /** Generated from collectors/ai/prompts.py by `python scripts/export_ai_rules.py`. Do not edit. */
-export const PROMPT_VERSION = "2026-12-12.5";
+export const PROMPT_VERSION = "2026-12-24.1";
 export const QUESTIONS = {
   "team": "Who is the team, and what did they do before?",
   "shipped": "What has shipped since the raise?",
   "code": "Is the code alive?",
   "token": "What does the token look like?",
+  "utility": "What is the token used for?",
   "treasury": "What does the treasury look like?"
 } as const;
 export type QuestionKey = keyof typeof QUESTIONS;

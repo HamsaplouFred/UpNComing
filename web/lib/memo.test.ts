@@ -30,7 +30,7 @@ describe("due-diligence export", () => {
         body: {
           overview: [{ text: "Seal has public code.", evidence_ids: [1] }],
           brief: {
-            team: gap, shipped: gap, token: gap,
+            team: gap, shipped: gap, token: gap, utility: gap,
             code: { sentences: [{ text: "The repo seal/app is public.", evidence_ids: [1], kind: "check" }], not_verified: [] },
             treasury: { sentences: [{ text: "Star reports 14 months of runway.", evidence_ids: [2], kind: "claim" }], not_verified: [] },
           },

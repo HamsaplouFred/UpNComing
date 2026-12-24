@@ -5,7 +5,7 @@ from sqlalchemy import select
 from collectors.models import Evidence, Project
 from collectors.run import run
 from collectors.seed import load_seeds
-from collectors.sources.website import find_socials, interesting_links
+from collectors.sources.website import find_socials, interesting_links, token_sentences
 from tests.conftest import SEEDS
 from tests.fakes import FakeHttp
 
@@ -47,7 +47,7 @@ def test_collect_obeys_robots_and_records_domain_age(session):
         200,
         [["timestamp"], ["20250405000000"]],
     )
-    assert run(session, ["website"], ["umbra"], http=http)["website"]["umbra"] == "ok:4"
+    assert run(session, ["website"], ["umbra"], http=http)["website"]["umbra"] == "ok:5"
     assert not [c for c in http.calls if "/private" in c]  # robots.txt obeyed
     ev = {
         e.key: e.value_json
@@ -83,3 +83,16 @@ def test_domain_age_not_looked_up_again_within_a_month(session):
     run(session, ["website"], ["umbra"], http=http)
     run(session, ["website"], ["umbra"], http=http)
     assert len([c for c in http.calls if "rdap.org" in c]) == 1
+
+
+def test_token_sentences_skip_menus_and_split_blocks():
+    page = (
+        "<nav>Stake Governance Buy the UMB token</nav>"
+        "<p>Stake UMB to earn a share of the fees from every swap.</p>"
+        "<li>Holders vote on upgrades with the Umbra token.</li>"
+        "<p>We build private payments for everyone on Solana.</p>"
+    )
+    assert token_sentences([page, page], "UMB", "Umbra") == [
+        "Holders vote on upgrades with the Umbra token.",
+        "Stake UMB to earn a share of the fees from every swap.",
+    ]

@@ -115,7 +115,7 @@ export default function MethodologyPage() {
       <section className="space-y-2">
         <h2 className="section-title">The research brief and Ask</h2>
         <p>
-          The research brief on a project page is written by AI from that project&apos;s evidence only. It answers the same five
+          The research brief on a project page is written by AI from that project&apos;s evidence only. It answers the same six
           questions for every project: {Object.values(QUESTIONS).join(" ")} For each one it also names what it couldn&apos;t
           verify, instead of guessing.
         </p>
@@ -129,6 +129,20 @@ export default function MethodologyPage() {
           only, passes the same checks, and says so when the evidence doesn&apos;t cover the question. We don&apos;t store
           questions. Each answer is a paid call to an AI model, so visitors get {FREE_PER_DAY} free questions a day (reset at midnight UTC), counted with a one-way
           hash of the IP address; <Link href="/subscribe">subscribers</Link> ask as many as they like.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="section-title">What the token is for</h2>
+        <p>
+          Many startups launch a token to fund the team from trading fees, and the token itself has no use. So for every project
+          we read up to 8 pages of its own website, and an AI model picks out the sentences that say what the project&apos;s
+          own token does: governance, staking, revenue to holders, paying in the product, or access and discounts. Each use is
+          shown with the site&apos;s sentence, quoted word for word, and labelled a claim: we record what the site says, not
+          whether the token really works that way. Holders deciding treasury proposals through futarchy also counts, and that
+          one we check onchain. Trading fees that fund the team don&apos;t count as a use. When the site states no use and there
+          is no futarchy treasury, the project gets the red flag &ldquo;No stated use for the token&rdquo;. When we couldn&apos;t
+          read the site, it stays Unknown.
         </p>
       </section>
 

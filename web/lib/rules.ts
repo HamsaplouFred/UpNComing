@@ -64,6 +64,10 @@ export const RULES: Record<string, { title: string; color: "red" | "green" | "in
     "title": "Lookalike ticker",
     "color": "red"
   },
+  "no_token_use": {
+    "title": "No stated use for the token",
+    "color": "red"
+  },
   "active_development": {
     "title": "Active development",
     "color": "green"
@@ -109,6 +113,6 @@ export const RULES: Record<string, { title: string; color: "red" | "green" | "in
     "color": "info"
   }
 };
-export const RULE_ORDER: string[] = ["repo_young", "no_commits_since_launch", "repo_is_fork_or_template", "single_contributor", "founder_not_in_repo", "mint_authority_unlabelled", "freeze_authority_active", "holder_concentration", "low_liquidity", "deployer_dead_tokens", "site_down", "runway_short", "below_raise_price", "budget_increase", "incident_recent", "lookalike_ticker", "active_development", "multi_contributor", "shipped_release", "product_live", "authorities_safe", "doxxed_with_track_record", "independent_traction", "long_runway", "follow_on_funding", "no_market", "mcap_below_treasury"];
-export const METHODOLOGY_VERSION = "3.0";
-export const METHODOLOGY_DATE = "2026-12-03";
+export const RULE_ORDER: string[] = ["repo_young", "no_commits_since_launch", "repo_is_fork_or_template", "single_contributor", "founder_not_in_repo", "mint_authority_unlabelled", "freeze_authority_active", "holder_concentration", "low_liquidity", "deployer_dead_tokens", "site_down", "runway_short", "below_raise_price", "budget_increase", "incident_recent", "lookalike_ticker", "no_token_use", "active_development", "multi_contributor", "shipped_release", "product_live", "authorities_safe", "doxxed_with_track_record", "independent_traction", "long_runway", "follow_on_funding", "no_market", "mcap_below_treasury"];
+export const METHODOLOGY_VERSION = "3.1";
+export const METHODOLOGY_DATE = "2026-12-24";

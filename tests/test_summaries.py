@@ -75,6 +75,7 @@ def good(pack):
                 ],
                 "not_verified": [],
             },
+            "utility": gap,
             "treasury": {
                 "sentences": [
                     {
