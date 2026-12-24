@@ -34,6 +34,10 @@ const FLY = 0.58; // scroll share spent flying down the tunnel
 const LAND = 0.82; // scroll share at which the camera has landed
 const HAS_SHOT = new Set<string>(shots);
 const ECHO = 6; // empty frames past the last ring, so the tunnel keeps going into the dark (the rest were too faint to see, and cost draw time)
+const ECHO_MOBILE = 3; // phones keep fewer echo frames to stay well under iOS Safari's GPU layer budget
+const WINDOW_DESKTOP = 7; // max rings mounted at once on desktop (rings beyond this are behind the eye or buried in black)
+const WINDOW_MOBILE = 4; // max rings mounted at once on phones/touch (at most 32 3D tiles, preventing iOS WebContent OOM)
+const MOBILE_NEAR_OFFSET = 500; // on phones, rings closer than this to the eye project outside the narrow viewport
 const LIT = 420; // screens this close to the eye are at full light
 const FALLOFF = 1100; // then light halves roughly every 760px of depth
 
@@ -41,6 +45,17 @@ const FALLOFF = 1100; // then light halves roughly every 760px of depth
 function light(ringZ: number, eyeZ: number) {
   const ahead = ringZ - eyeZ;
   return ahead <= LIT ? 1 : Math.exp(-(ahead - LIT) / FALLOFF);
+}
+
+/** Visible ring slice [start, end] around the camera so off-screen rings don't hold GPU layers or decoded bitmaps. */
+export function ringWindow(eyeZ: number, land: number, rings: number, compact: boolean) {
+  if (rings <= 0) return { start: 0, end: -1 };
+  const nearZ = compact && land <= 0.02 ? eyeZ + MOBILE_NEAR_OFFSET : eyeZ;
+  const rawStart = Math.max(0, Math.ceil((nearZ - TILE_H / 2) / SPACING));
+  // Keep the last 3 rings mounted once reached so the landing framing never pops in.
+  const start = Math.min(rawStart, Math.max(0, rings - 3));
+  const count = compact ? WINDOW_MOBILE : WINDOW_DESKTOP;
+  return { start, end: Math.min(rings - 1, start + count - 1) };
 }
 
 const PAGES = [
@@ -68,6 +83,7 @@ const EAGER_RINGS = 4;
 // On a phone the nearest ring sits wholly outside the screen (RADIUS is wider than half the viewport) and the camera
 // only moves away from it, so its tiles get an empty pixel there instead of a download.
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const COMPACT_MEDIA = "(max-width: 640px), (hover: none) and (pointer: coarse)";
 
 function Tile({ p, ring, show, phoneLater }: { p: TunnelProject; ring: number; show: boolean; phoneLater: boolean }) {
   const shot = HAS_SHOT.has(p.slug);
@@ -78,7 +94,7 @@ function Tile({ p, ring, show, phoneLater }: { p: TunnelProject; ring: number; s
           // 960px WebP (perspective magnifies near rings well past their 426px layout size); 560px on phones. Made by scripts/tile-webp.mjs.
           <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
           <picture className="tunnel-pic">
-            <source media="(max-width: 640px)" srcSet={ring === 0 || phoneLater ? BLANK : `/tiles/sm/${p.slug}.webp`} />
+            <source media={COMPACT_MEDIA} srcSet={ring === 0 || phoneLater ? BLANK : `/tiles/sm/${p.slug}.webp`} />
             <source srcSet={`/tiles/${p.slug}.webp`} type="image/webp" />
             <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} className="tunnel-shot" decoding="async" fetchPriority={ring < 2 ? "high" : ring < EAGER_RINGS ? "auto" : "low"} draggable={false} />
           </picture>
@@ -99,7 +115,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const ref = useRef<HTMLElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
-  const coreRef = useRef<HTMLDivElement>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
@@ -109,10 +124,19 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const skipRef = useRef<HTMLAnchorElement>(null);
   const bottomRef = useRef<HTMLParagraphElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const echoesRef = useRef<HTMLDivElement>(null);
+  const spinRefs = useRef(new Map<number, HTMLDivElement>());
+  const litRef = useRef(new Map<number, string>());
   const [deepReady, setDeepReady] = useState(false);
   const total = projects.length;
   const oldest = projects.findLast((p) => p.raiseDate);
   const rings = Math.ceil(total / PER_RING);
+  const [win, setWin] = useState(() => ({
+    start: 0,
+    end: Math.min(rings - 1, WINDOW_DESKTOP - 1),
+    compact: false,
+    eyeZ: START - PERSPECTIVE,
+  }));
   const floor = -((rings - 1) * SPACING + TILE_H / 2 + FLOOR_GAP);
   const travel = (rings - 2.6) * SPACING + PERSPECTIVE; // eye stops two rings short of the core, so the tunnel still frames it
 
@@ -144,7 +168,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const el = ref.current;
     const camera = cameraRef.current;
     const intro = introRef.current;
-    const core = coreRef.current;
     const pad = padRef.current;
     const figure = figureRef.current;
     const depth = depthRef.current;
@@ -155,19 +178,17 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     const skip = skipRef.current;
     const bottom = bottomRef.current;
     if (!skip || !bottom) return;
-    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !voidEl || !end || !mark || !time) return;
+    if (!el || !camera || !intro || !pad || !figure || !depth || !voidEl || !end || !mark || !time) return;
     let introShown: boolean | null = null;
     // Reduced motion: the time rail is shown or hidden, never caught half-faded and unreadable.
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const compactMq = matchMedia(COMPACT_MEDIA);
     let frame = 0;
     let lastLabel = "";
     let open: boolean | null = null;
-
-    // Light follows the camera: one custom property per ring, written only when it changes.
-    const spins = Array.from(el.querySelectorAll<HTMLElement>(".tunnel-spin"));
-    const lit = spins.map(() => "");
-    const echoes = el.querySelector<HTMLElement>(".tunnel-echoes");
-    let echoShown: boolean | null = null;
+    let lastStart = -1;
+    let lastEnd = -1;
+    let lastCompact: boolean | null = null;
 
     // Only transform, opacity and per-ring light change, so scrolling never restyles the tiles.
     const update = () => {
@@ -184,12 +205,25 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       const pz = lerp(-lerp(START, travel, fly), floor + EYE, land);
       camera.style.transform = `rotateX(${land * PITCH}deg) translate3d(0, ${-py}px, ${-pz}px)`;
       const eyeZ = lerp(START, travel, fly) - PERSPECTIVE;
-      spins.forEach((s, i) => {
+
+      const compact = compactMq.matches;
+      const next = ringWindow(eyeZ, land, rings, compact);
+      if (next.start !== lastStart || next.end !== lastEnd || compact !== lastCompact) {
+        lastStart = next.start;
+        lastEnd = next.end;
+        lastCompact = compact;
+        setWin({ start: next.start, end: next.end, compact, eyeZ });
+      }
+
+      spinRefs.current.forEach((s, i) => {
         const v = (Math.round(light(i * SPACING, eyeZ) * 25) / 25).toFixed(2); // 25 light levels, so a ring restyles a few times per flight, not every frame
-        if (v !== lit[i]) s.style.setProperty("--fog", (lit[i] = v));
+        if (v !== litRef.current.get(i)) {
+          litRef.current.set(i, v);
+          s.style.setProperty("--fog", v);
+        }
       });
-      const echoOn = land < 0.02; // they sit under the floor, so they go as soon as the camera starts to land
-      if (echoes && echoOn !== echoShown) echoes.style.visibility = (echoShown = echoOn) ? "" : "hidden";
+      const echoes = echoesRef.current;
+      if (echoes) echoes.style.visibility = land < 0.02 ? "" : "hidden";
 
       const introFade = clamp01(1 - p * 14); // gone before the first ring passes, never a ghost over the screens
       intro.style.opacity = String(introFade);
@@ -198,7 +232,6 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       if (nowShown !== introShown) intro.toggleAttribute("inert", !(introShown = nowShown));
       intro.style.visibility = nowShown ? "visible" : "hidden";
       mark.style.transform = `translateY(${fly * 100}%)`;
-      core.style.opacity = String((1 - land) * (1 - 0.85 * clamp01((fly - 0.65) / 0.3))); // dims as the camera nears it, so the last screens stay visible
       voidEl.style.opacity = String(1 - land);
       pad.style.opacity = String(land);
       figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
@@ -238,9 +271,11 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    compactMq.addEventListener("change", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      compactMq.removeEventListener("change", onScroll);
       cancelAnimationFrame(frame);
       io.disconnect();
     };
@@ -248,62 +283,78 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
 
   if (total === 0) return null;
   const tileW = Math.round((2 * Math.PI * RADIUS) / PER_RING) - GAP;
+  const visibleRings = Array.from({ length: Math.max(0, win.end - win.start + 1) }, (_, i) => win.start + i);
+  const nearBottom = win.end >= rings - 1;
+  const echoCount = win.compact ? ECHO_MOBILE : ECHO;
 
   return (
     <section ref={ref} className="tunnel" aria-labelledby="tunnel-h">
       <div className="tunnel-stage">
         <div className="tunnel-view">
           <div ref={cameraRef} className="tunnel-camera">
-            {/* Floor: the dark far end seen down the tunnel, then a small pool of light under Dig's hole. */}
-            <div ref={coreRef} className="tunnel-core" style={{ transform: `translateZ(${floor}px)` }} />
+            {/* Floor: once landed, a small pool of light under Dig's hole in a black void. */}
             <div ref={padRef} className="tunnel-pad" style={{ transform: `translateZ(${floor + 1}px)` }} />
             <div ref={figureRef} className="tunnel-figure" style={{ transform: `translate3d(0, 0, ${floor}px) rotateX(-90deg)` }}>
               <DigPop />
             </div>
 
             <div aria-hidden>
-              {Array.from({ length: rings }, (_, r) => (
-                <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
-                  <div
-                    className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
-                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": light(r * SPACING, START - PERSPECTIVE).toFixed(2) } as React.CSSProperties}
-                  >
-                    {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
-                      <div
-                        key={p.slug}
-                        className="tunnel-slot"
-                        style={{
-                          width: tileW,
-                          height: TILE_H,
-                          transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
-                        }}
-                      >
-                        <Tile p={p} ring={r} show={r < EAGER_RINGS || deepReady} phoneLater={r >= 3 && !deepReady} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <div className="tunnel-echoes">
-                {Array.from({ length: ECHO }, (_, e) => (
-                  <div key={e} className="tunnel-ring" style={{ transform: `translateZ(${-(rings + e) * SPACING}px)` }}>
-                    {/* Static hairlines with a fixed brightness per ring: no fill, spin or per-frame fade, which cost half the frame rate on phones. */}
-                    <div className="tunnel-echo-ring" style={{ "--a": (0.5 * 0.86 ** e).toFixed(3) } as React.CSSProperties}>
-                      {Array.from({ length: PER_RING }, (_, i) => (
+              {visibleRings.map((r) => {
+                const initialFog = (Math.round(light(r * SPACING, win.eyeZ) * 25) / 25).toFixed(2);
+                return (
+                  <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
+                    <div
+                      ref={(node) => {
+                        if (node) {
+                          spinRefs.current.set(r, node);
+                          litRef.current.set(r, initialFog);
+                        } else {
+                          spinRefs.current.delete(r);
+                          litRef.current.delete(r);
+                        }
+                      }}
+                      className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
+                      style={{ animationDuration: `${90 + r * 15}s`, "--fog": initialFog } as React.CSSProperties}
+                    >
+                      {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
                         <div
-                          key={i}
-                          className="tunnel-slot tunnel-echo"
+                          key={p.slug}
+                          className="tunnel-slot"
                           style={{
                             width: tileW,
                             height: TILE_H,
-                            transform: `rotateZ(${(360 / PER_RING) * i + ((rings + e) % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
+                            transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
                           }}
-                        />
+                        >
+                          <Tile p={p} ring={r} show={r < EAGER_RINGS || deepReady} phoneLater={r >= 3 && !deepReady} />
+                        </div>
                       ))}
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
+              {nearBottom && (
+                <div ref={echoesRef} className="tunnel-echoes">
+                  {Array.from({ length: echoCount }, (_, e) => (
+                    <div key={e} className="tunnel-ring" style={{ transform: `translateZ(${-(rings + e) * SPACING}px)` }}>
+                      {/* Static hairlines with a fixed brightness per ring: no fill, spin or per-frame fade, which cost half the frame rate on phones. */}
+                      <div className="tunnel-echo-ring" style={{ "--a": (0.5 * 0.86 ** e).toFixed(3) } as React.CSSProperties}>
+                        {Array.from({ length: PER_RING }, (_, i) => (
+                          <div
+                            key={i}
+                            className="tunnel-slot tunnel-echo"
+                            style={{
+                              width: tileW,
+                              height: TILE_H,
+                              transform: `rotateZ(${(360 / PER_RING) * i + ((rings + e) % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -348,9 +399,9 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
         {/* Past the last ring the camera sees only the core: say where it is. */}
         <p ref={bottomRef} className="tunnel-bottom" aria-hidden>
           {oldest && HAS_SHOT.has(oldest.slug) && (
-            // The oldest raise's own screen, so the core frames a real site instead of empty glow. Loads only once the deep rings do.
+            // The oldest raise's own screen, so the core frames a real site instead of empty glow. Loads only once near the bottom.
             // eslint-disable-next-line @next/next/no-img-element -- static webp tile
-            <img src={deepReady ? `/tiles/${oldest.slug}.webp` : BLANK} alt="" width={960} height={600} className="tunnel-bottom-shot" />
+            <img src={deepReady && nearBottom ? `/tiles/${win.compact ? "sm/" : ""}${oldest.slug}.webp` : BLANK} alt="" width={960} height={600} className="tunnel-bottom-shot" />
           )}
           <strong>{month(oldest?.raiseDate ?? null)}</strong>
           {oldest ? `${oldest.name}, the oldest raise we track` : "the oldest raise we track"}

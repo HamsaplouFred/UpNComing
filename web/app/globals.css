@@ -442,8 +442,12 @@ main p a:is(:not([class]), .underline):hover {
   object-fit: cover;
   object-position: top;
   opacity: var(--fog, 1);
-  /* Its own GPU layer: decoded once and scaled by the GPU as the screen flies toward you, instead of redrawn at every new size (that redraw dropped frames and blanked screens). */
-  will-change: transform;
+}
+/* Desktop GPUs benefit from per-shot layers while flying; on phones/iOS Safari each promoted 3D tile burns megabytes of Retina GPU memory and crashes the tab. */
+@media (hover: hover) and (min-width: 641px) {
+  .tunnel-shot {
+    will-change: transform;
+  }
 }
 /* Name and ticker ride on the screen as stickers, so no dark bar cuts across the site. */
 .tunnel-label {
@@ -869,6 +873,8 @@ main p a:is(:not([class]), .underline):hover {
     padding: 0.35rem 0.7rem;
     border-radius: 12px;
     font-size: 0.95rem;
+    background: linear-gradient(var(--core), var(--core)) no-repeat bottom / 100% 0, rgb(7 8 32 / 0.9);
+    backdrop-filter: none;
   }
   .tunnel-dock-arrow {
     display: none;
