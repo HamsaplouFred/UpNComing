@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import or_, select
@@ -30,6 +31,8 @@ TOPICS = (
 )  # fmt: skip
 MIN_FOLLOWERS = 200  # feed posts below both bars are skipped as likely noise
 MIN_ENGAGEMENT = 3
+# older unsorted posts are skipped: sorting them costs money and nobody reads them
+MAX_AGE = timedelta(days=2)
 SYSTEM = (
     "You sort social media posts about early-stage crypto projects and token raises (MetaDAO, "
     "Star and other Solana launches) for investors researching them. For each post return:\n"
@@ -163,12 +166,16 @@ def link_by_mentions(session: Session, posts: list[Post]) -> int:
     return linked
 
 
-def triage_posts(session: Session, classify: Classify, model: str, limit: int) -> int:
-    """Triage up to `limit` posts, newest first. Returns how many were triaged."""
+def triage_posts(
+    session: Session, classify: Classify, model: str, limit: int, now: datetime | None = None
+) -> int:
+    """Triage up to `limit` posts from the last MAX_AGE, newest first. Returns how many."""
+    now = now or datetime.now(UTC)
     rows = session.execute(
         select(Post, Project.name)
         .outerjoin(Project, Project.id == Post.project_id)
         .where(Post.topic.is_(None))
+        .where(Post.posted_at >= now - MAX_AGE)
         .where(
             or_(
                 Post.project_id.is_not(None),

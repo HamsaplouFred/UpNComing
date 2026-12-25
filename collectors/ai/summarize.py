@@ -182,6 +182,37 @@ def evidence_hash(pack: dict[str, Any], model: str) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
+REWRITE_AFTER = timedelta(days=3)  # minor changes (prices, post counts) wait this long
+
+
+def major_hash(pack: dict[str, Any]) -> str:
+    """What counts as news: project details, which flags fire, and which facts exist (a new raise,
+    repo or team member adds a key; a price or follower count only changes a value)."""
+    blob = json.dumps(
+        {
+            "project": pack["project"],
+            "flags": sorted((f["rule"], f["status"]) for f in pack["flags"]),
+            "facts": sorted({e["key"] for e in pack["evidence"]}),
+            "prompt": PROMPT_VERSION,
+        },
+        sort_keys=True,
+        default=str,
+    )
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def due(latest: Summary | None, h: str, major: str, now: datetime) -> bool:
+    """Rewrite when the evidence changed and either the change is major or the brief is old."""
+    if latest is None:
+        return True
+    if latest.evidence_hash == h:
+        return False
+    # briefs written before major_hash existed count as matching, so they wait for the age rule
+    if latest.body_json.get("major_hash", major) != major:
+        return True
+    return now - _aware(latest.created_at) >= REWRITE_AFTER
+
+
 # ------------------------------------------------------------------ validation
 
 
@@ -437,14 +468,14 @@ def summarize(
     for project in projects:
         try:
             pack = build_pack(session, project, views[project.slug], now)
-            h = evidence_hash(pack, llm.model)
+            h, major = evidence_hash(pack, llm.model), major_hash(pack)
             latest = session.scalar(
                 select(Summary)
                 .where(Summary.project_id == project.id)
                 .order_by(Summary.created_at.desc(), Summary.id.desc())
                 .limit(1)
             )
-            if latest is not None and latest.evidence_hash == h and not force:
+            if not force and not due(latest, h, major, now):
                 out[project.slug] = "unchanged"
             else:
                 body, result, attempts = generate(llm, pack)
@@ -456,6 +487,7 @@ def summarize(
                             "prompt_version": PROMPT_VERSION,
                             "generated_at": now.isoformat(),
                             "attempts": attempts,
+                            "major_hash": major,
                         },
                         model=result.model,
                         evidence_hash=h,

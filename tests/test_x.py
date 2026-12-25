@@ -431,3 +431,29 @@ def test_github_username_read_from_an_x_profile():
     assert github_from_profile(links) == "AdaL"
     assert github_from_profile({"description": "github.com/sponsors/x"}) is None
     assert github_from_profile({"description": "no links"}) is None
+
+
+def test_triage_skips_posts_older_than_two_days(seeded):
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    for pid, age in (("new", timedelta(hours=5)), ("old", timedelta(days=3))):
+        seeded.add(
+            Post(
+                source="x",
+                external_id=pid,
+                project_id=umbra.id,
+                matched_by="project",
+                url="u",
+                text=pid,
+                posted_at=NOW - age,
+                author_handle="a",
+            )
+        )
+    seeded.commit()
+    sent = []
+
+    def classify(items):
+        sent.extend(i["post"] for i in items)
+        return {}
+
+    triage_posts(seeded, classify, "m", 10, now=NOW)
+    assert sent == ["new"]

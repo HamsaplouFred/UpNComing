@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # Sorts X posts by topic, sentiment and signal; the API guidance default model.
     # claude-haiku-5-5 costs ~40x less. The cap bounds the AI bill per 3-hourly run.
     triage_model: str = "claude-haiku-5-5"  # sorting posts is simple; ~40x cheaper than Opus
-    triage_max_per_run: int = 400
+    triage_max_per_run: int = 150  # ~8 runs a day; more than this was a backlog nobody reads
     site_url: str = "http://localhost:3000"
     # People's fund (collectors/fund.py): our Jupiter referral token accounts (comma-separated,
     # from Jupiter's Referral Dashboard) and the fund's own wallet. Unset = fund jobs do nothing.
