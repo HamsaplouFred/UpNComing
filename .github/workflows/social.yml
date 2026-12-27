@@ -1,8 +1,8 @@
 name: social (X, every 3 hours)
 
+# Triggered every 3 hours (:37) by the Cloudflare Worker in scheduler/worker.js via
+# workflow_dispatch (GitHub's own schedule: was erratic and caused duplicate overlapping runs).
 on:
-  schedule:
-    - cron: "37 */3 * * *" # every 3 hours, off the hour
   workflow_dispatch:
 
 permissions:

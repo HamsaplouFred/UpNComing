@@ -1,8 +1,8 @@
 name: market (hourly)
 
+# Triggered hourly (:07) by the Cloudflare Worker in scheduler/worker.js via workflow_dispatch
+# (GitHub's own schedule: was erratic and caused duplicate overlapping runs / extra rate limits).
 on:
-  schedule:
-    - cron: "7 * * * *" # every hour, at :07 to avoid the top-of-the-hour rush
   workflow_dispatch:
 
 permissions:

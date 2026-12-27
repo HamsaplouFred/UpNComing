@@ -13,7 +13,7 @@ from collectors.leads import build_leads
 from collectors.models import Evidence, Lead, Post, Project
 from collectors.run import run
 from collectors.seed import load_seeds
-from collectors.sources.x import match_project, project_query
+from collectors.sources.x import match_project, names_project, project_query
 from tests.conftest import SEEDS
 from tests.fakes import FakeHttp
 
@@ -107,7 +107,10 @@ def xquik(project_tweets, feed_tweets, job_status="completed"):
                 hits = feed_tweets if q == "metadao" and not since else []
             jobs[str(len(jobs))] = hits
             return {"id": str(len(jobs) - 1), "status": "running"}
-        job = urlparse(url).path.rsplit("/", 1)[-1]
+        path = urlparse(url).path.rstrip("/")
+        if path.endswith("/extractions"):
+            return {"extractions": []}
+        job = path.rsplit("/", 1)[-1]
         return {"job": {"status": job_status, "completionReason": "test"},
                 "results": [as_row(t) for t in jobs[job]], "hasMore": False}  # fmt: skip
 
@@ -116,13 +119,72 @@ def xquik(project_tweets, feed_tweets, job_status="completed"):
     return http, seen
 
 
-def test_query_needs_context_for_common_words():
+def test_query_needs_context_for_names_and_skips_one_word_names():
     p = Project(
-        name="Volume", ticker="VOL", x_handle="volumeapp", website_url="https://volumelaw.app"
-    )
+        name="Jurassic Finance", ticker="RAWR", x_handle="JurassicFi",
+        website_url="https://jurassic.finance/",
+    )  # fmt: skip
     q = project_query(p)
-    assert q.startswith('(@volumeapp OR "volumelaw.app" OR ') and q.endswith(" -from:volumeapp")
-    assert '("Volume" (solana OR' in q
+    assert q.startswith('(@JurassicFi OR "jurassic.finance" OR ') and q.endswith(
+        " -from:JurassicFi"
+    )
+    assert '("Jurassic Finance" (solana OR' in q
+    over = project_query(Project(name="Over", website_url="https://over.computer/"))
+    assert over == '"over.computer"'  # "Over" next to "raise" found wage and penguin posts
+    kho = project_query(Project(name="KHO", ticker="KHO", website_url="https://google.com"))
+    assert "google.com" not in kho and kho.startswith("($KHO (solana")
+
+
+def test_project_search_hits_must_name_the_project():
+    over = Project(name="Over", website_url="https://over.computer/")
+    assert not names_project("someone gave her a raise OVER me", over)
+    assert not names_project("Proof Miner contest is over. 4 SOL paid on-chain", over)
+    assert names_project("trying https://over.computer today", over)
+    assert not names_project("takeover.computer is live", over)
+    kho = Project(name="KHO", ticker="KHO", website_url="https://google.com")
+    for spam in (
+        "Rt deal QUEERI January Star Born Vote for #SEONGHYEON https://t.co/x",
+        "Sou professora de Geografia https://t.co/0fGqrwU25i",
+        "Car Fire Shandon https://google.com/maps/place/35.73931,-120.271206",
+    ):
+        assert not names_project(spam, kho)
+    assert names_project("$KHO presale on solana", kho)
+    # a presale roundup on other chains names the launchpad in passing, not the MetaDAO project
+    metadao = Project(name="MetaDAO", ticker="META")
+    roundup = (
+        "four top rated presales are live: XPAY @xpayllc on base network, live on sonar by echo. "
+        "TOWNSQUARE live on legion. Gardenly closes today, commit on MetaDAO"
+    )
+    assert not names_project(roundup, metadao)
+    umbra = Project(name="Umbra", ticker="UMBRA", x_handle="UmbraPrivacy")
+    assert names_project("aping $UMBRA", umbra) and names_project("gm @umbraprivacy", umbra)
+    assert not names_project("umbra raise is a word", umbra)
+    from collectors.models import Person
+
+    assert names_project("cc @ada_builds", umbra, [Person(x_handle="ada_builds")])
+    jurassic = Project(name="Jurassic Finance")
+    assert names_project("Jurassic Finance raise opens", jurassic)
+    assert not names_project("Jurassic Finance is a fun name", jurassic)
+
+
+def test_loose_search_results_are_not_linked_and_launchpad_names_do_not_link(seeded):
+    """A loose search hit that doesn't name the project is dropped, and a triaged mention of a
+    one-word launchpad name ("MetaDAO") doesn't link a post to the MetaDAO project."""
+    from collectors.ai.triage import link_by_mentions
+
+    roundup = tweet(103, "presales live on base and sonar by echo, commit on MetaDAO @UmbraFan")
+    http, _ = xquik([tweet(101, "@UmbraPrivacy shipping fast"), roundup], [])
+    ops.social(seeded, http=http, classify=lambda items: {})
+    stored = {p.external_id: p.project_id for p in seeded.scalars(select(Post))}
+    assert "103" not in stored and stored["101"] is not None
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    seeded.add(
+        Project(slug="metadao", name="MetaDAO", ticker="META", launchpad_id=umbra.launchpad_id)
+    )
+    _post(seeded, 9, "commit on MetaDAO", "b", {"tickers": [], "projects": ["MetaDAO"]})
+    seeded.flush()
+    post = seeded.scalar(select(Post).where(Post.external_id == "9"))
+    assert link_by_mentions(seeded, [post]) == 0 and post.project_id is None
 
 
 def test_feed_posts_link_to_projects():
@@ -419,7 +481,7 @@ def test_project_query_names_the_team():
         Person(display_name="Anon Dev", is_anonymous=True),
     ]
     q = project_query(p, team)
-    assert "@ada_builds" in q and '("Ada Lovelace" ("Umbra" OR @UmbraPrivacy))' in q
+    assert "@ada_builds" in q and '("Ada Lovelace" (@UmbraPrivacy))' in q
     assert '"kru"' not in q and "Anon Dev" not in q
 
 
@@ -431,3 +493,96 @@ def test_github_username_read_from_an_x_profile():
     assert github_from_profile(links) == "AdaL"
     assert github_from_profile({"description": "github.com/sponsors/x"}) is None
     assert github_from_profile({"description": "no links"}) is None
+
+
+def test_query_key_normalises_xquik_bounds_and_outer_parens():
+    from collectors.sources.x import _query_key
+
+    assert _query_key("metadao since_id:2136844437817053627") == "metadao"
+    assert (
+        _query_key('("decision market" OR "decision markets") since_id:123')
+        == '"decision market" OR "decision markets"'
+    )
+    assert (
+        _query_key("(ICO OR presale) (solana OR $SOL) since_id:123")
+        == "(ICO OR presale) (solana OR $SOL)"
+    )
+    assert _query_key("((@UmbraPrivacy OR umbra.cash) -from:UmbraPrivacy) within_time:7d") == (
+        "(@UmbraPrivacy OR umbra.cash) -from:UmbraPrivacy"
+    )
+
+
+def test_social_harvests_completed_and_resumes_running_xquik_jobs(seeded, monkeypatch):
+    import collectors.sources.x as x
+
+    monkeypatch.setattr(x, "JOB_WAIT_S", 0.0)
+    monkeypatch.setattr(x, "POLL_GAP_S", 0.0)
+    http = FakeHttp(unknown_get_status=404)
+    started: list[str] = []
+    harvested = tweet(501, "metadao raise for $UMBRA")
+    resumed = tweet(502, "futarchy vote on $UMBRA")
+    recent_iso = NOW.isoformat()
+
+    def extractions(url, body):
+        if body is not None:
+            started.append(body["searchQuery"])
+            return {"id": f"new-{len(started)}", "status": "running"}
+        path = urlparse(url).path.rstrip("/")
+        if path.endswith("/extractions"):
+            return {
+                "extractions": [
+                    {
+                        "id": "prev-done",
+                        "toolType": "tweet_search_extractor",
+                        "status": "completed",
+                        "totalResults": 1,
+                        "createdAt": recent_iso,
+                        "completedAt": recent_iso,
+                    },
+                    {
+                        "id": "prev-run",
+                        "toolType": "tweet_search_extractor",
+                        "status": "running",
+                        "totalResults": 0,
+                        "createdAt": recent_iso,
+                    },
+                ]
+            }
+        jid = path.rsplit("/", 1)[-1]
+        if jid == "prev-done":
+            return {
+                "job": {
+                    "status": "completed",
+                    "completedAt": recent_iso,
+                    "searchQuery": "metadao since_id:100",
+                },
+                "results": [as_row(harvested)],
+                "hasMore": False,
+            }
+        if jid == "prev-run":
+            if "limit=1&" in url:
+                return {"job": {"status": "running", "searchQuery": "futarchy since_id:100"}}
+            return {
+                "job": {"status": "completed", "searchQuery": "futarchy since_id:100"},
+                "results": [as_row(resumed)],
+                "hasMore": False,
+            }
+        return {"job": {"status": "running"}, "results": [], "hasMore": False}
+
+    http.route(
+        "https://xquik.com/api/v1/x/users/batch",
+        lambda u, _: {"users": [{"username": "UmbraPrivacy", "followers": 12000}]},
+    )
+    http.route("https://xquik.com/api/v1/extractions", extractions)
+
+    failures = ops.social(seeded, http=http, classify=lambda items: {})
+    assert failures == []
+    assert "metadao" not in started and "futarchy" not in started
+    ids = {p.external_id for p in seeded.scalars(select(Post))}
+    assert {"501", "502"} <= ids
+    # Project X profiles still got updated even while other keyword searches stayed queued.
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    prof = seeded.scalar(
+        select(Evidence).where(Evidence.project_id == umbra.id, Evidence.key == "social.x_profile")
+    )
+    assert prof is not None and prof.value_json["followers"] == 12000

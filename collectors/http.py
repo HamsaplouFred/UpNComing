@@ -127,8 +127,9 @@ class HttpClient:
     # --- requests ---
     @retry(
         retry=retry_if_exception(_is_retryable),
-        wait=wait_exponential(multiplier=1, min=1, max=60),
-        stop=stop_after_attempt(5),
+        # 2+4+8+16+32 = 62s total: crosses a 60s rate-limit window (e.g. GeckoTerminal 429)
+        wait=wait_exponential(multiplier=2, min=2, max=60),
+        stop=stop_after_attempt(6),
         reraise=True,
     )
     def _send(self, method: str, url: str, **kw: Any) -> httpx.Response:

@@ -34,7 +34,10 @@ TIMEOUT_S = 60  # per HTTP call; Xquik can be slow to answer
 EXTRACTIONS = "https://xquik.com/api/v1/extractions"
 JOBS_AT_ONCE = 20  # search jobs running in parallel
 FEED_FAIL_SHARE = 0.5  # more than this share of feed searches failing fails the job
-JOB_WAIT_S = 600  # a job still running after this is reported as failed
+JOB_WAIT_S = 240  # max seconds to wait per batch; still-running jobs are harvested next run
+RECENT_EXTRACTION_AGE = timedelta(hours=6)  # window for harvesting/resuming prior Xquik jobs
+RECENT_DONE_SKIP = timedelta(hours=1)  # don't re-queue a query that just finished
+PENDING_PREFIX = "pending:"
 POLL_GAP_S = 3.0
 WINDOW = timedelta(days=7)
 NEW_ACCOUNT = timedelta(days=90)
@@ -63,7 +66,15 @@ ALPHA_ACCOUNTS = 40  # most-active outside accounts whose new posts are pulled e
 ALPHA_PER_QUERY = 12  # handles per from:(...) search, to stay well under the query length limit
 FOUNDER_POSTS = 10  # newest posts read per founder per run; Xquik bills each one
 FOUNDERS_PER_CALL = 50
+# someone else's platform: a project "site" here would match every link to it (KHO's was google.com)
+SHARED_HOSTS = {
+    "google.com", "x.com", "twitter.com", "t.me", "telegram.me", "discord.gg", "discord.com",
+    "linktr.ee", "github.com", "medium.com", "youtube.com", "tiktok.com", "instagram.com",
+    "facebook.com", "linkedin.com", "notion.so",
+}  # fmt: skip
+_CONTEXT_RE = re.compile(r"\b(solana|metadao|futarchy|star\.fun|ico|raise)", re.I)  # = CONTEXT
 _GITHUB_RE = re.compile(r"github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?![A-Za-z0-9-])", re.I)
+_BOUNDS_RE = re.compile(r"(?:\s+(?:since_id|within_time):\S+)+$")
 
 
 class XquikError(Exception):
@@ -146,34 +157,162 @@ def _poll(http: Http, key: str, job: str) -> tuple[str, list[dict[str, Any]]]:
             return "done", [_as_tweet(r) for r in rows if r.get("tweetId") and r.get("xUsername")]
 
 
+def _query_key(query: str) -> str:
+    """Normalise a search query so Xquik's stored searchQuery (which appends since_id/within_time
+    and may wrap OR-queries in outer parentheses) matches the query we submitted."""
+    q = _BOUNDS_RE.sub("", query.strip()).strip()
+    if len(q) >= 2 and q[0] == "(" and q[-1] == ")":
+        depth = 0
+        for i, ch in enumerate(q):
+            depth += (ch == "(") - (ch == ")")
+            if depth == 0 and i < len(q) - 1:
+                return q
+        if depth == 0:
+            return q[1:-1].strip()
+    return q
+
+
+def _recent_extractions(
+    http: Http, key: str, wanted: set[str]
+) -> tuple[dict[str, tuple[list[dict[str, Any]], datetime | None]], dict[str, str], int]:
+    """Inspect recent Xquik extractions so slow keyword jobs that finished between runs are
+    harvested instead of lost, and still-running jobs are resumed instead of replaced.
+    Returns (completed_by_key -> (tweets, completed_at), running_by_key -> job_id, active_running).
+    """
+    resp = http.get(
+        f"{EXTRACTIONS}?limit=100", headers={"x-api-key": key}, raise_errors=False, cache=False
+    )
+    if not resp.ok:
+        return {}, {}, 0
+    try:
+        items = resp.json().get("extractions")
+    except ValueError:
+        return {}, {}, 0
+    if not isinstance(items, list):
+        return {}, {}, 0
+    cutoff = datetime.now(UTC) - RECENT_EXTRACTION_AGE
+    completed: dict[str, tuple[list[dict[str, Any]], datetime | None]] = {}
+    running: dict[str, str] = {}
+    active_running = 0
+    for item in items:
+        if item.get("toolType") != "tweet_search_extractor":
+            continue
+        created = _ts(item.get("createdAt"))
+        if created and created < cutoff:
+            continue
+        status = item.get("status")
+        jid = item.get("id")
+        if not jid:
+            continue
+        if status == "running":
+            active_running += 1
+            detail = http.get(
+                f"{EXTRACTIONS}/{jid}?limit=1&outputMode=full",
+                headers={"x-api-key": key},
+                raise_errors=False,
+                cache=False,
+            )
+            if not detail.ok:
+                continue
+            info = detail.json().get("job") or {}
+            qkey = _query_key(info.get("searchQuery") or "")
+            if qkey in wanted and qkey not in running:
+                running[qkey] = jid
+        elif status in ("completed", "partial_failure") and (item.get("totalResults") or 0) > 0:
+            detail = http.get(
+                f"{EXTRACTIONS}/{jid}?limit=1000&outputMode=full",
+                headers={"x-api-key": key},
+                raise_errors=False,
+                cache=False,
+            )
+            if not detail.ok:
+                continue
+            data = detail.json()
+            info = data.get("job") or {}
+            qkey = _query_key(info.get("searchQuery") or "")
+            if qkey not in wanted or qkey in completed:
+                continue
+            rows = list(data.get("results") or [])
+            after = data.get("nextCursor") or ""
+            while data.get("hasMore") and after:
+                page = http.get(
+                    f"{EXTRACTIONS}/{jid}?limit=1000&outputMode=full&after={quote(after)}",
+                    headers={"x-api-key": key},
+                    raise_errors=False,
+                    cache=False,
+                )
+                if not page.ok:
+                    break
+                data = page.json()
+                rows += data.get("results") or []
+                after = data.get("nextCursor") or ""
+            tweets = [_as_tweet(r) for r in rows if r.get("tweetId") and r.get("xUsername")]
+            completed[qkey] = (tweets, _ts(info.get("completedAt") or item.get("completedAt")))
+    return completed, running, active_running
+
+
 def search_many(
     http: Http, key: str, searches: list[tuple[str, str | None]]
 ) -> tuple[dict[int, list[dict[str, Any]]], dict[int, str]]:
-    """Run (query, newer-than id) searches as background jobs, up to JOBS_AT_ONCE at once. Returns
-    (posts by search index, error by search index): one failed search never stops the others."""
+    """Run (query, newer-than id) searches as background jobs, up to JOBS_AT_ONCE at once.
+    Harvests recently completed jobs and resumes still-running jobs for the same queries so slow
+    Xquik extractions finish across runs instead of being canceled. Returns (posts by search
+    index, error or pending note by search index)."""
+    if not searches:
+        return {}, {}
     found: dict[int, list[dict[str, Any]]] = {}
     failed: dict[int, str] = {}
-    waiting = list(range(len(searches)))
-    running: dict[int, tuple[str, float]] = {}  # search index -> (job id, started)
+    qkeys = [_query_key(q) for q, _ in searches]
+    prev_done, prev_running, active_running = _recent_extractions(http, key, set(qkeys))
+    now = datetime.now(UTC)
+    waiting: list[int] = []
+    running: dict[int, str] = {}  # search index -> job id
+    effective_since: dict[int, str | None] = {}
+    reused_running = 0
+    for i, (_query, since_id) in enumerate(searches):
+        qk = qkeys[i]
+        eff_since = since_id
+        if qk in prev_done:
+            harvested, done_at = prev_done[qk]
+            if harvested:
+                found[i] = list(harvested)
+                max_id = max((t["id"] for t in harvested if t.get("id")), key=int, default=None)
+                if max_id and (eff_since is None or int(max_id) > int(eff_since)):
+                    eff_since = max_id
+            if done_at and now - done_at < RECENT_DONE_SKIP:
+                continue  # just finished: harvested above, no need to re-queue yet
+        effective_since[i] = eff_since
+        if qk in prev_running:
+            running[i] = prev_running[qk]
+            reused_running += 1
+        else:
+            waiting.append(i)
+    other_running = max(0, active_running - reused_running)
+    deadline = time.monotonic() + JOB_WAIT_S
     while waiting or running:
-        while waiting and len(running) < JOBS_AT_ONCE:  # rolling: start one as soon as one ends
+        while waiting and (other_running + len(running)) < JOBS_AT_ONCE:
             i = waiting.pop(0)
             try:
-                running[i] = (_start(http, key, *searches[i]), time.monotonic())
+                running[i] = _start(http, key, searches[i][0], effective_since[i])
             except HttpError as exc:
                 failed[i] = f"start: {exc.response.status} {exc.response.text[:160]}"
-        for i, (job, started) in list(running.items()):
+        for i, job in list(running.items()):
             state, tweets = _poll(http, key, job)
             if state == "running":
-                if time.monotonic() - started > JOB_WAIT_S:
-                    failed[i] = "still running after 10 minutes"
-                    del running[i]
                 continue
             del running[i]
             if state == "done":
-                found[i] = tweets
+                found[i] = found.get(i, []) + tweets
             else:
                 failed[i] = state
+        if not running and not waiting:
+            break
+        if time.monotonic() >= deadline or (not running and other_running >= JOBS_AT_ONCE):
+            for i in running:
+                failed[i] = f"{PENDING_PREFIX} still running on Xquik"
+            for i in waiting:
+                failed[i] = f"{PENDING_PREFIX} deferred while Xquik queue is busy"
+            break
         if running:
             time.sleep(POLL_GAP_S)
     return found, failed
@@ -185,28 +324,68 @@ def looks_like_full_name(name: str | None) -> bool:
     return len(words) >= 2 and all(w[:1].isalpha() for w in words)
 
 
+def distinctive_name(name: str) -> bool:
+    """A name that can identify a project on its own: two or more different words or a digit
+    ("Rip Cars", "1609SAT"). One plain word ("Over", "Cope", or the launchpad "MetaDAO") is too
+    often an ordinary word or a launchpad named in passing; those projects need a handle, ticker,
+    site or team handle."""
+    return len({w.lower() for w in re.findall(r"[A-Za-z0-9]+", name)}) >= 2 or any(
+        c.isdigit() for c in name
+    )
+
+
+def site_domain(project: Project) -> str:
+    """The project's own site as written in posts, or "" when it has none of its own."""
+    site = (urlparse(project.website_url or "").hostname or "").removeprefix("www.")
+    return "" if site in SHARED_HOSTS else site
+
+
+def names_project(text: str, project: Project, people: Sequence[Person] = ()) -> bool:
+    """Whether a post really names the project: its @handle, $TICKER, mint, site or a team
+    member's @handle, or a distinctive name next to a crypto-launch word. Xquik's search also
+    returns loose matches (a word in a linked page, "raised" for "raise"), so each result of
+    project_query is checked against its text before it is linked."""
+    low = text.lower()
+    handles = [h.lower() for h in (project.x_handle, *(p.x_handle for p in people)) if h]
+    if any(re.search(rf"@{re.escape(h)}\b", low) for h in handles):
+        return True
+    if project.mint_address and project.mint_address in text:
+        return True
+    ticker = (project.ticker or "").lower()
+    if len(ticker) >= 3 and re.search(rf"\${re.escape(ticker)}\b", low):
+        return True
+    site = site_domain(project)
+    if site and re.search(rf"(?<![\w-]){re.escape(site)}\b", low):
+        return True
+    name = rf"(?<!\w){re.escape(project.name.lower())}(?!\w)"
+    return distinctive_name(project.name) and bool(re.search(name, low) and _CONTEXT_RE.search(low))
+
+
 def project_query(project: Project, people: Sequence[Person] = ()) -> str:
     """Posts naming the project by @handle, $TICKER, website or name, or naming one of its team
     by @handle or full name, not from its own account. Tickers and names are common words, so
-    they only count next to a crypto-launch word."""
+    they only count next to a crypto-launch word, and a one-word name is not searched at all."""
     parts = []
+    named = distinctive_name(project.name)
     if project.x_handle:
         parts.append(f"@{project.x_handle}")
     # a founder's name counts only next to the project itself: "Bill Lee" alone could be anyone
-    ties = [f'"{project.name}"'] + ([f"@{project.x_handle}"] if project.x_handle else [])
+    ties = ([f'"{project.name}"'] if named else []) + (
+        [f"@{project.x_handle}"] if project.x_handle else []
+    )
     if project.ticker and len(project.ticker) >= 3:
         ties.append(f"${project.ticker}")
     for person in people:
         if person.x_handle:
             parts.append(f"@{person.x_handle}")
-        if looks_like_full_name(person.display_name) and not person.is_anonymous:
+        if ties and looks_like_full_name(person.display_name) and not person.is_anonymous:
             parts.append(f'("{person.display_name}" ({" OR ".join(ties)}))')
-    site = (urlparse(project.website_url or "").hostname or "").removeprefix("www.")
+    site = site_domain(project)
     if site:
         parts.append(f'"{site}"')
     if project.ticker and len(project.ticker) >= 3:
         parts.append(f"(${project.ticker} {CONTEXT})")
-    if len(project.name) >= 4:
+    if named:
         parts.append(f'("{project.name}" {CONTEXT})')
     if not parts:
         return ""
@@ -365,8 +544,10 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
     # end the read transaction before waiting minutes on Xquik: Neon kills idle transactions
     session.commit()
     found, failed = search_many(http, key, searches)
-    if failed and not found:
-        raise XquikError(f"every feed search failed, e.g. {next(iter(failed.values()))}")
+    pending = {i: e for i, e in failed.items() if e.startswith(PENDING_PREFIX)}
+    hard = {i: e for i, e in failed.items() if not e.startswith(PENDING_PREFIX)}
+    if hard and not found and not pending:
+        raise XquikError(f"every feed search failed, e.g. {next(iter(hard.values()))}")
     new = 0
     for i, tweets in found.items():
         how = queries[i][1]
@@ -374,9 +555,10 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
             new += store(session, [t], match_project(t.get("text") or "", projects), how)
     session.commit()
     # Xquik fails the odd search job; that's noted by the caller. Most of them failing is systemic.
-    if len(failed) > len(searches) * FEED_FAIL_SHARE:
-        example = next(iter(failed.values()))
-        raise XquikError(f"{len(failed)} of {len(searches)} feed searches failed, e.g. {example}")
+    # Still-running jobs stay queued on Xquik and are harvested on the next run.
+    if len(hard) > len(searches) * FEED_FAIL_SHARE:
+        example = next(iter(hard.values()))
+        raise XquikError(f"{len(hard)} of {len(searches)} feed searches failed, e.g. {example}")
     founders_new, founders_failed = founder_timelines(session, http, key)
     missed = [f"{queries[i][0][:60]}: {e}" for i, e in sorted(failed.items())]
     return new + founders_new, missed + founders_failed
@@ -439,23 +621,28 @@ class XCollector(Collector):
     def prepare(self, ctx: Context, projects: list[Project]) -> None:
         self.profiles, self.found, self.failed, self.people = {}, {}, {}, {}
         key = ctx.settings.xquik_api_key
+        handles = sorted(
+            {p.x_handle for p in projects if p.x_handle} | set(founder_handles(ctx.session))
+        )
         if key:  # every project's search runs here, in parallel; collect() only stores
             self.people = {p.id: team(ctx.session, p.id) for p in projects}
-            todo = [p for p in projects if project_query(p, self.people[p.id])]
+            todo_with_since = [
+                (p, newest_id(ctx.session, project_id=p.id, how="project"))
+                for p in projects
+                if project_query(p, self.people[p.id])
+            ]
+            # Oldest-checked projects go first so every project rotates through a busy queue.
+            todo_with_since.sort(key=lambda item: int(item[1]) if item[1] else 0)
+            todo = [p for p, _ in todo_with_since]
             searches = [
-                (
-                    project_query(p, self.people[p.id]),
-                    newest_id(ctx.session, project_id=p.id, how="project"),
-                )
-                for p in todo
+                (project_query(p, self.people[p.id]), since) for p, since in todo_with_since
             ]
             ctx.session.commit()  # no transaction held while jobs run (see scan_feeds)
             found, failed = search_many(ctx.http, key, searches)
             self.found = {todo[i].id: tweets for i, tweets in found.items()}
-            self.failed = {todo[i].id: err for i, err in failed.items()}
-        handles = sorted(
-            {p.x_handle for p in projects if p.x_handle} | set(founder_handles(ctx.session))
-        )
+            self.failed = {
+                todo[i].id: err for i, err in failed.items() if not err.startswith(PENDING_PREFIX)
+            }
         if not key or not handles:
             return
         for i in range(0, len(handles), 100):
@@ -490,7 +677,13 @@ class XCollector(Collector):
         self._record_founders(ctx, project)
         if project.id in self.failed:
             raise XquikError(f"search: {self.failed[project.id]}")
-        store(ctx.session, self.found.get(project.id, []), project.id, "project")
+        people = self.people.get(project.id, [])
+        # shortcut: a dropped loose match isn't stored, so the next search's since id doesn't
+        # pass it and Xquik bills it again; store them unlinked if that cost shows up
+        hits = [
+            t for t in self.found.get(project.id, []) if names_project(t["text"], project, people)
+        ]
+        store(ctx.session, hits, project.id, "project")
         ctx.record(
             project, kind="claim", category="social", key="social.x_chatter",
             value=chatter(ctx.session, project.id, ctx.hour),

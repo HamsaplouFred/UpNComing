@@ -374,11 +374,13 @@ class AnthropicLLM:
 
 
 def is_fatal(exc: Exception) -> bool:
-    """Missing or rejected credentials fail every project identically: stop the run instead."""
+    """Missing/rejected credentials or an invalid schema fail every project identically."""
     try:
         import anthropic
 
         if isinstance(exc, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
+            return True
+        if isinstance(exc, anthropic.BadRequestError) and "grammar" in str(exc).lower():
             return True
     except ImportError:  # pragma: no cover
         pass

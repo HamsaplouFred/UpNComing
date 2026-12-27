@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from collectors.ai.summarize import FALLBACK_MODELS
 from collectors.models import Post, Project
+from collectors.sources.x import distinctive_name
 
 logger = logging.getLogger("collectors.ai.triage")
 BATCH = 40
@@ -140,14 +141,16 @@ def _apply(post: Post, label: dict[str, Any], model: str) -> bool:
 
 
 def link_by_mentions(session: Session, posts: list[Post]) -> int:
-    """Link unlinked posts whose triaged names or tickers match exactly one tracked project."""
+    """Link unlinked posts whose triaged tickers or distinctive names match exactly one tracked
+    project."""
     projects = session.scalars(select(Project)).all()
     by_ticker: dict[str, set[int]] = {}
     by_name: dict[str, set[int]] = {}
     for p in projects:
         if p.ticker and len(p.ticker) >= 3:
             by_ticker.setdefault(p.ticker.upper(), set()).add(p.id)
-        by_name.setdefault(p.name.lower(), set()).add(p.id)
+        if distinctive_name(p.name):  # "Over" or "MetaDAO" named in passing isn't the project
+            by_name.setdefault(p.name.lower(), set()).add(p.id)
     linked = 0
     for post in posts:
         if post.project_id is not None or not post.mentions:

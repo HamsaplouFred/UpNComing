@@ -186,3 +186,31 @@ def test_hourly_updates_market_and_scores(session):
     session.commit()
     assert ops.hourly(session, http=offline_http()) == []
     assert session.scalar(select(func.count()).select_from(Flag)) > 0
+
+
+def test_hourly_tolerates_single_discovery_429_but_fails_on_real_errors(session, monkeypatch):
+    seeded(session)
+    monkeypatch.setattr(
+        "collectors.discovery.discover",
+        lambda s, http=None: (
+            [],
+            ["metadao: HttpError: HTTP 429 for https://api.geckoterminal.com/"],
+        ),
+    )
+    assert ops.hourly(session, http=offline_http()) == []
+
+    monkeypatch.setattr(
+        "collectors.discovery.discover",
+        lambda s, http=None: (
+            [],
+            ["metadao: HttpError: HTTP 500 for https://api.geckoterminal.com/"],
+        ),
+    )
+    failures = ops.hourly(session, http=offline_http())
+    assert len(failures) == 1 and "HTTP 500" in failures[0]
+
+    monkeypatch.setattr(
+        "collectors.discovery.discover",
+        lambda s, http=None: ([], ["metadao: HttpError: HTTP 429", "star: HttpError: HTTP 429"]),
+    )
+    assert len(ops.hourly(session, http=offline_http())) == 2

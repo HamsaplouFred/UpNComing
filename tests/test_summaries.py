@@ -214,6 +214,13 @@ def test_banned_list_allows_factual_wording():
 def test_schema_is_strict():
     assert OUTPUT_SCHEMA["additionalProperties"] is False
     assert set(OUTPUT_SCHEMA["required"]) == set(OUTPUT_SCHEMA["properties"])
+    defs = OUTPUT_SCHEMA["$defs"]
+    assert set(defs) == {"sentence", "brief_sentence", "answer"}
+    for spec in defs.values():
+        assert spec["additionalProperties"] is False
+        assert set(spec["required"]) == set(spec["properties"])
+    for q_spec in OUTPUT_SCHEMA["properties"]["brief"]["properties"].values():
+        assert q_spec == {"$ref": "#/$defs/answer"}
 
 
 # --- generation with retries (mocked LLM) ---
@@ -396,3 +403,15 @@ def test_missing_credentials_stop_the_run(db):
     with pytest.raises(TypeError):
         sm.summarize(db, NoAuth(good), ["umbra", "loyal"], now=NOW)
     assert db.scalar(select(func.count()).select_from(Summary)) == 0
+
+
+def test_grammar_too_large_is_fatal():
+    import anthropic
+    import httpx
+
+    req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    resp = httpx.Response(400, request=req)
+    exc = anthropic.BadRequestError("The compiled grammar is too large", response=resp, body=None)
+    assert sm.is_fatal(exc) is True
+    other = anthropic.BadRequestError("prompt is too long", response=resp, body=None)
+    assert sm.is_fatal(other) is False

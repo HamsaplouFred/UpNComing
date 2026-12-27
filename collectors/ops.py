@@ -76,7 +76,14 @@ def hourly(session: Session, http: Http | None = None) -> list[str]:
     results = run(session, ["market"], None, http=http)
     n = score_all(session)
     log(logger, "hourly done", scored=n, discovered=new)
-    return [f"discovery {e}" for e in failed_sources] + systemic_failures(results)
+    # A lone HTTP 429 from one discovery source (shared-IP rate limit, e.g. GeckoTerminal) is
+    # retried next hour; any non-429 error or multiple sources failing still fails the job.
+    if len(failed_sources) == 1 and "HTTP 429" in failed_sources[0]:
+        log(logger, "discovery source rate-limited", error=failed_sources[0])
+        discovery_failures: list[str] = []
+    else:
+        discovery_failures = [f"discovery {e}" for e in failed_sources]
+    return discovery_failures + systemic_failures(results)
 
 
 def social(session: Session, http: Http | None = None, classify=None) -> list[str]:

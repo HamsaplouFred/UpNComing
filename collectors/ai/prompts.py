@@ -158,25 +158,32 @@ _BRIEF_SENTENCE = {
 _ANSWER = {
     "type": "object",
     "properties": {
-        "sentences": {"type": "array", "items": _BRIEF_SENTENCE},
+        "sentences": {"type": "array", "items": {"$ref": "#/$defs/brief_sentence"}},
         "not_verified": {"type": "array", "items": {"type": "string"}},
     },
     "required": ["sentences", "not_verified"],
     "additionalProperties": False,
 }
 
+# Shared via $defs/$ref: inlining _ANSWER six times (once per question) blows past
+# Anthropic's compiled-grammar size limit for strict structured outputs.
 OUTPUT_SCHEMA = {
     "type": "object",
+    "$defs": {
+        "sentence": _SENTENCE,
+        "brief_sentence": _BRIEF_SENTENCE,
+        "answer": _ANSWER,
+    },
     "properties": {
-        "overview": {"type": "array", "items": _SENTENCE},
+        "overview": {"type": "array", "items": {"$ref": "#/$defs/sentence"}},
         "brief": {
             "type": "object",
-            "properties": {q: _ANSWER for q in QUESTIONS},
+            "properties": {q: {"$ref": "#/$defs/answer"} for q in QUESTIONS},
             "required": list(QUESTIONS),
             "additionalProperties": False,
         },
         "unknowns": {"type": "array", "items": {"type": "string"}},
-        "changes_since_last_month": {"type": "array", "items": _SENTENCE},
+        "changes_since_last_month": {"type": "array", "items": {"$ref": "#/$defs/sentence"}},
     },
     "required": ["overview", "brief", "unknowns", "changes_since_last_month"],
     "additionalProperties": False,
